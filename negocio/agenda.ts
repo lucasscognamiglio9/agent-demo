@@ -20,16 +20,14 @@ const recursoDe = (s: Servicio) => (s.porPersonas ? "espacio" : "equipo")
 const capacidadDe = (s: Servicio) => (s.porPersonas ? 1 : NEGOCIO.capacidad)
 
 export type MotivoCerrado =
-  | "fecha-invalida"
-  | "pasada"
-  | "muy-lejos"
-  | "cerrado"
-  | "servicio-desconocido"
+  "fecha-invalida" | "pasada" | "muy-lejos" | "cerrado" | "servicio-desconocido"
 
 export function diaReservable(
   fecha: string,
   ahora: number
-): { ok: true; desde: number; hasta: number } | { ok: false; motivo: MotivoCerrado } {
+):
+  | { ok: true; desde: number; hasta: number }
+  | { ok: false; motivo: MotivoCerrado } {
   if (!esFecha(fecha)) return { ok: false, motivo: "fecha-invalida" }
   const hoy = fechaEn(ahora, NEGOCIO.zona)
   if (fecha < hoy) return { ok: false, motivo: "pasada" }

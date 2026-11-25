@@ -10,7 +10,9 @@ export type Producto = { id: string; nombre: string; precio: number }
 
 export type Respuesta = { tema: string; claves: string[]; texto: string }
 
-export type Horario = Partial<Record<0 | 1 | 2 | 3 | 4 | 5 | 6, [string, string]>>
+export type Horario = Partial<
+  Record<0 | 1 | 2 | 3 | 4 | 5 | 6, [string, string]>
+>
 
 export const NEGOCIO = {
   nombre: "Tu negocio",
@@ -33,7 +35,12 @@ export const NEGOCIO = {
     { id: "consulta", nombre: "Consulta inicial", minutos: 30, precio: 0 },
     { id: "estandar", nombre: "Turno estándar", minutos: 60, precio: 1500 },
     { id: "extendido", nombre: "Turno extendido", minutos: 90, precio: 2200 },
-    { id: "domicilio", nombre: "Visita a domicilio", minutos: 60, precio: 1900 },
+    {
+      id: "domicilio",
+      nombre: "Visita a domicilio",
+      minutos: 60,
+      precio: 1900,
+    },
     {
       id: "grupo",
       nombre: "Reserva para grupos",
@@ -50,25 +57,56 @@ export const NEGOCIO = {
   conocimiento: [
     {
       tema: "Horarios",
-      claves: ["horario", "abren", "cierran", "hora", "sábado", "domingo", "feriado"],
+      claves: [
+        "horario",
+        "abren",
+        "cierran",
+        "hora",
+        "sábado",
+        "domingo",
+        "feriado",
+      ],
       texto:
         "Atendemos de lunes a viernes de 9 a 19 y los sábados de 10 a 14. Domingos y feriados, cerrado.",
     },
     {
       tema: "Ubicación",
-      claves: ["dónde", "donde", "dirección", "direccion", "ubicación", "llegar", "estacionamiento"],
+      claves: [
+        "dónde",
+        "donde",
+        "dirección",
+        "direccion",
+        "ubicación",
+        "llegar",
+        "estacionamiento",
+      ],
       texto:
         "Estamos en Av. Principal 1234, planta baja. Hay estacionamiento gratis en la puerta y el local es accesible.",
     },
     {
       tema: "Pagos",
-      claves: ["pago", "pagar", "tarjeta", "efectivo", "transferencia", "cuotas", "factura"],
+      claves: [
+        "pago",
+        "pagar",
+        "tarjeta",
+        "efectivo",
+        "transferencia",
+        "cuotas",
+        "factura",
+      ],
       texto:
         "Aceptamos débito, crédito (hasta 3 cuotas sin recargo), transferencia y efectivo. Emitimos factura con RUT si la pedís.",
     },
     {
       tema: "Cancelaciones",
-      claves: ["cancelar", "cancelación", "reprogramar", "cambiar", "no puedo ir", "seña"],
+      claves: [
+        "cancelar",
+        "cancelación",
+        "reprogramar",
+        "cambiar",
+        "no puedo ir",
+        "seña",
+      ],
       texto:
         "Podés cancelar o cambiar tu reserva sin costo hasta 12 horas antes. Después de eso se cobra el 50%.",
     },
@@ -80,7 +118,14 @@ export const NEGOCIO = {
     },
     {
       tema: "Primera vez",
-      claves: ["primera vez", "nuevo", "cómo funciona", "como funciona", "qué hacen", "que hacen"],
+      claves: [
+        "primera vez",
+        "nuevo",
+        "cómo funciona",
+        "como funciona",
+        "qué hacen",
+        "que hacen",
+      ],
       texto:
         "La consulta inicial es gratis y dura 30 minutos: vemos qué necesitás y te recomendamos el servicio que te sirve.",
     },

@@ -70,7 +70,10 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
     const r = horariosLibres(estado.reservas, s, entrada.fecha, estado.ahora)
     if (!r.ok) return falla(estado, MOTIVOS[r.motivo])
     if (!r.libres.includes(entrada.hora))
-      return falla(estado, "Ese horario ya no está libre. Volvé a consultar la agenda.")
+      return falla(
+        estado,
+        "Ese horario ya no está libre. Volvé a consultar la agenda."
+      )
     const { secuencia, codigo } = siguienteCodigo(estado, "R")
     const reserva: Reserva = {
       codigo,
@@ -89,14 +92,20 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
     return {
       estado: { ...estado, secuencia, reservas: [...estado.reservas, reserva] },
       ok: true,
-      salida: { confirmada: true, ...describir(reserva), precio: precio(s.precio) },
+      salida: {
+        confirmada: true,
+        ...describir(reserva),
+        precio: precio(s.precio),
+      },
     }
   },
 
   manage_booking(estado, { codigo, accion, fecha, hora }) {
     const reserva = buscarReserva(estado, codigo)
-    if (!reserva) return falla(estado, `No hay ninguna reserva con el código ${codigo}.`)
-    if (accion === "consultar") return { estado, ok: true, salida: describir(reserva) }
+    if (!reserva)
+      return falla(estado, `No hay ninguna reserva con el código ${codigo}.`)
+    if (accion === "consultar")
+      return { estado, ok: true, salida: describir(reserva) }
     if (reserva.estado === "cancelada")
       return falla(estado, "Esa reserva ya estaba cancelada.")
     if (accion === "cancelar") {
@@ -110,10 +119,17 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
         salida: { cancelada: true, ...describir(cancelada) },
       }
     }
-    if (!fecha || !hora) return falla(estado, "Para reprogramar hace falta la nueva fecha y hora.")
+    if (!fecha || !hora)
+      return falla(estado, "Para reprogramar hace falta la nueva fecha y hora.")
     const s = servicioPorId(reserva.servicio)
     if (!s) return falla(estado, MOTIVOS["servicio-desconocido"])
-    const r = horariosLibres(estado.reservas, s, fecha, estado.ahora, reserva.codigo)
+    const r = horariosLibres(
+      estado.reservas,
+      s,
+      fecha,
+      estado.ahora,
+      reserva.codigo
+    )
     if (!r.ok) return falla(estado, MOTIVOS[r.motivo])
     if (!r.libres.includes(hora))
       return falla(estado, "Ese horario no está libre.")
@@ -147,7 +163,8 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
         ok: true,
         salida: {
           encontrado: false,
-          mensaje: "No hay información sobre eso. No la inventes: ofrecé derivar al equipo.",
+          mensaje:
+            "No hay información sobre eso. No la inventes: ofrecé derivar al equipo.",
         },
       }
     return {
@@ -155,7 +172,10 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
       ok: true,
       salida: {
         encontrado: true,
-        resultados: puntuadas.map(({ r }) => ({ tema: r.tema, texto: r.texto })),
+        resultados: puntuadas.map(({ r }) => ({
+          tema: r.tema,
+          texto: r.texto,
+        })),
       },
     }
   },
@@ -165,8 +185,12 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
       const producto = NEGOCIO.productos.find((x) => x.id === p.id)
       return producto ? { ...producto, cantidad: p.cantidad } : undefined
     })
-    if (lineas.some((l) => !l)) return falla(estado, "Hay un producto que no está en el catálogo.")
-    const total = lineas.reduce((suma, l) => suma + (l ? l.precio * l.cantidad : 0), 0)
+    if (lineas.some((l) => !l))
+      return falla(estado, "Hay un producto que no está en el catálogo.")
+    const total = lineas.reduce(
+      (suma, l) => suma + (l ? l.precio * l.cantidad : 0),
+      0
+    )
     const { secuencia, codigo } = siguienteCodigo(estado, "P")
     return {
       estado: {
@@ -207,7 +231,8 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
       ok: true,
       salida: {
         derivado: true,
-        mensaje: "Avisaste al equipo. Decile al cliente que una persona le responde por acá en breve.",
+        mensaje:
+          "Avisaste al equipo. Decile al cliente que una persona le responde por acá en breve.",
       },
     }
   },
@@ -220,7 +245,8 @@ export function ejecutar(
   entrada: unknown,
   id: string
 ): Resultado {
-  if (!esHerramienta(nombre)) return falla(estado, `No existe la herramienta ${nombre}.`)
+  if (!esHerramienta(nombre))
+    return falla(estado, `No existe la herramienta ${nombre}.`)
   const valida = esquemas[nombre].safeParse(entrada)
   const resultado = valida.success
     ? (EJECUTORES[nombre] as Ejecutor<typeof nombre>)(
@@ -228,7 +254,10 @@ export function ejecutar(
         valida.data as never,
         conversacion
       )
-    : falla(estado, `Datos inválidos: ${valida.error.issues.map((i: { path: PropertyKey[]; message: string }) => i.path.join(".") || i.message).join(", ")}`)
+    : falla(
+        estado,
+        `Datos inválidos: ${valida.error.issues.map((i: { path: PropertyKey[]; message: string }) => i.path.join(".") || i.message).join(", ")}`
+      )
   const accion: Accion = {
     id,
     conversacion,
@@ -240,6 +269,9 @@ export function ejecutar(
   }
   return {
     ...resultado,
-    estado: { ...resultado.estado, acciones: [...resultado.estado.acciones, accion] },
+    estado: {
+      ...resultado.estado,
+      acciones: [...resultado.estado.acciones, accion],
+    },
   }
 }

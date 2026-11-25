@@ -7,7 +7,6 @@ import { TODAS_LAS_CAPACIDADES, type Capacidad } from "./herramientas"
 import { sembrar } from "./historial"
 import type { Canal, Conversacion, EstadoNegocio, Mensaje } from "./modelo"
 
-
 type Oyente = () => void
 
 let estado: EstadoNegocio | null = null
@@ -63,7 +62,11 @@ export const negocio = {
 
   reflejar(
     id: string,
-    datos: { canal: Canal; cliente: Conversacion["cliente"]; mensajes: Mensaje[] }
+    datos: {
+      canal: Canal
+      cliente: Conversacion["cliente"]
+      mensajes: Mensaje[]
+    }
   ) {
     const e = actual()
     const existente = e.conversaciones.find((c) => c.id === id)
@@ -89,7 +92,12 @@ export const negocio = {
     })
   },
 
-  cambiar(id: string, cambios: Partial<Pick<Conversacion, "control" | "atencion" | "resuelta" | "enVivo">>) {
+  cambiar(
+    id: string,
+    cambios: Partial<
+      Pick<Conversacion, "control" | "atencion" | "resuelta" | "enVivo">
+    >
+  ) {
     const e = actual()
     emitir({
       ...e,

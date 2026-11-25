@@ -29,12 +29,19 @@ describe("agenda", () => {
   })
 
   it("hoy no ofrece horarios que ya pasaron", () => {
-    const r = horariosLibres([], servicioPorId("estandar")!, fechaEn(AHORA, NEGOCIO.zona), AHORA)
+    const r = horariosLibres(
+      [],
+      servicioPorId("estandar")!,
+      fechaEn(AHORA, NEGOCIO.zona),
+      AHORA
+    )
     expect(r.ok && r.libres.every((h) => h >= "16:00")).toBe(true)
   })
 
   it("el domingo está cerrado", () => {
-    expect(horariosLibres([], servicioPorId("estandar")!, "2026-11-29", AHORA)).toEqual({ ok: false, motivo: "cerrado" })
+    expect(
+      horariosLibres([], servicioPorId("estandar")!, "2026-11-29", AHORA)
+    ).toEqual({ ok: false, motivo: "cerrado" })
   })
 })
 
@@ -42,7 +49,18 @@ describe("ejecutar", () => {
   it("reserva y no deja pasar de la capacidad del equipo", () => {
     let e = vacio()
     const pedir = (id: string) =>
-      ejecutar(e, "c1", "book_appointment", { servicio: "estandar", fecha: MANANA, hora: "10:00", nombre: "Ana Pérez" }, id)
+      ejecutar(
+        e,
+        "c1",
+        "book_appointment",
+        {
+          servicio: "estandar",
+          fecha: MANANA,
+          hora: "10:00",
+          nombre: "Ana Pérez",
+        },
+        id
+      )
     const uno = pedir("a1")
     expect(uno.ok).toBe(true)
     expect(uno.salida).toMatchObject({ confirmada: true, codigo: "R-4821" })
@@ -54,27 +72,73 @@ describe("ejecutar", () => {
   })
 
   it("valida la entrada con el mismo esquema que ve el modelo", () => {
-    const r = ejecutar(vacio(), "c1", "book_appointment", { servicio: "estandar" }, "x")
+    const r = ejecutar(
+      vacio(),
+      "c1",
+      "book_appointment",
+      { servicio: "estandar" },
+      "x"
+    )
     expect(r.ok).toBe(false)
     expect(r.estado.reservas).toHaveLength(0)
   })
 
   it("cancela y reprograma por código", () => {
-    let e = ejecutar(vacio(), "c1", "book_appointment", { servicio: "consulta", fecha: MANANA, hora: "11:00", nombre: "Ana" }, "a").estado
-    e = ejecutar(e, "c1", "manage_booking", { codigo: "r-4821", accion: "reprogramar", fecha: MANANA, hora: "12:00" }, "b").estado
+    let e = ejecutar(
+      vacio(),
+      "c1",
+      "book_appointment",
+      { servicio: "consulta", fecha: MANANA, hora: "11:00", nombre: "Ana" },
+      "a"
+    ).estado
+    e = ejecutar(
+      e,
+      "c1",
+      "manage_booking",
+      { codigo: "r-4821", accion: "reprogramar", fecha: MANANA, hora: "12:00" },
+      "b"
+    ).estado
     expect(e.reservas[0]).toMatchObject({ hora: "12:00", estado: "confirmada" })
-    e = ejecutar(e, "c1", "manage_booking", { codigo: "R-4821", accion: "cancelar" }, "c").estado
+    e = ejecutar(
+      e,
+      "c1",
+      "manage_booking",
+      { codigo: "R-4821", accion: "cancelar" },
+      "c"
+    ).estado
     expect(e.reservas[0]!.estado).toBe("cancelada")
   })
 
   it("calcula el total del pedido desde el catálogo", () => {
-    const r = ejecutar(vacio(), "c1", "create_request", { tipo: "pedido", detalle: "2 gift", productos: [{ id: "gift", cantidad: 2 }], nombre: "Ana" }, "a")
+    const r = ejecutar(
+      vacio(),
+      "c1",
+      "create_request",
+      {
+        tipo: "pedido",
+        detalle: "2 gift",
+        productos: [{ id: "gift", cantidad: 2 }],
+        nombre: "Ana",
+      },
+      "a"
+    )
     expect(r.estado.solicitudes[0]!.total).toBe(3000)
   })
 
   it("busca en la información del negocio y no inventa", () => {
-    expect(ejecutar(vacio(), "c1", "search_knowledge", { consulta: "¿Aceptan tarjeta?" }, "a").salida).toMatchObject({ encontrado: true })
-    expect(ejecutar(vacio(), "c1", "search_knowledge", { consulta: "zzz" }, "b").salida).toMatchObject({ encontrado: false })
+    expect(
+      ejecutar(
+        vacio(),
+        "c1",
+        "search_knowledge",
+        { consulta: "¿Aceptan tarjeta?" },
+        "a"
+      ).salida
+    ).toMatchObject({ encontrado: true })
+    expect(
+      ejecutar(vacio(), "c1", "search_knowledge", { consulta: "zzz" }, "b")
+        .salida
+    ).toMatchObject({ encontrado: false })
   })
 })
 
@@ -83,7 +147,11 @@ describe("historial y métricas", () => {
     const e = sembrar(vacio())
     expect(e.conversaciones.length).toBe(34)
     expect(e.reservas.length).toBeGreaterThan(0)
-    expect(e.acciones.every((a) => e.conversaciones.some((c) => c.id === a.conversacion))).toBe(true)
+    expect(
+      e.acciones.every((a) =>
+        e.conversaciones.some((c) => c.id === a.conversacion)
+      )
+    ).toBe(true)
   })
 
   it("las métricas salen del estado", () => {

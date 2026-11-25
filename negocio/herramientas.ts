@@ -85,7 +85,9 @@ export const herramientas = {
 
 export type Herramientas = typeof herramientas
 export type NombreHerramienta = keyof Herramientas
-export type EntradaDe<N extends NombreHerramienta> = z.infer<(typeof esquemas)[N]>
+export type EntradaDe<N extends NombreHerramienta> = z.infer<
+  (typeof esquemas)[N]
+>
 
 export const CAPACIDADES = [
   {

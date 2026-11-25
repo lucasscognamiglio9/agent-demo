@@ -12,10 +12,16 @@ type Salida = Record<string, unknown> | undefined
 
 const texto = (v: unknown) => (typeof v === "string" ? v : undefined)
 
-export function resumir(herramienta: NombreHerramienta, salida: unknown): Resumen {
-  const s = (salida && typeof salida === "object" ? salida : undefined) as Salida
+export function resumir(
+  herramienta: NombreHerramienta,
+  salida: unknown
+): Resumen {
+  const s = (
+    salida && typeof salida === "object" ? salida : undefined
+  ) as Salida
   const error = texto(s?.error)
-  if (error) return { titulo: "No se pudo completar", detalle: [error], tono: "error" }
+  if (error)
+    return { titulo: "No se pudo completar", detalle: [error], tono: "error" }
 
   switch (herramienta) {
     case "check_availability": {
@@ -24,7 +30,9 @@ export function resumir(herramienta: NombreHerramienta, salida: unknown): Resume
         titulo: "Agenda consultada",
         detalle: [
           [texto(s?.servicio), texto(s?.dia)].filter(Boolean).join(" · "),
-          libres.length ? `${libres.length} horarios libres` : "Sin lugar ese día",
+          libres.length
+            ? `${libres.length} horarios libres`
+            : "Sin lugar ese día",
         ],
         opciones: libres.slice(0, 6),
         tono: "info",
@@ -77,7 +85,9 @@ export function resumir(herramienta: NombreHerramienta, salida: unknown): Resume
             : s?.tipo === "consulta"
               ? "Consulta registrada"
               : "Pedido registrado",
-        detalle: [texto(s?.total) ? `Total ${texto(s?.total)}` : "El equipo lo sigue"],
+        detalle: [
+          texto(s?.total) ? `Total ${texto(s?.total)}` : "El equipo lo sigue",
+        ],
         codigo: texto(s?.codigo),
         tono: "exito",
       }

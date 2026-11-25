@@ -10,7 +10,7 @@ function Escena() {
   if (!estado) return null
   return (
     <>
-      <div className="flex h-full items-center justify-center border-r bg-subtle px-10 py-6">
+      <div className="flex h-full items-center justify-center border-r bg-page px-10 py-6">
         <Telefono />
       </div>
       <Panel estado={estado} />

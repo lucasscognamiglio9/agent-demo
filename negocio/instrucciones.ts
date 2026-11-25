@@ -2,7 +2,15 @@ import { NEGOCIO, precio } from "./config"
 import { CAPACIDADES, type Capacidad } from "./herramientas"
 import { fechaEn, horaEn } from "@/lib/tiempo"
 
-const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
+const DIAS = [
+  "domingo",
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+]
 
 function horarioEnTexto() {
   return Object.entries(NEGOCIO.horario)

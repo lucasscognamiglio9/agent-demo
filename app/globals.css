@@ -10,6 +10,8 @@
   --font-mono: var(--font-geist-mono);
 
   --color-bg: var(--ui-background);
+  --color-page: var(--pagina);
+  --color-blue: var(--azul);
   --color-subtle: var(--ui-muted);
   --color-ink: var(--ui-foreground);
   --color-ink-2: var(--ui-muted-foreground);
@@ -23,12 +25,22 @@
 :root {
   --ui-font-sans: var(--font-geist-sans);
   --ui-font-mono: var(--font-geist-mono);
+  --ui-font-size: 0.875rem;
   --ui-radius: 0.375rem;
-  --ui-background: light-dark(oklch(1 0 0), oklch(0.16 0 0));
-  --ui-muted: light-dark(oklch(0.975 0 0), oklch(0.21 0 0));
-  --ui-border: light-dark(oklch(0.925 0 0), oklch(0.27 0 0));
-  --verde: light-dark(oklch(0.52 0.14 150), oklch(0.75 0.15 150));
-  --ambar: light-dark(oklch(0.55 0.13 70), oklch(0.8 0.14 80));
+  --ui-background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+  --ui-foreground: light-dark(oklch(0.205 0 0), oklch(0.94 0 0));
+  --ui-muted: light-dark(oklch(0.97 0 0), oklch(0.215 0 0));
+  --ui-muted-foreground: light-dark(oklch(0.48 0 0), oklch(0.72 0 0));
+  --ui-border: light-dark(oklch(0.922 0 0), oklch(0.26 0 0));
+  --ui-ring: light-dark(
+    oklch(0.62 0.19 256 / 0.25),
+    oklch(0.65 0.19 256 / 0.35)
+  );
+  --ui-ring-border: light-dark(oklch(0.55 0.22 256), oklch(0.65 0.19 256));
+  --pagina: light-dark(oklch(0.985 0 0), oklch(0 0 0));
+  --azul: light-dark(oklch(0.55 0.22 256), oklch(0.65 0.19 256));
+  --verde: light-dark(oklch(0.55 0.15 150), oklch(0.72 0.17 150));
+  --ambar: light-dark(oklch(0.6 0.14 70), oklch(0.8 0.14 80));
 }
 
 :root,

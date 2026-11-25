@@ -9,6 +9,7 @@ import { servicioPorId } from "@/negocio/agenda"
 import { NEGOCIO, precio } from "@/negocio/config"
 import type { EstadoNegocio } from "@/negocio/modelo"
 import { CANALES } from "./canal"
+import { Tarjeta } from "./tarjeta"
 
 export function Agenda({
   estado,
@@ -26,15 +27,15 @@ export function Agenda({
     estado.conversaciones.find((c) => c.id === id)?.canal
 
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_340px]">
-      <section className="flex min-h-0 flex-col border-r">
-        <h3 className="border-b px-5 py-3 text-sm font-medium">
-          Próximas reservas
-        </h3>
-        <Desplazable nombre="Próximas reservas">
+    <Desplazable nombre="Agenda y pedidos">
+      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_340px] items-start gap-6 p-6">
+        <Tarjeta
+          titulo="Próximas reservas"
+          extra={<span className="tabular-nums">{proximas.length}</span>}
+        >
           {dias.map((dia) => (
             <div key={dia}>
-              <p className="sticky top-0 border-b bg-subtle px-5 py-1.5 text-xs text-ink-2">
+              <p className="border-b bg-subtle px-4 py-1.5 text-xs font-medium text-ink-2">
                 {dia === hoy ? "Hoy" : fechaCorta(dia)}
               </p>
               <ul className="divide-y">
@@ -51,7 +52,7 @@ export function Agenda({
                             r.conversacion && onAbrir(r.conversacion)
                           }
                           data-variant="fila"
-                          className="gap-3"
+                          className="gap-3 px-4"
                         >
                           <span className="w-12 font-mono tabular-nums">
                             {r.hora}
@@ -82,21 +83,21 @@ export function Agenda({
           {!dias.length && (
             <p className="p-6 text-center text-ink-2">Sin reservas.</p>
           )}
-        </Desplazable>
-      </section>
+        </Tarjeta>
 
-      <section className="flex min-h-0 flex-col">
-        <h3 className="border-b px-5 py-3 text-sm font-medium">
-          Pedidos y presupuestos
-        </h3>
-        <Desplazable nombre="Pedidos y presupuestos">
+        <Tarjeta
+          titulo="Pedidos"
+          extra={
+            <span className="tabular-nums">{estado.solicitudes.length}</span>
+          }
+        >
           <ul className="divide-y">
             {[...estado.solicitudes].reverse().map((s) => (
               <li key={s.codigo}>
                 <Button
                   onClick={() => s.conversacion && onAbrir(s.conversacion)}
                   data-variant="fila"
-                  className="flex-col items-stretch gap-0.5"
+                  className="flex-col items-stretch gap-0.5 px-4"
                 >
                   <span className="flex gap-2">
                     <span className="font-medium capitalize">{s.tipo}</span>
@@ -123,8 +124,8 @@ export function Agenda({
               <li className="p-6 text-center text-ink-2">Sin pedidos.</li>
             )}
           </ul>
-        </Desplazable>
-      </section>
-    </div>
+        </Tarjeta>
+      </div>
+    </Desplazable>
   )
 }
