@@ -38,7 +38,6 @@ export type Solicitud = {
   conversacion?: string
 }
 
-/** Lo que el agente hizo con una herramienta, con lo que entró y lo que devolvió. */
 export type Accion = {
   id: string
   conversacion: string
@@ -55,9 +54,7 @@ export type Conversacion = {
   cliente: { nombre: string; contacto: string }
   inicio: number
   mensajes: Mensaje[]
-  /** Quién responde: el agente o una persona del equipo que tomó el control. */
   control: "agente" | "equipo"
-  /** Motivo, si el agente la derivó y nadie la atendió todavía. */
   atencion?: string
   resuelta: boolean
   enVivo?: boolean
@@ -70,9 +67,7 @@ export type EstadoNegocio = {
   acciones: Accion[]
   conversaciones: Conversacion[]
   capacidades: Capacidad[]
-  /** Contador para los códigos que se dicen por teléfono. */
   secuencia: number
 }
 
-/** Una herramienta ejecutada: el estado nuevo y lo que vuelve al modelo. */
 export type Resultado = { estado: EstadoNegocio; salida: unknown; ok: boolean }

@@ -5,7 +5,6 @@ import { MODELOS } from "@/lib/modelos"
 import { esCapacidad, herramientasDe } from "@/negocio/herramientas"
 import { instrucciones } from "@/negocio/instrucciones"
 
-/** Una demo pública: topes chicos para que nadie gaste los créditos del Gateway. */
 const MAX_MENSAJES = 40
 const MAX_CARACTERES = 2_000
 

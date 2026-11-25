@@ -7,10 +7,6 @@ import { TODAS_LAS_CAPACIDADES, type Capacidad } from "./herramientas"
 import { sembrar } from "./historial"
 import type { Canal, Conversacion, EstadoNegocio, Mensaje } from "./modelo"
 
-/**
- * El estado del negocio vive en el navegador: el celular y el panel lo comparten,
- * así una reserva hecha por voz aparece en el panel en el mismo instante.
- */
 
 type Oyente = () => void
 
@@ -42,7 +38,6 @@ const suscribir = (o: Oyente) => {
   return () => oyentes.delete(o)
 }
 
-/** null en el servidor: el estado depende de la hora del navegador. */
 export function useNegocio(): EstadoNegocio | null {
   return useSyncExternalStore(suscribir, actual, () => null)
 }
@@ -54,7 +49,6 @@ export const negocio = {
     emitir({ ...actual(), ahora: Date.now() })
   },
 
-  /** Corre una herramienta y devuelve lo que vuelve al modelo. */
   ejecutar(conversacion: string, nombre: string, entrada: unknown, id: string) {
     const resultado = ejecutar(
       { ...actual(), ahora: Date.now() },
@@ -67,7 +61,6 @@ export const negocio = {
     return resultado.salida
   },
 
-  /** Refleja una conversación en vivo (chat o llamada) en el panel. */
   reflejar(
     id: string,
     datos: { canal: Canal; cliente: Conversacion["cliente"]; mensajes: Mensaje[] }
@@ -106,7 +99,6 @@ export const negocio = {
     })
   },
 
-  /** Mensaje escrito por el equipo en una conversación que no está en el celular. */
   agregarMensaje(id: string, mensaje: Mensaje) {
     const e = actual()
     emitir({
@@ -135,7 +127,6 @@ export const negocio = {
   },
 }
 
-/** Recuerda cuándo se vio cada mensaje por primera vez, para ordenar y medir. */
 const vistos = new Map<string, number>()
 export function vistoEn(id: string) {
   let at = vistos.get(id)

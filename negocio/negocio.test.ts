@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { horariosLibres, servicioPorId } from "./agenda"
 import { ejecutar } from "./ejecutar"
 import { sembrar } from "./historial"
-import { metricas, porHora } from "./metricas"
+import { detectarIdioma, metricas, porHoraDeHoy } from "./metricas"
 import type { EstadoNegocio } from "./modelo"
 import { sumarDias, fechaEn } from "@/lib/tiempo"
 import { NEGOCIO } from "./config"
@@ -91,7 +91,17 @@ describe("historial y métricas", () => {
     const m = metricas(e)
     expect(m.conversaciones).toBe(34)
     expect(m.resueltasPorAgente).toBeGreaterThan(0.5)
-    expect(m.respuestaMediana).toBeGreaterThan(0)
-    expect(porHora(e, 12).reduce((s, h) => s + h.cantidad, 0)).toBeLessThanOrEqual(34)
+    expect(m.respuestaMedia).toBeGreaterThan(0)
+    expect(m.idiomas).toEqual(expect.arrayContaining(["es", "en", "pt"]))
+    expect(m.minutosDeVoz).toBeGreaterThan(0)
+    expect(porHoraDeHoy(e)).toHaveLength(24)
+  })
+})
+
+describe("idioma", () => {
+  it("reconoce español, inglés y portugués", () => {
+    expect(detectarIdioma("Hola, ¿tienen turno para mañana?")).toBe("es")
+    expect(detectarIdioma("Hi, I'd like to move my appointment")).toBe("en")
+    expect(detectarIdioma("Olá, queria fazer um pedido")).toBe("pt")
   })
 })

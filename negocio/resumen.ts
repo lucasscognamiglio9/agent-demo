@@ -4,7 +4,6 @@ export type Resumen = {
   titulo: string
   detalle: string[]
   codigo?: string
-  /** Horarios u opciones para mostrar como fichas. */
   opciones?: string[]
   tono: "exito" | "info" | "alerta" | "error"
 }
@@ -13,7 +12,6 @@ type Salida = Record<string, unknown> | undefined
 
 const texto = (v: unknown) => (typeof v === "string" ? v : undefined)
 
-/** Cómo se cuenta en pantalla lo que hizo una herramienta, a partir de su salida real. */
 export function resumir(herramienta: NombreHerramienta, salida: unknown): Resumen {
   const s = (salida && typeof salida === "object" ? salida : undefined) as Salida
   const error = texto(s?.error)

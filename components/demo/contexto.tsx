@@ -1,6 +1,7 @@
 "use client"
 
 import { Chat, useChat } from "@ai-sdk/react"
+import { registerTools } from "@ui-sdk/react/agent"
 import {
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
@@ -9,6 +10,8 @@ import { createContext, use, useEffect, useState } from "react"
 
 import { aMensajes, type MensajeUI } from "@/negocio/mensajes"
 import { negocio, vistoEn } from "@/negocio/store"
+import { agente } from "./agente"
+import { avisar } from "./avisos"
 
 export const CHAT_EN_VIVO = "vivo-chat"
 export const LLAMADA_EN_VIVO = "vivo-voz"
@@ -37,7 +40,6 @@ function crearChat() {
     id: CHAT_EN_VIVO,
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      // Las capacidades se leen al enviar: apagar una en el panel cambia el siguiente turno.
       prepareSendMessagesRequest: ({ messages }) => ({
         body: { messages, capacidades: negocio.leer().capacidades },
       }),
@@ -45,13 +47,9 @@ function crearChat() {
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
     onToolCall: ({ toolCall }) => {
       if (toolCall.dynamic) return
-      const salida = negocio.ejecutar(
-        CHAT_EN_VIVO,
-        toolCall.toolName,
-        toolCall.input,
-        toolCall.toolCallId
-      )
-      // Sin await: esperar acá traba el chat hasta que termine la respuesta.
+      const salida = negocio.ejecutar(CHAT_EN_VIVO, toolCall.toolName, toolCall.input, toolCall.toolCallId)
+      avisar(toolCall.toolName, salida)
+      // Esperar acá traba el chat hasta que termina la respuesta.
       void chat.addToolOutput({
         tool: toolCall.toolName,
         toolCallId: toolCall.toolCallId,
@@ -62,7 +60,6 @@ function crearChat() {
   return chat
 }
 
-/** Refleja el chat del celular en el panel, mensaje a mensaje. */
 function Reflejo({ chat }: { chat: Chat<MensajeUI> }) {
   const { messages } = useChat({ chat })
   useEffect(() => {
@@ -89,11 +86,12 @@ export function ProveedorDemo({
   const [chat] = useState(crearChat)
   const [seleccion, seleccionar] = useState<string | undefined>()
 
-  // El reloj del negocio avanza solo: las métricas por hora y "hace 3 min" se mantienen al día.
   useEffect(() => {
     const id = setInterval(() => negocio.reloj(), 30_000)
     return () => clearInterval(id)
   }, [])
+
+  useEffect(() => registerTools(agente, { allow: () => true }), [])
 
   return (
     <Contexto value={{ chat, modeloTexto, modeloVoz, voz, seleccion, seleccionar }}>

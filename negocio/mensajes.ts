@@ -3,7 +3,6 @@ import { isToolUIPart, getToolName, type UIMessage } from "ai"
 import { esHerramienta, type NombreHerramienta } from "./herramientas"
 import type { Autor, Mensaje } from "./modelo"
 
-/** Metadatos que viajan con un mensaje del chat: quién lo escribió de verdad. */
 export type Metadatos = { autor?: Autor }
 
 export type MensajeUI = UIMessage<Metadatos>
@@ -26,7 +25,6 @@ export type AccionEnCurso = {
   salida?: unknown
 }
 
-/** Las herramientas que aparecen dentro de un mensaje del agente. */
 export function accionesDe(m: UIMessage): AccionEnCurso[] {
   return m.parts.flatMap((p) => {
     if (!isToolUIPart(p)) return []
@@ -48,7 +46,6 @@ export function accionesDe(m: UIMessage): AccionEnCurso[] {
   })
 }
 
-/** Pasa los mensajes del chat o de la llamada al formato del panel. */
 export function aMensajes(
   mensajes: ReadonlyArray<MensajeUI>,
   cuando: (id: string) => number

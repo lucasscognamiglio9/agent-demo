@@ -1,6 +1,5 @@
-"use client"
-
 import {
+  ArrowsClockwise,
   BookOpenText,
   CalendarCheck,
   CalendarDots,
@@ -8,9 +7,8 @@ import {
   Headset,
   Receipt,
   WarningCircle,
-  ArrowsClockwise,
-  type Icon,
-} from "@phosphor-icons/react"
+} from "@phosphor-icons/react/ssr"
+import type { Icon } from "@phosphor-icons/react"
 import { cn } from "cn"
 
 import type { NombreHerramienta } from "@/negocio/herramientas"
@@ -27,75 +25,47 @@ export const ICONOS: Record<NombreHerramienta, Icon> = {
 
 const TONOS = {
   exito: "text-green",
-  info: "text-blue",
+  info: "text-ink-2",
   alerta: "text-amber",
   error: "text-red",
 } as const
 
-/** La tarjeta de una acción del agente, con lo que la herramienta devolvió de verdad. */
 export function TarjetaAccion({
   herramienta,
   salida,
   corriendo,
-  compacta,
   className,
 }: {
   herramienta: NombreHerramienta
   salida?: unknown
   corriendo?: boolean
-  compacta?: boolean
   className?: string
 }) {
-  const Icono = ICONOS[herramienta]
   if (corriendo)
     return (
-      <div
-        className={cn(
-          "flex items-center gap-2 rounded-lg border bg-surface px-3 py-2 text-xs text-ink-2",
-          className
-        )}
-      >
+      <div className={cn("flex items-center gap-2 border px-3 py-2 font-mono text-xs text-ink-2", className)}>
         <CircleNotch className="size-3.5 animate-spin" />
-        <span className="font-mono">{herramienta}()</span>
+        {herramienta}()
       </div>
     )
 
   const r = resumir(herramienta, salida)
-  const IconoTono = r.tono === "error" ? WarningCircle : Icono
+  const Icono = r.tono === "error" ? WarningCircle : ICONOS[herramienta]
   return (
-    <div
-      className={cn(
-        "entra rounded-lg border bg-surface text-xs shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
-        compacta ? "px-3 py-2" : "px-3 py-2.5",
-        className
-      )}
-    >
-      <div className="flex items-center gap-2">
-        <IconoTono weight="bold" className={cn("size-3.5 shrink-0", TONOS[r.tono])} />
-        <span className="font-medium text-ink">{r.titulo}</span>
-        {r.codigo && (
-          <span className="ml-auto rounded border bg-subtle px-1.5 py-px font-mono text-[11px] text-ink">
-            {r.codigo}
-          </span>
-        )}
+    <div className={cn("border text-xs", className)}>
+      <div className="flex items-center gap-2 px-3 py-2">
+        <Icono className={cn("size-3.5 shrink-0", TONOS[r.tono])} />
+        <span className="font-medium">{r.titulo}</span>
+        {r.codigo && <span className="ml-auto font-mono">{r.codigo}</span>}
       </div>
-      {!compacta && r.detalle.length > 0 && (
-        <div className="mt-1 space-y-0.5 pl-5.5 text-ink-2">
+      {(r.detalle.length > 0 || r.opciones?.length) && (
+        <div className="space-y-1 border-t px-3 py-2 text-ink-2">
           {r.detalle.map((linea) => (
             <p key={linea}>{linea}</p>
           ))}
-        </div>
-      )}
-      {!compacta && r.opciones && r.opciones.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1 pl-5.5">
-          {r.opciones.map((o) => (
-            <span
-              key={o}
-              className="tabular rounded-full border px-2 py-0.5 font-mono text-[11px] text-ink"
-            >
-              {o}
-            </span>
-          ))}
+          {r.opciones && r.opciones.length > 0 && (
+            <p className="tabular font-mono text-ink">{r.opciones.join("  ")}</p>
+          )}
         </div>
       )}
     </div>

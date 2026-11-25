@@ -2,25 +2,21 @@
 
 import { gateway } from "@ai-sdk/gateway"
 import { experimental_useRealtime as useRealtime } from "@ai-sdk/react"
-import {
-  ChatCircleText,
-  ClipboardText,
-  Microphone,
-  MicrophoneSlash,
-  Phone,
-  PhoneDisconnect,
-  Waveform,
-} from "@phosphor-icons/react"
+import { experimental_decodeRealtimeAudio as decodificar } from "ai"
+import { ChatCircleText, MicrophoneSlash, Phone, PhoneDisconnect } from "@phosphor-icons/react"
+import { Toggle } from "@ui-sdk/react/toggle"
+import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar"
 import { cn } from "cn"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { TarjetaAccion } from "@/components/accion"
+import { avisar } from "@/components/demo/avisos"
 import { CLIENTE_EN_VIVO, LLAMADA_EN_VIVO, useDemo } from "@/components/demo/contexto"
+import { Orb, type EstadoOrb } from "@/components/orb"
 import { NEGOCIO } from "@/negocio/config"
 import { instrucciones } from "@/negocio/instrucciones"
 import { aMensajes, textoDe, type MensajeUI } from "@/negocio/mensajes"
 import { negocio, useNegocio, vistoEn } from "@/negocio/store"
-import { Orb, type EstadoOrb } from "@/components/orb"
 
 type Fase = "escuchando" | "pensando" | "hablando"
 
@@ -32,8 +28,16 @@ const ETIQUETAS: Record<Fase | "conectando" | "lista", string> = {
   hablando: "Hablando",
 }
 
+const MUESTRAS_POR_SEGUNDO = 24_000
+
 function duracion(segundos: number) {
   return `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, "0")}`
+}
+
+function rms(muestras: Float32Array) {
+  let suma = 0
+  for (const v of muestras) suma += v * v
+  return Math.sqrt(suma / Math.max(1, muestras.length))
 }
 
 export function Llamada({ visible, onVolver }: { visible: boolean; onVolver: () => void }) {
@@ -48,17 +52,32 @@ export function Llamada({ visible, onVolver }: { visible: boolean; onVolver: () 
   const microfono = useRef<MediaStream | null>(null)
   const analizador = useRef<{ contexto: AudioContext; nodo: AnalyserNode; datos: Float32Array<ArrayBuffer> } | null>(null)
 
-  /** Volumen del micrófono (RMS de 0 a 1) para que el orb respire con la voz. */
-  const nivel = useCallback(() => {
+  const salida = useRef<{ desde: number; hasta: number; nivel: number }[]>([])
+
+  const nivelMicrofono = useCallback(() => {
     const a = analizador.current
     if (!a) return 0
     a.nodo.getFloatTimeDomainData(a.datos)
-    let suma = 0
-    for (const v of a.datos) suma += v * v
-    return Math.sqrt(suma / a.datos.length)
+    return rms(a.datos)
   }, [])
 
-  // Las capacidades quedan fijas durante la llamada: cambiarlas recrearía la sesión.
+  // El audio llega más rápido de lo que suena: se agenda cada trozo para leer su volumen cuando se escucha.
+  const nivelSalida = useCallback(() => {
+    const ahora = performance.now()
+    const cola = salida.current
+    while (cola.length && cola[0]!.hasta < ahora) cola.shift()
+    const actual = cola[0]
+    return actual && actual.desde <= ahora ? actual.nivel : 0
+  }, [])
+
+  function agendar(base64: string) {
+    const muestras = decodificar(base64)
+    const cola = salida.current
+    const desde = Math.max(performance.now(), cola.at(-1)?.hasta ?? 0)
+    cola.push({ desde, hasta: desde + (muestras.length / MUESTRAS_POR_SEGUNDO) * 1000, nivel: rms(muestras) })
+  }
+
+  // Cambiar las capacidades en plena llamada recrearía la sesión: se congelan hasta cortar.
   const capacidades = estado?.capacidades.join(",") ?? ""
   const [clave, setClave] = useState(capacidades)
   const enLlamada = inicio !== undefined
@@ -77,7 +96,6 @@ export function Llamada({ visible, onVolver }: { visible: boolean; onVolver: () 
       inputAudioTranscription: {},
       outputAudioTranscription: {},
     }),
-    // `ronda` renueva la hora en cada llamada; `clave`, las capacidades.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [voz, clave, ronda]
   )
@@ -88,13 +106,20 @@ export function Llamada({ visible, onVolver }: { visible: boolean; onVolver: () 
     sessionConfig,
     onToolCall: ({ toolCall }) => {
       setFase("pensando")
-      return negocio.ejecutar(LLAMADA_EN_VIVO, toolCall.toolName, toolCall.args, toolCall.toolCallId)
+      const salida = negocio.ejecutar(LLAMADA_EN_VIVO, toolCall.toolName, toolCall.args, toolCall.toolCallId)
+      avisar(toolCall.toolName, salida)
+      return salida
     },
     onEvent: (evento) => {
-      if (evento.type === "speech-started") setFase("escuchando")
-      else if (evento.type === "speech-stopped" || evento.type === "function-call-arguments-done")
+      if (evento.type === "speech-started") {
+        salida.current = []
+        setFase("escuchando")
+      } else if (evento.type === "speech-stopped" || evento.type === "function-call-arguments-done")
         setFase("pensando")
-      else if (evento.type === "audio-delta") setFase("hablando")
+      else if (evento.type === "audio-delta") {
+        agendar(evento.delta)
+        setFase("hablando")
+      }
       else if (evento.type === "response-done") setFase("escuchando")
     },
     onError: (error) => {
@@ -103,7 +128,6 @@ export function Llamada({ visible, onVolver }: { visible: boolean; onVolver: () 
     },
   })
 
-  // Si la sesión falla en medio de la llamada, se corta todo lo local (micrófono, reloj).
   const fallo = rt.status === "error" && inicio !== undefined
   useEffect(() => {
     if (fallo) cortar()
@@ -113,7 +137,6 @@ export function Llamada({ visible, onVolver }: { visible: boolean; onVolver: () 
   const conectado = rt.status === "connected"
   const conectando = rt.status === "connecting"
 
-  // Lo que se dice en la llamada aparece en el panel mientras se habla.
   useEffect(() => {
     negocio.reflejar(LLAMADA_EN_VIVO, {
       canal: "voz",
@@ -165,17 +188,18 @@ export function Llamada({ visible, onVolver }: { visible: boolean; onVolver: () 
     microfono.current = null
     void analizador.current?.contexto.close()
     analizador.current = null
+    salida.current = []
     setSilenciado(false)
     setInicio(undefined)
     setRonda((r) => r + 1)
     negocio.cambiar(LLAMADA_EN_VIVO, { enVivo: false, resuelta: true })
   }
 
-  function alternarMicrofono() {
+  function silenciar(silencio: boolean) {
     const pista = microfono.current?.getAudioTracks()[0]
     if (!pista) return
-    pista.enabled = silenciado
-    setSilenciado(!silenciado)
+    pista.enabled = !silencio
+    setSilenciado(silencio)
   }
 
   const estadoOrb: EstadoOrb = !conectado
@@ -198,98 +222,75 @@ export function Llamada({ visible, onVolver }: { visible: boolean; onVolver: () 
   const acciones = estado?.acciones.filter((a) => a.conversacion === LLAMADA_EN_VIVO) ?? []
   const accion = enLlamada ? acciones.at(-1) : undefined
 
+  const hablando = estadoOrb === "hablando"
+  const nivel = hablando ? nivelSalida : nivelMicrofono
+  const subtitulo = falla ?? (ultimo ? textoDe(ultimo) : enLlamada ? "" : "Pedí un turno, preguntá algo o hacé un pedido.")
+
   return (
-    <div className="relative flex h-full flex-col bg-gradient-to-b from-surface via-surface to-subtle">
-      <div className="flex items-center justify-between px-4 pt-1">
-        <div className="flex items-center gap-2 rounded-full border bg-surface/80 px-3 py-1.5 backdrop-blur">
-          <span className={cn("size-2 rounded-full", conectado ? "bg-green" : "bg-ink-3")} />
-          <div className="leading-none">
-            <p className="text-[13px] font-medium">{NEGOCIO.nombre}</p>
-            <p className="tabular mt-0.5 text-[11px] text-ink-2">{enLlamada ? duracion(segundos) : "Voz"}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 rounded-full border bg-surface/80 px-3 py-1.5 backdrop-blur">
-          <Waveform className="size-4 text-ink-2" />
-          <div className="leading-none">
-            <p className="text-[12px] font-medium">Grok Voice</p>
-            <p className="mt-0.5 text-[11px] text-ink-2 capitalize">{voz}</p>
-          </div>
-        </div>
+    <div className="flex h-full flex-col">
+      <div className="flex items-center justify-between px-4 text-xs">
+        <span className="flex h-7 items-center gap-2 rounded-full border px-3">
+          <span className={enLlamada ? "latido size-1.5 rounded-full bg-green" : "size-1.5 rounded-full bg-line-strong"} />
+          <span className="font-medium">{enLlamada ? "En vivo" : NEGOCIO.nombre}</span>
+          {enLlamada && <span className="tabular text-ink-2">{duracion(segundos)}</span>}
+        </span>
+        <span className="flex h-7 items-center rounded-full border px-3 font-mono text-ink-2">grok-voice · {voz}</span>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center px-6">
-        {visible ? <Orb estado={estadoOrb} nivel={nivel} className="size-56" /> : <div className="size-56" />}
-        <p className="mt-6 text-sm text-ink-2">{etiqueta}</p>
-        <p className="mt-2 line-clamp-3 min-h-[3.9em] max-w-[290px] text-center text-[15px] leading-snug text-ink">
-          {falla ? (
-            <span className="text-red">{falla}</span>
-          ) : ultimo ? (
-            textoDe(ultimo)
-          ) : enLlamada ? (
-            ""
-          ) : (
-            "Hablá con el agente como si llamaras al negocio: pedí un turno, preguntá algo o hacé un pedido."
+      <div className="flex flex-1 flex-col items-center justify-center">
+        {visible ? <Orb estado={estadoOrb} nivel={nivel} className="size-[300px]" /> : <div className="size-[300px]" />}
+        <p role="status" className="-mt-4 text-sm text-ink-2">
+          {etiqueta}
+        </p>
+        <p
+          aria-live="polite"
+          className={cn(
+            "mt-3 line-clamp-3 min-h-[4.2em] max-w-[300px] px-4 text-center text-[15px] leading-snug text-pretty",
+            falla && "text-red",
+            !ultimo && !falla && "text-ink-2"
           )}
+        >
+          {subtitulo}
         </p>
       </div>
 
       <div className="px-4">
-        <div className="mb-1.5 flex items-center justify-between px-1 text-[11px] font-medium tracking-wider text-ink-3 uppercase">
-          <span className="flex items-center gap-1.5">
-            <ClipboardText className="size-3.5" />
-            Acción en vivo
-          </span>
-          <span className="tracking-normal normal-case">
-            {accion ? `${acciones.length} en esta llamada` : "Esperando"}
-          </span>
-        </div>
+        <p className="mb-1.5 flex justify-between text-xs text-ink-2">
+          <span>Acción</span>
+          <span className="tabular">{accion ? `${acciones.length} en esta llamada` : "Ninguna todavía"}</span>
+        </p>
         {accion ? (
-          <TarjetaAccion key={accion.id} herramienta={accion.herramienta} salida={accion.salida} />
+          <TarjetaAccion key={accion.id} herramienta={accion.herramienta} salida={accion.salida} className="rounded-lg" />
         ) : (
           <div className="rounded-lg border border-dashed px-3 py-2.5 text-xs text-ink-2">
-            Lo que el agente haga durante la llamada aparece acá: reservas, pedidos, respuestas.
+            Reservas, pedidos y respuestas aparecen acá mientras se habla.
           </div>
         )}
       </div>
 
-      <div className="flex items-center justify-center gap-5 pt-5 pb-9">
-        <button
-          type="button"
-          onClick={alternarMicrofono}
+      <Toolbar aria-label="Controles de la llamada" className="justify-center gap-4 border-0 bg-transparent pt-5 pb-9">
+        <Toggle
+          pressed={silenciado}
+          onPressedChange={silenciar}
           disabled={!enLlamada}
-          aria-label={silenciado ? "Activar micrófono" : "Silenciar"}
-          className="grid size-14 place-items-center rounded-full border bg-surface text-ink transition-transform active:scale-95 disabled:opacity-40"
+          aria-label="Silenciar"
+          className="size-14 rounded-full"
         >
-          {silenciado ? <MicrophoneSlash className="size-5" /> : <Microphone className="size-5" />}
-        </button>
-        <button
-          type="button"
-          onClick={onVolver}
-          aria-label="Volver al chat"
-          className="grid size-14 place-items-center rounded-full border bg-surface text-ink transition-transform active:scale-95"
-        >
-          <ChatCircleText weight="fill" className="size-5" />
-        </button>
+          <MicrophoneSlash className="size-5" />
+        </Toggle>
+        <ToolbarButton onClick={onVolver} aria-label="Volver al chat" className="size-14 rounded-full">
+          <ChatCircleText className="size-5" />
+        </ToolbarButton>
         {enLlamada ? (
-          <button
-            type="button"
-            onClick={cortar}
-            aria-label="Cortar"
-            className="grid size-14 place-items-center rounded-full bg-red text-white transition-transform active:scale-95"
-          >
+          <ToolbarButton onClick={cortar} aria-label="Cortar" data-variant="destructive" className="size-14 rounded-full">
             <PhoneDisconnect weight="fill" className="size-6" />
-          </button>
+          </ToolbarButton>
         ) : (
-          <button
-            type="button"
-            onClick={() => void llamar()}
-            aria-label="Llamar"
-            className="grid size-14 place-items-center rounded-full bg-green text-white transition-transform active:scale-95"
-          >
+          <ToolbarButton onClick={() => void llamar()} aria-label="Llamar" data-variant="solid" className="size-14 rounded-full">
             <Phone weight="fill" className="size-6" />
-          </button>
+          </ToolbarButton>
         )}
-      </div>
+      </Toolbar>
     </div>
   )
 }

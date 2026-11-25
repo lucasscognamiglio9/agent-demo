@@ -1,11 +1,6 @@
 import { tool } from "ai"
 import { z } from "zod"
 
-/**
- * Las acciones que el agente puede tomar. Se definen una sola vez y las usan el chat
- * (AI SDK) y la llamada (realtime). No tienen `execute`: corren en el navegador contra
- * el estado del negocio, así el celular y el panel ven el mismo resultado al instante.
- */
 const fecha = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -15,7 +10,6 @@ const hora = z
   .regex(/^\d{2}:\d{2}$/)
   .describe("Hora en formato HH:MM, 24 horas")
 
-/** Esquemas de entrada: los ve el modelo y con ellos se valida antes de ejecutar. */
 export const esquemas = {
   check_availability: z.object({
     servicio: z.string().describe("Id del servicio"),
@@ -132,7 +126,6 @@ export const TODAS_LAS_CAPACIDADES = CAPACIDADES.map((c) => c.id)
 export const esCapacidad = (valor: unknown): valor is Capacidad =>
   CAPACIDADES.some((c) => c.id === valor)
 
-/** Solo las herramientas de las capacidades activas. */
 export function herramientasDe(activas: ReadonlyArray<Capacidad>) {
   const nombres = new Set<NombreHerramienta>(
     CAPACIDADES.filter((c) => activas.includes(c.id)).flatMap(
@@ -146,7 +139,6 @@ export function herramientasDe(activas: ReadonlyArray<Capacidad>) {
   ) as Partial<Herramientas>
 }
 
-/** Cómo se lee cada acción en la interfaz. */
 export const ETIQUETAS: Record<NombreHerramienta, string> = {
   check_availability: "Consultó la agenda",
   book_appointment: "Confirmó una reserva",

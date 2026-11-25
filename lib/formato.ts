@@ -1,6 +1,5 @@
 const relativo = new Intl.RelativeTimeFormat("es-UY", { numeric: "auto", style: "short" })
 
-/** "hace 3 min", "ahora". */
 export function haceCuanto(at: number, ahora: number) {
   const segundos = Math.round((at - ahora) / 1000)
   if (Math.abs(segundos) < 45) return "ahora"
@@ -9,7 +8,6 @@ export function haceCuanto(at: number, ahora: number) {
   return relativo.format(Math.round(minutos / 60), "hour")
 }
 
-/** "1,4 s" o "320 ms". */
 export function duracionCorta(ms: number | undefined) {
   if (ms === undefined) return "—"
   if (ms < 1000) return `${Math.round(ms)} ms`
@@ -29,3 +27,18 @@ export const iniciales = (nombre: string) =>
     .map((p) => p[0])
     .join("")
     .toUpperCase()
+
+export const dolares = (monto: number, decimales = 2) =>
+  new Intl.NumberFormat("es-UY", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: decimales,
+    maximumFractionDigits: decimales,
+  }).format(monto)
+
+export const minutosYSegundos = (ms: number) => {
+  const s = Math.round(ms / 1000)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
+}
+
+export const entero = (n: number) => new Intl.NumberFormat("es-UY", { maximumFractionDigits: 0 }).format(n)

@@ -10,10 +10,6 @@ function horarioEnTexto() {
     .join(", ")
 }
 
-/**
- * Las instrucciones del agente salen de la configuración del negocio y de las capacidades
- * activas. El mismo texto sirve para el chat y para la voz; `canal` ajusta el estilo.
- */
 export function instrucciones({
   ahora,
   capacidades,

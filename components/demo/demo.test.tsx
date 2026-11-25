@@ -1,0 +1,39 @@
+// @vitest-environment jsdom
+import { act, render, screen } from "@testing-library/react"
+import { createAgent } from "@ui-sdk/react/agent"
+import { expect, test } from "vitest"
+
+import { negocio } from "@/negocio/store"
+import { Demo } from "./demo"
+
+const agente = createAgent()
+
+test("un agente encuentra y usa los controles de la demo", async () => {
+  render(<Demo modeloTexto="spacexai/grok-4.7" modeloVoz="spacexai/grok-voice-3.0" voz="eve" />)
+  await act(async () => {})
+
+  const componentes = agente.snapshot().filter((e) => !e.offPage && e.component !== "more")
+  for (const e of componentes) expect(e.label, `${e.component} ${e.ref} no tiene nombre`).toBeTruthy()
+
+  const nombres = componentes.map((e) => e.label)
+  for (const nombre of ["Secciones del panel", "Tema oscuro", "Mensaje", "Enviar mensaje", "Llamar"]) {
+    expect(nombres, `falta ${nombre}`).toContain(nombre)
+  }
+
+  const ir = await agente.act({
+    steps: [{ ref: "Secciones del panel", action: "setValue", args: ["Capacidades"] }],
+  })
+  expect(ir.ok, ir.error?.message).toBe(true)
+  expect(screen.getByRole("tab", { name: "Capacidades" }).getAttribute("aria-selected")).toBe("true")
+
+  const antes = negocio.leer().capacidades.includes("pedidos")
+  const apagar = await agente.act({
+    steps: [{ ref: "Tomar pedidos y presupuestos", action: "toggle" }],
+  })
+  expect(apagar.ok, apagar.error?.message).toBe(true)
+  expect(negocio.leer().capacidades.includes("pedidos")).toBe(!antes)
+
+  const escribir = await agente.act({ steps: [{ ref: "Mensaje", action: "setValue", args: ["Hola"] }] })
+  expect(escribir.ok, escribir.error?.message).toBe(true)
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Enviar mensaje" }).disabled).toBe(false)
+})

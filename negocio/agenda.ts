@@ -16,7 +16,6 @@ export const servicioPorId = (id: string): Servicio | undefined =>
     (s) => s.id === id || s.nombre.toLowerCase() === id.toLowerCase()
   )
 
-/** Los servicios por personas usan su propio espacio; el resto comparte el equipo. */
 const recursoDe = (s: Servicio) => (s.porPersonas ? "espacio" : "equipo")
 const capacidadDe = (s: Servicio) => (s.porPersonas ? 1 : NEGOCIO.capacidad)
 
@@ -27,7 +26,6 @@ export type MotivoCerrado =
   | "cerrado"
   | "servicio-desconocido"
 
-/** Si el negocio toma reservas ese día, o por qué no. */
 export function diaReservable(
   fecha: string,
   ahora: number
@@ -46,7 +44,6 @@ export function diaReservable(
 const seSolapan = (a0: number, a1: number, b0: number, b1: number) =>
   a0 < b1 && b0 < a1
 
-/** Cuántas reservas del mismo recurso pisan ese tramo. */
 function ocupacion(
   reservas: ReadonlyArray<Reserva>,
   servicio: Servicio,
@@ -65,7 +62,6 @@ function ocupacion(
   }).length
 }
 
-/** Horarios libres de un servicio en una fecha, en orden. */
 export function horariosLibres(
   reservas: ReadonlyArray<Reserva>,
   servicio: Servicio,
@@ -76,7 +72,6 @@ export function horariosLibres(
   const dia = diaReservable(fecha, ahora)
   if (!dia.ok) return dia
   const esHoy = fecha === fechaEn(ahora, NEGOCIO.zona)
-  // Hoy solo se ofrece desde la próxima hora en adelante.
   const minimo = esHoy ? aMinutos(horaEn(ahora, NEGOCIO.zona)) + 60 : 0
   const libres: string[] = []
   for (

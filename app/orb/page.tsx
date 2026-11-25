@@ -6,7 +6,6 @@ export const metadata: Metadata = { title: "Estados del orb" }
 
 const ESTADOS: EstadoOrb[] = ["inactivo", "conectando", "escuchando", "pensando", "hablando"]
 
-/** Los estados del orb lado a lado, para revisarlos o grabarlos. */
 export default function Page() {
   return (
     <main className="grid min-h-dvh place-items-center p-10">

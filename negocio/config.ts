@@ -1,13 +1,8 @@
-/**
- * El negocio de la demo. Es genérico a propósito: el agente no sabe de ningún rubro,
- * solo lo que está acá. Cambiar este archivo cambia lo que el agente ofrece y responde.
- */
 export type Servicio = {
   id: string
   nombre: string
   minutos: number
   precio: number
-  /** Si se reserva para varias personas (mesas, salas, grupos). */
   porPersonas?: { maximo: number }
 }
 
@@ -15,7 +10,6 @@ export type Producto = { id: string; nombre: string; precio: number }
 
 export type Respuesta = { tema: string; claves: string[]; texto: string }
 
-/** 0 = domingo … 6 = sábado. Horas "HH:MM" en la zona del negocio. */
 export type Horario = Partial<Record<0 | 1 | 2 | 3 | 4 | 5 | 6, [string, string]>>
 
 export const NEGOCIO = {
@@ -24,11 +18,8 @@ export const NEGOCIO = {
   zona: "America/Montevideo",
   moneda: "UYU",
   idioma: "es-UY",
-  /** Cada cuántos minutos arranca un turno. */
   paso: 30,
-  /** Cuántos días hacia adelante se puede reservar. */
   diasDeAgenda: 14,
-  /** Cuántos turnos pueden correr a la vez (personas del equipo atendiendo). */
   capacidad: 2,
   horario: {
     1: ["09:00", "19:00"],

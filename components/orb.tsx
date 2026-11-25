@@ -3,22 +3,14 @@
 import { cn } from "cn"
 import { useEffect, useRef } from "react"
 
-/**
- * Orb de voz: una esfera de mármol que se mueve según lo que hace el agente.
- * WebGL puro (sin three.js): ruido simplex 3D con deformación de dominio sobre una esfera
- * iluminada, al estilo de los orbs de Phonic y ElevenLabs. Cada estado cambia la velocidad,
- * el giro y cuánto respira el borde; escuchando, el borde sigue el volumen del micrófono.
- */
-
 export type EstadoOrb = "inactivo" | "conectando" | "escuchando" | "pensando" | "hablando"
 
-/** Cómo se mueve en cada estado. `energia` es cuánto se deforma el borde. */
 const MOVIMIENTO: Record<EstadoOrb, { velocidad: number; giro: number; energia: number }> = {
-  inactivo: { velocidad: 0.25, giro: 0.04, energia: 0 },
-  conectando: { velocidad: 0.6, giro: 0.35, energia: 0.12 },
-  escuchando: { velocidad: 0.45, giro: 0.08, energia: 0.12 },
-  pensando: { velocidad: 1.3, giro: 0.9, energia: 0.2 },
-  hablando: { velocidad: 0.8, giro: 0.15, energia: 0.45 },
+  inactivo: { velocidad: 0.22, giro: 0.03, energia: 0 },
+  conectando: { velocidad: 0.6, giro: 0.4, energia: 0.1 },
+  escuchando: { velocidad: 0.4, giro: 0.06, energia: 0.08 },
+  pensando: { velocidad: 1.2, giro: 0.85, energia: 0.18 },
+  hablando: { velocidad: 0.7, giro: 0.12, energia: 0.3 },
 }
 
 const VERTICES = `
@@ -94,52 +86,49 @@ float fbm(vec3 p) {
 
 void main() {
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / (0.5 * min(uRes.x, uRes.y));
-  float ang = atan(uv.y, uv.x);
-  // El borde respira con la energía: dos ondas lentas que no se repiten igual.
-  float radio = 0.9
-    + uEnergia * 0.045 * sin(ang * 3.0 + uTiempo * 2.1)
-    + uEnergia * 0.03 * sin(ang * 5.0 - uTiempo * 2.9);
-  float r = length(uv) / radio;
-  float px = 2.5 / min(uRes.x, uRes.y);
-  float alfa = 1.0 - smoothstep(1.0 - px * 2.0, 1.0, r);
-  if (alfa <= 0.0) { gl_FragColor = vec4(0.0); return; }
+  float t = uTiempo;
+  float largo = length(uv);
+  vec2 dir = uv / max(largo, 1e-4);
 
-  // Normal de la esfera, girada sobre el eje vertical.
-  vec3 n = vec3(uv / radio, sqrt(max(0.0, 1.0 - r * r)));
+  float borde = fbm(vec3(dir * 1.4, t * 0.35)) * (0.035 + uEnergia * 0.05)
+    + uEnergia * 0.03 * sin(atan(uv.y, uv.x) * 3.0 + t * 2.4);
+  float radio = 0.72 * (1.0 + borde + uEnergia * 0.06);
+  float r = largo / radio;
+
+  float halo = exp(-pow(max(r - 0.92, 0.0) * 3.2, 2.0)) * (0.16 + uEnergia * 0.22);
+  float cuerpo = 1.0 - smoothstep(0.8, 1.02, r);
+  if (cuerpo <= 0.0 && halo <= 0.004) { gl_FragColor = vec4(0.0); return; }
+
+  float rc = min(r, 1.0);
+  vec3 n = vec3(uv / radio, sqrt(max(0.0, 1.0 - rc * rc)));
   float c = cos(uGiro);
   float s = sin(uGiro);
   vec3 p = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z);
 
-  // Mármol: ruido deformado por otro ruido.
-  float t = uTiempo;
   vec3 q = vec3(
-    fbm(p * 0.65 + vec3(0.0, 0.0, t * 0.12)),
-    fbm(p * 0.65 + vec3(5.2, 1.3, -t * 0.1)),
-    fbm(p * 0.65 + vec3(2.1, 7.7, t * 0.08))
+    snoise(p * 0.55 + vec3(0.0, 0.0, t * 0.11)),
+    snoise(p * 0.55 + vec3(5.2, 1.3, -t * 0.09)),
+    snoise(p * 0.55 + vec3(2.1, 7.7, t * 0.07))
   );
-  float vetas = fbm(p * 0.8 + q * (1.4 + uEnergia) + vec3(t * 0.05));
-  float nubes = fbm(p * 1.3 - q * 0.7 + vec3(0.0, t * 0.07, 0.0));
+  float vetas = fbm(p * 0.5 + q * (0.55 + uEnergia * 0.9) + vec3(t * 0.04));
+  float nubes = snoise(p * 0.75 - q * 0.5 + vec3(0.0, t * 0.06, 0.0));
 
-  vec3 color = mix(uC1, uC2, smoothstep(-0.45, 0.55, vetas));
-  color = mix(color, uC3, smoothstep(-0.1, 0.7, nubes) * 0.6);
-  color = mix(color, vec3(1.0), smoothstep(0.2, 0.9, vetas) * 0.55);
+  vec3 color = mix(uC1, uC2, smoothstep(-0.3, 0.65, vetas));
+  color = mix(color, uC3, smoothstep(-0.1, 0.8, nubes) * 0.7);
+  color = mix(color, vec3(1.0), smoothstep(0.05, 0.6, vetas * 0.7 + nubes * 0.35) * 0.65);
 
-  // Luz suave desde arriba a la izquierda, borde de vidrio y un brillo chico.
-  vec3 luz = normalize(vec3(-0.35, 0.55, 0.75));
-  float difusa = clamp(dot(n, luz), 0.0, 1.0);
-  float fresnel = pow(1.0 - n.z, 2.2);
-  float brillo = pow(clamp(dot(reflect(-luz, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 10.0);
-  color *= 0.86 + 0.2 * difusa;
-  color = mix(color, vec3(1.0), fresnel * 0.45);
-  color += brillo * 0.12;
-  color *= 1.0 - 0.08 * smoothstep(0.0, 1.0, -n.y);
+  float fresnel = pow(1.0 - n.z, 2.0);
+  color = mix(color, vec3(1.0), fresnel * 0.35);
+  color *= 0.94 + 0.08 * n.y;
 
-  gl_FragColor = vec4(color * alfa, alfa);
+  vec3 brillo = mix(uC2, vec3(1.0), 0.35);
+  float alfa = clamp(cuerpo + halo * (1.0 - cuerpo), 0.0, 1.0);
+  vec3 mezcla = (color * cuerpo + brillo * halo * (1.0 - cuerpo)) / max(alfa, 1e-4);
+  gl_FragColor = vec4(mezcla * alfa, alfa);
 }
 `
 
-/** Paleta: blanco cálido, verde agua y arena, como un mármol claro. */
-const PALETA: [string, string, string] = ["#e8ece9", "#b7d3c8", "#e9d3c6"]
+const PALETA: [string, string, string] = ["#eef1ee", "#a9cbbd", "#ecc9bb"]
 
 const aRgb = (hex: string) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]
@@ -163,7 +152,6 @@ export function Orb({
   className,
 }: {
   estado: EstadoOrb
-  /** Volumen del micrófono de 0 a 1, leído en cada cuadro. */
   nivel?: () => number
   colores?: [string, string, string]
   className?: string
@@ -210,7 +198,7 @@ export function Orb({
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
     const ajustar = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       canvas.width = Math.round(canvas.clientWidth * dpr)
       canvas.height = Math.round(canvas.clientHeight * dpr)
       gl.viewport(0, 0, canvas.width, canvas.height)
@@ -221,6 +209,7 @@ export function Orb({
     observador.observe(canvas)
 
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let enPantalla = true
     let tiempo = Math.random() * 100
     let giro = 0
     let velocidad = MOVIMIENTO.inactivo.velocidad
@@ -232,12 +221,12 @@ export function Orb({
       const dt = Math.min(0.05, (ahora - anterior) / 1000)
       anterior = ahora
       const m = MOVIMIENTO[estadoRef.current]
-      // Suavizado exponencial: los cambios de estado nunca saltan.
       const k = 1 - Math.exp(-dt * 4)
       velocidad += (m.velocidad * (quieto ? 0.2 : 1) - velocidad) * k
       let objetivo = m.energia
-      if (estadoRef.current === "escuchando") objetivo += Math.min(1, (nivelRef.current?.() ?? 0) * 4) * 0.6
-      if (estadoRef.current === "hablando") objetivo += 0.25 * Math.abs(Math.sin(ahora / 180) * Math.sin(ahora / 410))
+      const sonido = estadoRef.current === "escuchando" || estadoRef.current === "hablando"
+      if (sonido && nivelRef.current) objetivo += Math.min(1, nivelRef.current() * 5) * 0.7
+      else if (estadoRef.current === "hablando") objetivo += 0.25 * Math.abs(Math.sin(ahora / 180) * Math.sin(ahora / 410))
       energia += ((quieto ? objetivo * 0.3 : objetivo) - energia) * (1 - Math.exp(-dt * 10))
       tiempo += dt * velocidad
       giro += dt * m.giro * (quieto ? 0.2 : 1)
@@ -249,10 +238,25 @@ export function Orb({
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       cuadro = requestAnimationFrame(dibujar)
     }
-    cuadro = requestAnimationFrame(dibujar)
+
+    const seguir = () => {
+      cancelAnimationFrame(cuadro)
+      if (!enPantalla || document.hidden) return
+      anterior = performance.now()
+      cuadro = requestAnimationFrame(dibujar)
+    }
+    const visor = new IntersectionObserver(([e]) => {
+      enPantalla = e?.isIntersecting ?? true
+      seguir()
+    })
+    visor.observe(canvas)
+    document.addEventListener("visibilitychange", seguir)
+    seguir()
 
     return () => {
       cancelAnimationFrame(cuadro)
+      visor.disconnect()
+      document.removeEventListener("visibilitychange", seguir)
       observador.disconnect()
       gl.deleteProgram(programa)
       gl.deleteShader(vs)
@@ -263,9 +267,7 @@ export function Orb({
 
   return (
     <div className={cn("relative", className)}>
-      {/* Sombra de contacto: apoya la esfera sin recurrir a sombras de diapositiva. */}
-      <div className="absolute inset-x-[18%] bottom-[2%] h-[8%] rounded-[50%] bg-ink/10 blur-xl" />
-      <canvas ref={lienzo} role="img" aria-label={`Agente: ${estado}`} className="relative size-full" />
+      <canvas ref={lienzo} aria-hidden="true" className="relative size-full" />
     </div>
   )
 }

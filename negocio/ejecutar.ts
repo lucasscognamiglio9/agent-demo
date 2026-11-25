@@ -21,7 +21,6 @@ const falla = (estado: EstadoNegocio, error: string): Resultado => ({
   ok: false,
 })
 
-/** Códigos cortos que se pueden dictar: R-4821, P-4822. */
 function siguienteCodigo(estado: EstadoNegocio, prefijo: "R" | "P") {
   const secuencia = estado.secuencia + 1
   return { secuencia, codigo: `${prefijo}-${secuencia}` }
@@ -214,10 +213,6 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
   },
 }
 
-/**
- * Corre una herramienta contra el estado del negocio y deja la acción registrada.
- * La entrada se valida con el mismo esquema que vio el modelo.
- */
 export function ejecutar(
   estado: EstadoNegocio,
   conversacion: string,
