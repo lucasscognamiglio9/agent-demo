@@ -1,4 +1,7 @@
-const relativo = new Intl.RelativeTimeFormat("es-UY", { numeric: "auto", style: "short" })
+const relativo = new Intl.RelativeTimeFormat("es-UY", {
+  numeric: "auto",
+  style: "short",
+})
 
 export function haceCuanto(at: number, ahora: number) {
   const segundos = Math.round((at - ahora) / 1000)
@@ -15,10 +18,17 @@ export function duracionCorta(ms: number | undefined) {
 }
 
 export const porcentaje = (valor: number) =>
-  new Intl.NumberFormat("es-UY", { style: "percent", maximumFractionDigits: 0 }).format(valor)
+  new Intl.NumberFormat("es-UY", {
+    style: "percent",
+    maximumFractionDigits: 0,
+  }).format(valor)
 
 export const horaCorta = (at: number) =>
-  new Intl.DateTimeFormat("es-UY", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at)
+  new Intl.DateTimeFormat("es-UY", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(at)
 
 export const iniciales = (nombre: string) =>
   nombre
@@ -41,4 +51,5 @@ export const minutosYSegundos = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
 }
 
-export const entero = (n: number) => new Intl.NumberFormat("es-UY", { maximumFractionDigits: 0 }).format(n)
+export const entero = (n: number) =>
+  new Intl.NumberFormat("es-UY", { maximumFractionDigits: 0 }).format(n)

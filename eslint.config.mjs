@@ -5,6 +5,11 @@ import nextTs from "eslint-config-next/typescript"
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // Rive's state machine inputs are set by assigning to them: https://rive.app/docs/runtimes/state-machines
+    files: ["components/ai-elements/**"],
+    rules: { "react-hooks/immutability": "off" },
+  },
   globalIgnores([
     ".next/**",
     "out/**",

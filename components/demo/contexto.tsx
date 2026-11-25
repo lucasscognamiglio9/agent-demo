@@ -16,7 +16,10 @@ import { avisar } from "./avisos"
 export const CHAT_EN_VIVO = "vivo-chat"
 export const LLAMADA_EN_VIVO = "vivo-voz"
 
-export const CLIENTE_EN_VIVO = { nombre: "Cliente en vivo", contacto: "Este celular" }
+export const CLIENTE_EN_VIVO = {
+  nombre: "Cliente en vivo",
+  contacto: "Este celular",
+}
 
 type Demo = {
   chat: Chat<MensajeUI>
@@ -47,7 +50,12 @@ function crearChat() {
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
     onToolCall: ({ toolCall }) => {
       if (toolCall.dynamic) return
-      const salida = negocio.ejecutar(CHAT_EN_VIVO, toolCall.toolName, toolCall.input, toolCall.toolCallId)
+      const salida = negocio.ejecutar(
+        CHAT_EN_VIVO,
+        toolCall.toolName,
+        toolCall.input,
+        toolCall.toolCallId
+      )
       avisar(toolCall.toolName, salida)
       // Esperar acá traba el chat hasta que termina la respuesta.
       void chat.addToolOutput({
@@ -94,7 +102,9 @@ export function ProveedorDemo({
   useEffect(() => registerTools(agente, { allow: () => true }), [])
 
   return (
-    <Contexto value={{ chat, modeloTexto, modeloVoz, voz, seleccion, seleccionar }}>
+    <Contexto
+      value={{ chat, modeloTexto, modeloVoz, voz, seleccion, seleccionar }}
+    >
       <Reflejo chat={chat} />
       {children}
     </Contexto>

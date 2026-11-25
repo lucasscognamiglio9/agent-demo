@@ -1,4 +1,3 @@
-
 export type Fecha = `${number}-${number}-${number}`
 
 const partes = (instante: Date | number, zona: string) => {

@@ -2,13 +2,24 @@
 
 import { Moon } from "@phosphor-icons/react"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs"
-import { Toast, ToastDescription, ToastRegion, ToastTitle } from "@ui-sdk/react/toast"
+import {
+  Toast,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+} from "@ui-sdk/react/toast"
 import { Toggle } from "@ui-sdk/react/toggle"
-import { useTheme } from "next-themes"
+import { usePreference } from "@ui-sdk/react/preferences"
+import { cn } from "cn"
 import { useState } from "react"
 
-import { CHAT_EN_VIVO, LLAMADA_EN_VIVO, useDemo } from "@/components/demo/contexto"
+import {
+  CHAT_EN_VIVO,
+  LLAMADA_EN_VIVO,
+  useDemo,
+} from "@/components/demo/contexto"
 import { Marca } from "@/components/marca"
+import { esquema } from "@/lib/esquema"
 import { NEGOCIO } from "@/negocio/config"
 import { metricas } from "@/negocio/metricas"
 import type { EstadoNegocio } from "@/negocio/modelo"
@@ -20,7 +31,13 @@ import { DetalleConversacion } from "./conversacion"
 import { Kpis } from "./kpis"
 import { Resumen } from "./resumen"
 
-const PESTANAS = ["Resumen", "Conversaciones", "Actividad", "Agenda", "Capacidades"] as const
+const PESTANAS = [
+  "Resumen",
+  "Conversaciones",
+  "Actividad",
+  "Agenda",
+  "Capacidades",
+] as const
 type Pestana = (typeof PESTANAS)[number]
 
 function porDefecto(estado: EstadoNegocio) {
@@ -35,11 +52,13 @@ function porDefecto(estado: EstadoNegocio) {
 
 export function Panel({ estado }: { estado: EstadoNegocio }) {
   const { seleccion, seleccionar } = useDemo()
-  const { resolvedTheme, setTheme } = useTheme()
+  const { resolved } = usePreference(esquema)
   const [pestana, setPestana] = useState<Pestana>("Resumen")
   const m = metricas(estado)
   const conversacion =
-    estado.conversaciones.find((c) => c.id === seleccion && c.mensajes.length) ?? porDefecto(estado)
+    estado.conversaciones.find(
+      (c) => c.id === seleccion && c.mensajes.length
+    ) ?? porDefecto(estado)
 
   function abrir(id: string) {
     seleccionar(id)
@@ -54,14 +73,22 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
         <span className="text-ink-2">/</span>
         <span className="text-sm text-ink-2">Agente</span>
         <span className="ml-auto flex items-center gap-2 text-xs text-ink-2">
-          <span className={m.enVivo ? "latido size-2 rounded-full bg-green" : "size-2 rounded-full bg-green"} />
+          <span
+            aria-hidden="true"
+            className={cn(
+              "size-2 rounded-full bg-green",
+              m.enVivo && "motion-safe:animate-pulse"
+            )}
+          />
           {m.enVivo ? `${m.enVivo} en vivo` : "Atendiendo"}
         </span>
         <Toggle
-          pressed={resolvedTheme === "dark"}
-          onPressedChange={(oscuro) => setTheme(oscuro ? "dark" : "light")}
+          pressed={resolved === "dark"}
+          onPressedChange={(oscuro, { reason, event }) =>
+            esquema.set(oscuro ? "dark" : "light", { reason, event })
+          }
           aria-label="Tema oscuro"
-          className="border-0"
+          data-variant="ghost"
         >
           <Moon className="size-4" />
         </Toggle>
@@ -69,39 +96,51 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
 
       <Kpis estado={estado} />
 
-      <Tabs value={pestana} onValueChange={(v) => v && setPestana(v as Pestana)} className="min-h-0 flex-1">
+      <Tabs
+        value={pestana}
+        onValueChange={(v) => v && setPestana(v as Pestana)}
+        className="flex min-h-0 flex-1 flex-col"
+      >
         <TabsList aria-label="Secciones del panel" className="shrink-0 px-3">
           {PESTANAS.map((p) => (
             <TabsTab key={p} value={p} className="h-10">
               {p}
               {p === "Conversaciones" && m.requierenAtencion > 0 && (
-                <span className="tabular text-amber">{m.requierenAtencion}</span>
+                <span className="text-amber tabular-nums">
+                  {m.requierenAtencion}
+                </span>
               )}
             </TabsTab>
           ))}
         </TabsList>
-        <TabsPanel value="Resumen" className="min-h-0 flex-1 pt-0! [&:not([hidden])]:flex">
+        <TabsPanel value="Resumen">
           <Resumen estado={estado} onAbrir={abrir} />
         </TabsPanel>
-        <TabsPanel value="Conversaciones" className="min-h-0 flex-1 grid-cols-[300px_1fr] pt-0! [&:not([hidden])]:grid">
-          <Bandeja estado={estado} seleccion={conversacion?.id} onSeleccionar={seleccionar} />
+        <TabsPanel value="Conversaciones">
+          <Bandeja
+            estado={estado}
+            seleccion={conversacion?.id}
+            onSeleccionar={seleccionar}
+          />
           {conversacion ? (
             <DetalleConversacion
               key={conversacion.id}
               conversacion={conversacion}
-              acciones={estado.acciones.filter((a) => a.conversacion === conversacion.id)}
+              acciones={estado.acciones.filter(
+                (a) => a.conversacion === conversacion.id
+              )}
             />
           ) : (
             <p className="m-auto text-ink-2">Elegí una conversación.</p>
           )}
         </TabsPanel>
-        <TabsPanel value="Actividad" className="min-h-0 flex-1 pt-0! [&:not([hidden])]:flex">
+        <TabsPanel value="Actividad">
           <Actividad estado={estado} onAbrir={abrir} />
         </TabsPanel>
-        <TabsPanel value="Agenda" className="min-h-0 flex-1 pt-0! [&:not([hidden])]:flex">
+        <TabsPanel value="Agenda">
           <Agenda estado={estado} onAbrir={abrir} />
         </TabsPanel>
-        <TabsPanel value="Capacidades" className="min-h-0 flex-1 pt-0! [&:not([hidden])]:flex">
+        <TabsPanel value="Capacidades">
           <Capacidades estado={estado} />
         </TabsPanel>
       </Tabs>

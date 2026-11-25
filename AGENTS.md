@@ -8,7 +8,7 @@ La voz usa `experimental_useRealtime` (AI SDK 7) y `gateway.experimental_realtim
 
 ## ui-sdk
 
-La interfaz usa `@ui-sdk/react` con `@ui-sdk/core/web.css`. Antes de tocarla, leé `node_modules/@ui-sdk/react/docs/llms.txt` y la página del componente. No escribas a mano un `role=` que ui-sdk ya trae. La skill oficial está en `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`: seguila, incluido el test de agente (`components/demo/demo.test.tsx`) para cada control nuevo.
+Before using ui-sdk, follow the ui-sdk skill if it's installed, and read node_modules/@ui-sdk/react/docs/llms.txt. To build a new component, also search node_modules/@ui-sdk/react/docs/core.md by heading, and read rendering.md next to it.
 
 ## Commits
 

@@ -43,7 +43,12 @@ export function TarjetaAccion({
 }) {
   if (corriendo)
     return (
-      <div className={cn("flex items-center gap-2 border px-3 py-2 font-mono text-xs text-ink-2", className)}>
+      <div
+        className={cn(
+          "flex items-center gap-2 border px-3 py-2 font-mono text-xs text-ink-2",
+          className
+        )}
+      >
         <CircleNotch className="size-3.5 animate-spin" />
         {herramienta}()
       </div>
@@ -64,7 +69,9 @@ export function TarjetaAccion({
             <p key={linea}>{linea}</p>
           ))}
           {r.opciones && r.opciones.length > 0 && (
-            <p className="tabular font-mono text-ink">{r.opciones.join("  ")}</p>
+            <p className="font-mono text-ink tabular-nums">
+              {r.opciones.join("  ")}
+            </p>
           )}
         </div>
       )}

@@ -18,7 +18,11 @@ function Escena() {
   )
 }
 
-export function Demo(props: { modeloTexto: string; modeloVoz: string; voz: string }) {
+export function Demo(props: {
+  modeloTexto: string
+  modeloVoz: string
+  voz: string
+}) {
   return (
     <ProveedorDemo {...props}>
       <main className="grid h-dvh min-h-[640px] grid-cols-[auto_minmax(0,1fr)] overflow-hidden">
