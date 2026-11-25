@@ -19,6 +19,7 @@ Para que tu agente de código use ui-sdk como corresponde, instalale su skill: `
 La única credencial es la de [Vercel AI Gateway](https://vercel.com/docs/ai-gateway), que da créditos gratis cada 30 días. En un deploy de Vercel no hace falta: el Gateway toma la identidad del proyecto (OIDC).
 
 - `/`: la demo.
+- `/persona`: los cinco estados del orb lado a lado.
 
 ## Cómo está hecho
 
