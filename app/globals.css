@@ -1,0 +1,140 @@
+@import "tailwindcss" source(none);
+@source "../app";
+@source "../components";
+@import "tw-animate-css";
+
+/* Tema oscuro por clase .dark en <html> (next-themes). */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Paleta en la línea del sistema de diseño de Vercel (Geist): grises neutros,
+ * bordes de un pixel, un solo azul de acento y colores de estado contenidos.
+ */
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-blue: var(--blue);
+  --color-green: var(--green);
+  --color-amber: var(--amber);
+  --color-red: var(--red);
+
+  /* Nombres que esperan los componentes de shadcn copiados de barberias-ia. */
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--bg);
+  --color-secondary: var(--subtle);
+  --color-secondary-foreground: var(--ink);
+  --color-secondary-hover: var(--line);
+  --color-muted: var(--subtle);
+  --color-muted-foreground: var(--ink-2);
+  --color-accent: var(--subtle);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--red);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--ink-3);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --subtle: #f2f2f2;
+  --ink: #171717;
+  --ink-2: #4d4d4d;
+  --ink-3: #8f8f8f;
+  --line: #ebebeb;
+  --line-strong: #dedede;
+  --blue: #006bff;
+  --green: #1a9338;
+  --amber: #c27c00;
+  --red: #da2f35;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --subtle: #1a1a1a;
+  --ink: #ededed;
+  --ink-2: #a1a1a1;
+  --ink-3: #707070;
+  --line: #1f1f1f;
+  --line-strong: #2e2e2e;
+  --blue: #47a8ff;
+  --green: #62c073;
+  --amber: #f5b13d;
+  --red: #ff6166;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-line;
+  }
+  html,
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--blue) 25%, transparent);
+  }
+}
+
+/* Fondo del escenario: grilla tenue que se apaga hacia los bordes, como en vercel.com. */
+.escenario {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 30% 40%, black 30%, transparent 75%);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.scroll-fino {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entra {
+    animation: entra 320ms var(--ease-out) both;
+  }
+  @keyframes entra {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .latido {
+    animation: latido 1.6s ease-in-out infinite;
+  }
+  @keyframes latido {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
