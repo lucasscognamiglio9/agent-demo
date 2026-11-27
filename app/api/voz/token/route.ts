@@ -5,7 +5,9 @@ import { MODELOS } from "@/lib/modelos"
 import { esCapacidad, herramientasDe } from "@/negocio/herramientas"
 
 export async function POST(request: Request) {
-  const capacidades = (new URL(request.url).searchParams.get("capacidades") ?? "")
+  const capacidades = (
+    new URL(request.url).searchParams.get("capacidades") ?? ""
+  )
     .split(",")
     .filter(esCapacidad)
 
@@ -17,6 +19,9 @@ export async function POST(request: Request) {
     return Response.json({ token, url, tools })
   } catch (error) {
     console.error("No se pudo crear la sesión de voz", error)
-    return Response.json({ error: "No se pudo crear la sesión de voz" }, { status: 503 })
+    return Response.json(
+      { error: "No se pudo crear la sesión de voz" },
+      { status: 503 }
+    )
   }
 }

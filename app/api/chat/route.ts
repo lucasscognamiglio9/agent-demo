@@ -26,8 +26,14 @@ export async function POST(request: Request) {
 
   const resultado = streamText({
     model: gateway(MODELOS.texto),
-    instructions: instrucciones({ ahora: new Date(), capacidades, canal: "chat" }),
-    messages: await convertToModelMessages(mensajes, { ignoreIncompleteToolCalls: true }),
+    instructions: instrucciones({
+      ahora: new Date(),
+      capacidades,
+      canal: "chat",
+    }),
+    messages: await convertToModelMessages(mensajes, {
+      ignoreIncompleteToolCalls: true,
+    }),
     tools: herramientasDe(capacidades),
     maxOutputTokens: 600,
   })

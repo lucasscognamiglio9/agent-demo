@@ -29,10 +29,10 @@ export function Telefono() {
   return (
     <div
       data-region="telefono"
-      className="aspect-[390/844] h-full max-h-[844px] min-h-[560px] rounded-[52px] bg-neutral-900 p-2.5 ring-1 ring-line"
+      className="h-full w-full lg:aspect-[390/844] lg:max-h-[844px] lg:min-h-[560px] lg:w-auto lg:rounded-[52px] lg:bg-neutral-900 lg:p-2.5 lg:ring-1 lg:ring-line"
     >
-      <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[42px] bg-bg">
-        <div className="relative flex h-12 shrink-0 items-center justify-between px-8 text-sm font-semibold">
+      <div className="relative flex h-full w-full flex-col overflow-hidden bg-bg pt-[env(safe-area-inset-top)] lg:rounded-[42px] lg:pt-0">
+        <div className="relative hidden h-12 shrink-0 items-center justify-between px-8 text-sm font-semibold lg:flex">
           <Hora />
           <div
             aria-hidden="true"

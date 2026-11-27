@@ -217,7 +217,7 @@ export function Llamada({
 
   return (
     <>
-      <div className="flex items-center justify-between px-4 text-xs">
+      <div className="flex items-center justify-between px-4 pt-3 text-xs lg:pt-0">
         <span className="flex h-7 items-center gap-2 rounded-full border px-3">
           <span
             aria-hidden="true"
@@ -283,7 +283,7 @@ export function Llamada({
 
       <div
         data-region="controles-llamada"
-        className="flex justify-center pt-5 pb-9"
+        className="flex justify-center pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:pb-9"
       >
         <Toolbar aria-label="Controles de la llamada" data-variant="ghost">
           <Toggle

@@ -1,9 +1,14 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { GeistMono } from "geist/font/mono"
 import { GeistSans } from "geist/font/sans"
 
 import "./globals.css"
 import { Preferencias } from "@/components/preferencias"
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+}
 
 export const metadata: Metadata = {
   title: "Agente · Demo",

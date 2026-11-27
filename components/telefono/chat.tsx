@@ -108,7 +108,7 @@ export function ChatDelCelular({ onLlamar }: { onLlamar: () => void }) {
 
   return (
     <>
-      <header className="flex items-center gap-3 border-b px-4 pb-3">
+      <header className="flex items-center gap-3 border-b px-4 pt-3 pb-3 lg:pt-0">
         <Marca className="size-8 rounded-full text-sm" />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-[15px] font-semibold">{NEGOCIO.nombre}</p>
@@ -160,7 +160,7 @@ export function ChatDelCelular({ onLlamar }: { onLlamar: () => void }) {
       </Desplazable>
 
       <form
-        className="flex items-center gap-2 px-3 pt-2 pb-7"
+        className="flex items-center gap-2 px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-7"
         onSubmit={(e) => {
           e.preventDefault()
           enviar(borrador)

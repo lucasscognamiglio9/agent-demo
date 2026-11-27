@@ -10,10 +10,12 @@ function Escena() {
   if (!estado) return null
   return (
     <>
-      <div className="flex h-full items-center justify-center border-r bg-page px-10 py-6">
+      <div className="flex h-full min-h-0 items-center justify-center bg-page lg:border-r lg:px-10 lg:py-6">
         <Telefono />
       </div>
-      <Panel estado={estado} />
+      <div className="hidden lg:contents">
+        <Panel estado={estado} />
+      </div>
     </>
   )
 }
@@ -25,7 +27,7 @@ export function Demo(props: {
 }) {
   return (
     <ProveedorDemo {...props}>
-      <main className="grid h-dvh min-h-[640px] grid-cols-[auto_minmax(0,1fr)] overflow-hidden">
+      <main className="grid h-dvh overflow-hidden lg:min-h-[640px] lg:grid-cols-[auto_minmax(0,1fr)]">
         <Escena />
       </main>
     </ProveedorDemo>
