@@ -3,9 +3,9 @@
 import { gateway } from "@ai-sdk/gateway"
 import { experimental_useRealtime as useRealtime } from "@ai-sdk/react"
 import {
+  ArrowClockwise,
   ChatCircleText,
   MicrophoneSlash,
-  Phone,
   PhoneDisconnect,
 } from "@phosphor-icons/react"
 import { Toggle } from "@ui-sdk/react/toggle"
@@ -22,42 +22,37 @@ import {
   useDemo,
 } from "@/components/demo/contexto"
 import { minutosYSegundos } from "@/lib/formato"
-import { NEGOCIO } from "@/negocio/config"
 import { instrucciones } from "@/negocio/instrucciones"
 import { aMensajes, textoDe, type MensajeUI } from "@/negocio/mensajes"
-import { negocio, useNegocio, vistoEn } from "@/negocio/store"
+import { negocio, useDelNegocio, vistoEn } from "@/negocio/store"
 
-type Fase = "escuchando" | "pensando" | "hablando"
+type Fase = "conectando" | "escuchando" | "pensando" | "hablando"
 
-const ETIQUETAS: Record<Fase | "conectando" | "lista", string> = {
-  lista: "Listo para llamar",
-  conectando: "Conectando",
+const ETIQUETAS: Record<Fase, string> = {
+  conectando: "Conectando…",
   escuchando: "Escuchando",
   pensando: "Pensando",
   hablando: "Hablando",
 }
 
-export function Llamada({
-  visible,
-  onVolver,
-}: {
-  visible: boolean
-  onVolver: () => void
-}) {
+const MUESTRAS_POR_SEGUNDO = 24_000
+const REFLEJO_MS = 250
+
+export type Llamada = ReturnType<typeof useLlamada>
+
+export function useLlamada({ onTerminar }: { onTerminar: () => void }) {
   const { modeloVoz, voz } = useDemo()
-  const estado = useNegocio()
-  const [fase, setFase] = useState<Fase>("escuchando")
+  const capacidades = useDelNegocio((e) => e.capacidades.join(",")) ?? ""
+  const [fase, setFase] = useState<Fase>("conectando")
   const [silenciado, setSilenciado] = useState(false)
   const [inicio, setInicio] = useState<number>()
-  const [segundos, setSegundos] = useState(0)
   const [ronda, setRonda] = useState(0)
   const [falla, setFalla] = useState<string>()
   const microfono = useRef<MediaStream | null>(null)
 
   // Cambiar las capacidades en plena llamada recrearía la sesión: se congelan hasta cortar.
-  const capacidades = estado?.capacidades.join(",") ?? ""
-  const [clave, setClave] = useState(capacidades)
   const enLlamada = inicio !== undefined
+  const [clave, setClave] = useState(capacidades)
   if (!enLlamada && clave !== capacidades) setClave(capacidades)
 
   const modelo = useMemo(
@@ -67,7 +62,7 @@ export function Llamada({
   const sessionConfig = useMemo(
     () => ({
       instructions: instrucciones({
-        ahora: new Date(negocio.leer().ahora),
+        ahora: new Date(),
         capacidades: negocio.leer().capacidades,
         canal: "voz",
       }),
@@ -84,6 +79,7 @@ export function Llamada({
     model: modelo,
     api: { token: `/api/voz/token?capacidades=${clave}` },
     sessionConfig,
+    sampleRate: MUESTRAS_POR_SEGUNDO,
     onToolCall: ({ toolCall }) => {
       setFase("pensando")
       const salida = negocio.ejecutar(
@@ -107,38 +103,44 @@ export function Llamada({
     },
     onError: (error) => {
       console.error(error)
-      setFalla("Se cortó la conexión con el agente. Probá llamar de nuevo.")
+      setFalla(
+        rt.status === "connected"
+          ? "Se cortó la llamada."
+          : "No se pudo conectar con el agente."
+      )
     },
   })
 
-  const fallo = rt.status === "error" && inicio !== undefined
+  const conectado = rt.status === "connected"
+  const fallo = rt.status === "error" && enLlamada
   useEffect(() => {
-    if (fallo) cortar()
+    if (fallo) cortar({ volver: false })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fallo])
 
-  const conectado = rt.status === "connected"
-  const conectando = rt.status === "connecting"
-
+  // La transcripción llega palabra por palabra: el panel se actualiza a ritmo humano, no por cada evento.
+  const mensajes = rt.messages as MensajeUI[]
+  const ultimoReflejo = useRef(0)
   useEffect(() => {
-    negocio.reflejar(LLAMADA_EN_VIVO, {
-      canal: "voz",
-      cliente: CLIENTE_EN_VIVO,
-      mensajes: aMensajes(rt.messages as MensajeUI[], vistoEn),
-    })
-  }, [rt.messages])
+    const reflejar = () => {
+      ultimoReflejo.current = performance.now()
+      negocio.reflejar(LLAMADA_EN_VIVO, {
+        canal: "voz",
+        cliente: CLIENTE_EN_VIVO,
+        mensajes: aMensajes(mensajes, vistoEn),
+      })
+    }
+    const espera = REFLEJO_MS - (performance.now() - ultimoReflejo.current)
+    if (espera <= 0) return reflejar()
+    const id = setTimeout(reflejar, espera)
+    return () => clearTimeout(id)
+  }, [mensajes])
 
-  useEffect(() => {
-    if (inicio === undefined) return
-    const id = setInterval(
-      () => setSegundos(Math.floor((Date.now() - inicio) / 1000)),
-      500
-    )
-    return () => clearInterval(id)
-  }, [inicio])
-
-  async function llamar() {
+  async function iniciar() {
+    if (enLlamada) return
     setFalla(undefined)
+    setFase("conectando")
+    setInicio(Date.now())
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -148,24 +150,22 @@ export function Llamada({
         },
       })
       microfono.current = stream
-      setInicio(Date.now())
-      setSegundos(0)
-      setFase("escuchando")
       negocio.cambiar(LLAMADA_EN_VIVO, { enVivo: true, resuelta: false })
       await rt.connect()
       rt.startAudioCapture(stream)
+      setFase("escuchando")
     } catch (e) {
       console.error(e)
       setFalla(
         e instanceof DOMException && e.name === "NotAllowedError"
           ? "Para llamar hace falta permiso para usar el micrófono."
-          : "No se pudo conectar la llamada. Probá de nuevo en un momento."
+          : "No se pudo conectar con el agente."
       )
-      cortar()
+      cortar({ volver: false })
     }
   }
 
-  function cortar() {
+  function cortar({ volver = true }: { volver?: boolean } = {}) {
     rt.stopAudioCapture()
     rt.stopPlayback()
     void rt.close()
@@ -175,6 +175,7 @@ export function Llamada({
     setInicio(undefined)
     setRonda((r) => r + 1)
     negocio.cambiar(LLAMADA_EN_VIVO, { enVivo: false, resuelta: true })
+    if (volver) onTerminar()
   }
 
   function silenciar(silencio: boolean) {
@@ -184,138 +185,175 @@ export function Llamada({
     setSilenciado(silencio)
   }
 
-  const persona: PersonaState = !conectado
-    ? conectando || (enLlamada && !falla)
-      ? "thinking"
-      : "idle"
-    : rt.isPlaying || fase === "hablando"
-      ? "speaking"
-      : silenciado
-        ? "asleep"
-        : fase === "pensando"
-          ? "thinking"
-          : "listening"
+  const momento: Fase = !conectado
+    ? "conectando"
+    : rt.isPlaying
+      ? "hablando"
+      : fase
 
-  const etiqueta = conectado
-    ? ETIQUETAS[rt.isPlaying ? "hablando" : fase]
-    : conectando || (enLlamada && !falla)
-      ? ETIQUETAS.conectando
-      : ETIQUETAS.lista
+  return {
+    enLlamada,
+    conectado,
+    inicio,
+    falla,
+    silenciado,
+    momento,
+    mensajes,
+    iniciar,
+    cortar,
+    silenciar,
+  }
+}
 
-  const ultimo = (rt.messages as MensajeUI[]).findLast((m) => textoDe(m))
-  const acciones =
-    estado?.acciones.filter((a) => a.conversacion === LLAMADA_EN_VIVO) ?? []
-  const accion = enLlamada ? acciones.at(-1) : undefined
+function Duracion({ inicio }: { inicio: number }) {
+  const [ahora, setAhora] = useState(inicio)
+  useEffect(() => {
+    const id = setInterval(() => setAhora(Date.now()), 500)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <span className="tabular-nums">
+      {minutosYSegundos(Math.max(0, ahora - inicio))}
+    </span>
+  )
+}
 
-  const subtitulo =
-    falla ??
-    (ultimo
-      ? textoDe(ultimo)
-      : enLlamada
-        ? ""
-        : "Pedí un turno, preguntá algo o hacé un pedido.")
+const PERSONA: Record<Fase, PersonaState> = {
+  conectando: "thinking",
+  escuchando: "listening",
+  pensando: "thinking",
+  hablando: "speaking",
+}
+
+export function PantallaLlamada({
+  llamada,
+  visible,
+  onChat,
+}: {
+  llamada: Llamada
+  visible: boolean
+  onChat: () => void
+}) {
+  const { voz } = useDemo()
+  const accion = useDelNegocio((e) =>
+    e.acciones.findLast((a) => a.conversacion === LLAMADA_EN_VIVO)
+  )
+  const [desde] = useState(() => Date.now())
+  const {
+    enLlamada,
+    inicio,
+    falla,
+    silenciado,
+    momento,
+    mensajes,
+    iniciar,
+    cortar,
+    silenciar,
+  } = llamada
+
+  const ultimo = mensajes.findLast((m) => textoDe(m))
+  const estado: PersonaState = !enLlamada
+    ? "idle"
+    : silenciado
+      ? "asleep"
+      : PERSONA[momento]
+  const accionDeEstaLlamada =
+    accion && inicio && accion.at >= inicio ? accion : undefined
 
   return (
-    <>
-      <div className="flex items-center justify-between px-4 pt-3 text-xs lg:pt-0">
-        <span className="flex h-7 items-center gap-2 rounded-full border px-3">
+    <div className="relative flex h-full flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_0%,var(--ui-muted),var(--ui-background)_70%)]">
+      <header className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] lg:pt-3">
+        <span className="flex h-8 items-center gap-2 rounded-full px-3 text-xs font-medium vidrio">
           <span
             aria-hidden="true"
             className={cn(
               "size-1.5 rounded-full",
-              enLlamada
-                ? "bg-green motion-safe:animate-pulse"
-                : "bg-line-strong"
+              enLlamada ? "bg-green motion-safe:animate-pulse" : "bg-red"
             )}
           />
-          <span className="font-medium">
-            {enLlamada ? "En vivo" : NEGOCIO.nombre}
-          </span>
-          {enLlamada && (
-            <span className="text-ink-2 tabular-nums">
-              {minutosYSegundos(segundos * 1000)}
-            </span>
+          {enLlamada && inicio ? (
+            <Duracion inicio={inicio} />
+          ) : (
+            "Llamada terminada"
           )}
         </span>
-        <span className="flex h-7 items-center rounded-full border px-3 font-mono text-ink-2">
-          grok-voice · {voz}
+        <span className="flex h-8 items-center rounded-full px-3 text-xs text-ink-2 capitalize vidrio">
+          Voz {voz}
         </span>
-      </div>
+      </header>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-5">
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6">
         {visible && (
-          <Persona state={persona} variant="opal" className="size-64" />
+          <Persona state={estado} variant="obsidian" className="size-56" />
         )}
-        <p role="status" className="text-sm text-ink-2">
-          {etiqueta}
-        </p>
-        <p
-          aria-live="polite"
-          className={cn(
-            "line-clamp-3 min-h-[4.2em] max-w-[300px] px-4 text-center text-[15px] leading-snug text-pretty",
-            falla ? "text-red" : !ultimo && "text-ink-2"
-          )}
-        >
-          {subtitulo}
-        </p>
+        <div className="flex min-h-28 flex-col items-center gap-2 text-center">
+          <p role="status" className="text-sm font-medium text-ink-2">
+            {falla ?? (enLlamada ? ETIQUETAS[momento] : "")}
+          </p>
+          <p
+            aria-live="polite"
+            key={ultimo?.id ?? desde}
+            className="line-clamp-3 max-w-72 text-[17px] leading-snug text-pretty motion-safe:animate-[aparecer_300ms_ease-out]"
+          >
+            {ultimo
+              ? textoDe(ultimo)
+              : enLlamada
+                ? "Hablá cuando quieras."
+                : ""}
+          </p>
+        </div>
       </div>
 
       <div className="px-4">
-        <p className="mb-1.5 flex justify-between text-xs text-ink-2">
-          <span>Acción</span>
-          <span className="tabular-nums">
-            {accion ? `${acciones.length} en esta llamada` : "Ninguna todavía"}
-          </span>
-        </p>
-        {accion ? (
+        {accionDeEstaLlamada && (
           <TarjetaAccion
-            key={accion.id}
-            herramienta={accion.herramienta}
-            salida={accion.salida}
-            className="rounded-xl"
+            key={accionDeEstaLlamada.id}
+            herramienta={accionDeEstaLlamada.herramienta}
+            salida={accionDeEstaLlamada.salida}
+            className="rounded-2xl border-0 vidrio motion-safe:animate-[subir_350ms_cubic-bezier(.2,.8,.2,1)]"
           />
-        ) : (
-          <p className="rounded-xl border border-dashed px-3 py-2.5 text-xs text-ink-2">
-            Reservas, pedidos y respuestas aparecen acá mientras se habla.
-          </p>
         )}
       </div>
 
       <div
         data-region="controles-llamada"
-        className="flex justify-center pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:pb-9"
+        className="flex justify-center pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:pb-8"
       >
-        <Toolbar aria-label="Controles de la llamada" data-variant="ghost">
-          <Toggle
-            pressed={silenciado}
-            onPressedChange={silenciar}
-            disabled={!enLlamada}
-            aria-label="Silenciar"
-          >
-            <MicrophoneSlash className="size-5" />
-          </Toggle>
-          <ToolbarButton onClick={onVolver} aria-label="Volver al chat">
-            <ChatCircleText className="size-5" />
-          </ToolbarButton>
-          {enLlamada ? (
+        {enLlamada ? (
+          <Toolbar aria-label="Controles de la llamada" data-variant="vidrio">
+            <Toggle
+              pressed={silenciado}
+              onPressedChange={silenciar}
+              aria-label="Silenciar"
+            >
+              <MicrophoneSlash className="size-6" />
+            </Toggle>
+            <ToolbarButton onClick={onChat} aria-label="Ver el chat">
+              <ChatCircleText className="size-6" />
+            </ToolbarButton>
             <ToolbarButton
-              onClick={cortar}
+              onClick={() => cortar()}
               aria-label="Cortar"
               data-variant="destructive"
             >
-              <PhoneDisconnect weight="fill" className="size-6" />
+              <PhoneDisconnect weight="fill" className="size-7" />
             </ToolbarButton>
-          ) : (
+          </Toolbar>
+        ) : (
+          <Toolbar aria-label="Después de la llamada" data-variant="vidrio">
+            <ToolbarButton onClick={onChat} aria-label="Volver al chat">
+              <ChatCircleText className="size-6" />
+            </ToolbarButton>
             <ToolbarButton
-              onClick={() => void llamar()}
-              aria-label="Llamar"
+              onClick={() => void iniciar()}
+              aria-label="Llamar de nuevo"
               data-variant="solid"
             >
-              <Phone weight="fill" className="size-6" />
+              <ArrowClockwise weight="bold" className="size-6" />
             </ToolbarButton>
-          )}
-        </Toolbar>
+          </Toolbar>
+        )}
       </div>
-    </>
+    </div>
   )
 }

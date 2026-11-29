@@ -57,14 +57,82 @@
 }
 
 [data-region="telefono"] {
-  --ui-radius: 1.25rem;
+  --ui-radius: 999px;
   --ui-spacing: 0.3125rem;
   --ui-font-size: 0.9375rem;
 }
 
 [data-region="controles-llamada"] {
   --ui-radius: 999px;
-  --ui-spacing: 0.5rem;
+  --ui-spacing: 0.5625rem;
+}
+
+:root {
+  --vidrio-fondo: light-dark(rgb(255 255 255 / 0.62), rgb(38 38 38 / 0.55));
+  --vidrio-luz: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.14));
+  --vidrio-borde: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.08));
+  --vidrio-sombra: 0 10px 30px -12px rgb(0 0 0 / 0.22);
+}
+
+@utility vidrio {
+  background: var(--vidrio-fondo);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 0 var(--vidrio-luz),
+    0 0 0 1px var(--vidrio-borde),
+    var(--vidrio-sombra);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--ui-muted);
+    backdrop-filter: none;
+  }
+}
+
+@utility vidrio-barra {
+  background: linear-gradient(
+    to bottom,
+    var(--ui-background) 20%,
+    color-mix(in oklab, var(--ui-background) 70%, transparent)
+  );
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 1px 0 0 var(--vidrio-borde);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--ui-background);
+    backdrop-filter: none;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes crecer {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes punto {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
 }
 
 @layer base {
@@ -91,6 +159,68 @@
     }
   }
 
+  :is([data-slot="button"], [data-slot="toolbar-button"]) {
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      scale 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    &:active:not([data-disabled]) {
+      scale: 0.96;
+    }
+  }
+
+  [data-slot="button"][data-variant="vidrio"],
+  [data-slot="input"][data-variant="vidrio"] {
+    border-color: transparent;
+    background: var(--vidrio-fondo);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 0 var(--vidrio-luz),
+      0 0 0 1px var(--vidrio-borde),
+      var(--vidrio-sombra);
+  }
+
+  [data-slot="input"][data-variant="vidrio"] {
+    height: calc(var(--ui-spacing) * 8.8);
+    padding-inline: calc(var(--ui-spacing) * 3.5);
+
+    &:focus-visible {
+      box-shadow:
+        inset 0 1px 0 0 var(--vidrio-luz),
+        0 0 0 1px var(--ui-ring-border),
+        0 0 0 4px var(--ui-ring);
+    }
+  }
+
+  [data-slot="button"][data-variant="en-llamada"] {
+    border-color: transparent;
+    background: var(--verde);
+    color: white;
+    font-weight: 500;
+  }
+
+  [data-slot="button"][data-variant="ejemplo"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.875rem;
+    border: 0;
+    border-radius: 1.25rem;
+    background: var(--ui-muted);
+    font-weight: 400;
+    text-align: start;
+    white-space: normal;
+
+    &:hover:not([data-disabled]) {
+      background: color-mix(in oklab, var(--ui-muted), var(--ui-foreground) 5%);
+    }
+  }
+
   [data-slot="button"][data-variant="fila"] {
     justify-content: flex-start;
     width: 100%;
@@ -106,28 +236,84 @@
     &:hover:not([data-disabled]) {
       background: var(--ui-muted);
     }
+
+    &:active:not([data-disabled]) {
+      scale: 1;
+    }
   }
 
-  [data-slot="toolbar"][data-variant="ghost"] {
-    gap: calc(var(--ui-spacing) * 2);
-    border-color: transparent;
-    background: transparent;
+  [data-slot="toolbar"][data-variant="vidrio"] {
+    gap: 1rem;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--vidrio-fondo);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 0 var(--vidrio-luz),
+      0 0 0 1px var(--vidrio-borde),
+      var(--vidrio-sombra);
 
     & :is([data-slot="toolbar-button"], [data-slot="toggle"]) {
-      border-color: var(--ui-border);
-      background: var(--ui-muted);
+      border: 0;
+      background: color-mix(in oklab, var(--ui-foreground) 6%, transparent);
+
+      &[data-pressed] {
+        background: var(--ui-foreground);
+        color: var(--ui-background);
+      }
 
       &[data-variant="solid"] {
-        border-color: var(--ui-primary);
-        background: var(--ui-primary);
-        color: var(--ui-primary-foreground);
+        background: var(--ui-foreground);
+        color: var(--ui-background);
       }
 
       &[data-variant="destructive"] {
-        border-color: var(--ui-destructive);
         background: var(--ui-destructive);
-        color: oklch(1 0 0);
+        color: white;
       }
+    }
+  }
+
+  [data-slot="tabs-list"][data-variant="navegacion"] {
+    position: relative;
+    gap: 0.25rem;
+    border: 0;
+
+    & [data-slot="tabs-tab"] {
+      border: 0;
+      padding-inline: 0.75rem;
+      color: var(--ui-muted-foreground);
+      transition: color 150ms;
+
+      &:hover {
+        color: var(--ui-foreground);
+      }
+
+      &[data-selected] {
+        color: var(--ui-foreground);
+      }
+    }
+  }
+
+  [data-slot="tabs-indicator"] {
+    position: absolute;
+    bottom: -1px;
+    left: var(--active-tab-left);
+    width: var(--active-tab-width);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ui-foreground);
+    transition:
+      left 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    &:not([data-visible]) {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
   }
 
@@ -136,6 +322,7 @@
     flex: 1;
     min-height: 0;
     padding: 0;
+    animation: aparecer 200ms ease-out;
   }
 
   [data-slot="listbox"][data-variant="flush"] {
@@ -153,5 +340,17 @@
     & [data-slot="scroll-area-content"] {
       padding: 0;
     }
+  }
+
+  [data-slot="drawer-content"][data-variant="panel"] {
+    width: min(32rem, 100vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    gap: 0;
+    border-block: 0;
+    border-inline-end: 0;
+    border-radius: 0;
   }
 }

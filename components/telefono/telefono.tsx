@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react"
 
 import { ChatDelCelular } from "./chat"
-import { Llamada } from "./llamada"
+import { PantallaLlamada, useLlamada } from "./llamada"
 
-function Hora() {
+function BarraDeEstado() {
   const [hora, setHora] = useState<string>()
   useEffect(() => {
     const poner = () =>
@@ -20,36 +20,50 @@ function Hora() {
     const id = setInterval(poner, 15_000)
     return () => clearInterval(id)
   }, [])
-  return <span className="tabular-nums">{hora}</span>
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 z-20 hidden h-12 items-center justify-between px-8 text-sm font-semibold lg:flex"
+    >
+      <span className="tabular-nums">{hora}</span>
+      <span className="absolute top-2.5 left-1/2 h-7 w-24 -translate-x-1/2 rounded-full bg-black" />
+      <span className="text-xs">5G</span>
+    </div>
+  )
 }
 
 export function Telefono() {
   const [modo, setModo] = useState<"chat" | "llamada">("chat")
+  const llamada = useLlamada({ onTerminar: () => setModo("chat") })
 
   return (
     <div
       data-region="telefono"
-      className="h-full w-full lg:aspect-[390/844] lg:max-h-[844px] lg:min-h-[560px] lg:w-auto lg:rounded-[52px] lg:bg-neutral-900 lg:p-2.5 lg:ring-1 lg:ring-line"
+      className="h-full w-full lg:aspect-[390/844] lg:max-h-[844px] lg:min-h-[560px] lg:w-auto lg:rounded-[56px] lg:bg-black lg:p-[11px] lg:shadow-[0_0_0_1px_var(--ui-border),0_30px_80px_-20px_rgb(0_0_0/0.35)]"
     >
-      <div className="relative flex h-full w-full flex-col overflow-hidden bg-bg pt-[env(safe-area-inset-top)] lg:rounded-[42px] lg:pt-0">
-        <div className="relative hidden h-12 shrink-0 items-center justify-between px-8 text-sm font-semibold lg:flex">
-          <Hora />
-          <div
-            aria-hidden="true"
-            className="absolute top-2.5 left-1/2 h-7 w-24 -translate-x-1/2 rounded-full bg-neutral-900"
+      <div className="relative h-full w-full overflow-hidden bg-bg lg:rounded-[45px]">
+        <BarraDeEstado />
+        <div
+          hidden={modo !== "chat"}
+          className="h-full motion-safe:animate-[aparecer_250ms_ease-out]"
+        >
+          <ChatDelCelular
+            enLlamada={llamada.enLlamada}
+            onLlamar={() => {
+              setModo("llamada")
+              void llamada.iniciar()
+            }}
+            onVolverALlamada={() => setModo("llamada")}
           />
-          <span className="font-mono text-xs font-normal text-ink-2">5G</span>
-        </div>
-        <div hidden={modo !== "chat"} className="flex min-h-0 flex-1 flex-col">
-          <ChatDelCelular onLlamar={() => setModo("llamada")} />
         </div>
         <div
           hidden={modo !== "llamada"}
-          className="flex min-h-0 flex-1 flex-col"
+          className="h-full motion-safe:animate-[aparecer_250ms_ease-out]"
         >
-          <Llamada
+          <PantallaLlamada
+            llamada={llamada}
             visible={modo === "llamada"}
-            onVolver={() => setModo("chat")}
+            onChat={() => setModo("chat")}
           />
         </div>
       </div>

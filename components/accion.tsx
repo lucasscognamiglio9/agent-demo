@@ -23,7 +23,7 @@ export const ICONOS: Record<NombreHerramienta, Icon> = {
   handoff_to_human: Headset,
 }
 
-const TONOS = {
+export const TONOS = {
   exito: "text-green",
   info: "text-ink-2",
   alerta: "text-amber",
@@ -45,32 +45,43 @@ export function TarjetaAccion({
     return (
       <div
         className={cn(
-          "flex items-center gap-2 border px-3 py-2 font-mono text-xs text-ink-2",
+          "flex items-center gap-2 bg-subtle px-3.5 py-2.5 text-[13px] text-ink-2",
           className
         )}
       >
-        <CircleNotch className="size-3.5 animate-spin" />
-        {herramienta}()
+        <CircleNotch className="size-4 motion-safe:animate-spin" />
+        Trabajando en eso…
       </div>
     )
 
   const r = resumir(herramienta, salida)
   const Icono = r.tono === "error" ? WarningCircle : ICONOS[herramienta]
   return (
-    <div className={cn("border text-xs", className)}>
-      <div className="flex items-center gap-2 px-3 py-2">
-        <Icono className={cn("size-3.5 shrink-0", TONOS[r.tono])} />
+    <div className={cn("bg-subtle px-3.5 py-3 text-[13px]", className)}>
+      <div className="flex items-center gap-2">
+        <Icono weight="fill" className={cn("size-4 shrink-0", TONOS[r.tono])} />
         <span className="font-medium">{r.titulo}</span>
-        {r.codigo && <span className="ml-auto font-mono">{r.codigo}</span>}
+        {r.codigo && (
+          <span className="ml-auto font-mono text-xs text-ink-2">
+            {r.codigo}
+          </span>
+        )}
       </div>
-      {(r.detalle.length > 0 || r.opciones?.length) && (
-        <div className="space-y-1 border-t px-3 py-2 text-ink-2">
+      {(r.detalle.length > 0 || !!r.opciones?.length) && (
+        <div className="mt-1 space-y-0.5 pl-6 text-ink-2">
           {r.detalle.map((linea) => (
             <p key={linea}>{linea}</p>
           ))}
-          {r.opciones && r.opciones.length > 0 && (
-            <p className="font-mono text-ink tabular-nums">
-              {r.opciones.join("  ")}
+          {!!r.opciones?.length && (
+            <p className="flex flex-wrap gap-1 pt-1">
+              {r.opciones.map((o) => (
+                <span
+                  key={o}
+                  className="rounded-full bg-bg px-2 py-0.5 font-mono text-xs text-ink tabular-nums"
+                >
+                  {o}
+                </span>
+              ))}
             </p>
           )}
         </div>

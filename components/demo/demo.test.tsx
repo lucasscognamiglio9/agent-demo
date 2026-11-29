@@ -1,26 +1,38 @@
 // @vitest-environment jsdom
 import { act, render, screen } from "@testing-library/react"
 import { createAgent } from "@ui-sdk/react/agent"
-import { expect, test } from "vitest"
+import { beforeAll, expect, test } from "vitest"
 
 import { negocio } from "@/negocio/store"
 import { Demo } from "./demo"
 
 const agente = createAgent()
 
+beforeAll(() => {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: query.includes("min-width"),
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    }) as unknown as MediaQueryList
+})
+
 test("un agente encuentra y usa los controles de la demo", async () => {
   render(
     <Demo
       modeloTexto="spacexai/grok-4.7"
       modeloVoz="spacexai/grok-voice-3.0"
-      voz="eve"
+      voz="carina"
     />
   )
   await act(async () => {})
 
   const componentes = agente
     .snapshot()
-    .filter((e) => !e.offPage && e.component !== "more")
+    .filter(
+      (e) => !e.offPage && e.component !== "more" && e.component !== "closed"
+    )
   for (const e of componentes)
     expect(e.label, `${e.component} ${e.ref} no tiene nombre`).toBeTruthy()
 

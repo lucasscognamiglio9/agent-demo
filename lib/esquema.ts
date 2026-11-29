@@ -1,7 +1,7 @@
 import { createColorScheme, createLocalStorage } from "@ui-sdk/core"
 
 export const esquema = createColorScheme({
-  defaultValue: "light",
+  defaultValue: "system",
   global: true,
   storage: createLocalStorage("agente-demo:esquema"),
 })

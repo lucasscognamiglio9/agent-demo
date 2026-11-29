@@ -7,32 +7,34 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control"
+import { cn } from "cn"
 import { useState } from "react"
 
 import { Desplazable } from "@/components/desplazable"
 import { haceCuanto } from "@/lib/formato"
 import type { Conversacion, EstadoNegocio } from "@/negocio/modelo"
-import { CANALES } from "./canal"
+import { AvatarCliente, estadoDe } from "./cliente"
 
 const FILTROS = {
   todas: { nombre: "Todas", cumple: () => true },
   vivo: { nombre: "En vivo", cumple: (c: Conversacion) => !!c.enVivo },
   atencion: {
-    nombre: "Atención",
+    nombre: "Equipo",
     cumple: (c: Conversacion) =>
-      (!!c.atencion && !c.resuelta) || c.control === "equipo",
+      estadoDe(c) === "atencion" || estadoDe(c) === "equipo",
   },
 } as const
 
 type Filtro = keyof typeof FILTROS
 
-export function Estado({ c }: { c: Conversacion }) {
-  if (c.enVivo) return <span className="text-xs text-green">En vivo</span>
-  if (c.control === "equipo") return <span className="text-xs">Equipo</span>
-  if (c.atencion && !c.resuelta)
-    return <span className="text-xs text-amber">Atención</span>
-  return null
-}
+const PUNTOS = {
+  vivo: "bg-green motion-safe:animate-pulse",
+  atencion: "bg-amber",
+  equipo: "bg-blue",
+} as const
+
+export const ultimaActividad = (c: Conversacion) =>
+  c.mensajes.at(-1)?.at ?? c.inicio
 
 export function Bandeja({
   estado,
@@ -58,19 +60,19 @@ export function Bandeja({
     )
     .sort(
       (a, b) =>
-        (b.mensajes.at(-1)?.at ?? b.inicio) -
-        (a.mensajes.at(-1)?.at ?? a.inicio)
+        Number(!!b.enVivo) - Number(!!a.enVivo) ||
+        ultimaActividad(b) - ultimaActividad(a)
     )
 
   return (
-    <div className="flex w-[300px] shrink-0 flex-col border-r">
-      <div className="space-y-3 border-b p-3">
+    <div className="flex w-80 shrink-0 flex-col border-r">
+      <div className="space-y-2 p-3">
         <InputGroup className="w-full">
           <Input
             type="search"
             value={busqueda}
             onValueChange={setBusqueda}
-            placeholder="Buscar"
+            placeholder="Buscar por nombre o mensaje"
             aria-label="Buscar conversaciones"
           />
           <InputClear aria-label="Borrar búsqueda" />
@@ -98,37 +100,50 @@ export function Bandeja({
           onValueChange={(v) => v && onSeleccionar(v)}
           aria-label="Conversaciones"
           data-variant="flush"
+          className="px-2 pb-2"
         >
           {lista.map((c) => {
-            const { Icono } = CANALES[c.canal]
             const ultimo = c.mensajes.at(-1)
+            const punto = estadoDe(c)
             return (
               <ListboxItem
                 key={c.id}
                 value={c.id}
-                className="flex-col items-stretch gap-0.5 rounded-none border-b px-3 py-2.5"
+                className="h-auto items-start gap-3 rounded-lg px-2.5 py-2.5"
               >
-                <span className="flex items-center gap-1.5">
-                  <Icono className="size-3.5 shrink-0 text-ink-2" />
-                  <span className="truncate font-medium">
-                    {c.cliente.nombre}
+                <AvatarCliente c={c} className="mt-0.5 size-9" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="truncate font-medium">
+                      {c.cliente.nombre}
+                    </span>
+                    {punto && (
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "size-1.5 shrink-0 rounded-full",
+                          PUNTOS[punto]
+                        )}
+                      />
+                    )}
+                    <span className="ml-auto shrink-0 text-xs text-ink-2 tabular-nums">
+                      {haceCuanto(ultimaActividad(c), estado.ahora)}
+                    </span>
                   </span>
-                  <span className="ml-auto shrink-0">
-                    <Estado c={c} />
+                  <span className="line-clamp-2 text-[13px] leading-snug text-ink-2">
+                    {ultimo?.autor === "agente" && "Agente: "}
+                    {ultimo?.autor === "equipo" && "Equipo: "}
+                    {ultimo?.texto}
                   </span>
-                  <span className="shrink-0 text-xs text-ink-2 tabular-nums">
-                    {haceCuanto(ultimo?.at ?? c.inicio, estado.ahora)}
-                  </span>
-                </span>
-                <span className="truncate text-xs text-ink-2">
-                  {ultimo?.texto}
                 </span>
               </ListboxItem>
             )
           })}
         </Listbox>
         {!lista.length && (
-          <p className="p-6 text-center text-xs text-ink-2">Sin resultados.</p>
+          <p className="p-6 text-center text-[13px] text-ink-2">
+            Nada por acá.
+          </p>
         )}
       </Desplazable>
     </div>

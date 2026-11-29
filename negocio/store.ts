@@ -41,6 +41,16 @@ export function useNegocio(): EstadoNegocio | null {
   return useSyncExternalStore(suscribir, actual, () => null)
 }
 
+export function useDelNegocio<T>(
+  elegir: (estado: EstadoNegocio) => T
+): T | undefined {
+  return useSyncExternalStore(
+    suscribir,
+    () => elegir(actual()),
+    () => undefined
+  )
+}
+
 export const negocio = {
   leer: actual,
 

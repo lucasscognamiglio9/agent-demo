@@ -17,13 +17,13 @@
     "format": "prettier --write \"**/*.{ts,tsx}\""
   },
   "dependencies": {
-    "@ai-sdk/gateway": "4.0.154",
-    "@ai-sdk/react": "4.0.186",
+    "@ai-sdk/gateway": "4.0.157",
+    "@ai-sdk/react": "4.0.189",
     "@phosphor-icons/react": "2.1.10",
     "@rive-app/react-webgl2": "4.41.0",
-    "@ui-sdk/core": "0.1.0-beta.17",
-    "@ui-sdk/react": "0.1.0-beta.17",
-    "ai": "7.0.181",
+    "@ui-sdk/core": "0.1.0-beta.20",
+    "@ui-sdk/react": "0.1.0-beta.20",
+    "ai": "7.0.184",
     "cn": "0.5.2",
     "geist": "1.5.1",
     "next": "16.4.6",

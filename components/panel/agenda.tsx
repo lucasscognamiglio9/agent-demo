@@ -1,15 +1,97 @@
 "use client"
 
+import { CaretLeft, CaretRight } from "@phosphor-icons/react"
 import { Button } from "@ui-sdk/react/button"
+import {
+  Calendar,
+  CalendarDay,
+  CalendarGrid,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrevious,
+  CalendarWeekday,
+  CalendarWeekdays,
+  CalendarWeeks,
+} from "@ui-sdk/react/calendar"
+import { cn } from "cn"
+import { useState } from "react"
 
 import { Desplazable } from "@/components/desplazable"
-import { haceCuanto } from "@/lib/formato"
-import { fechaCorta, fechaEn } from "@/lib/tiempo"
+import {
+  aMinutos,
+  deMinutos,
+  diaDeSemana,
+  esFecha,
+  fechaEn,
+  type Fecha,
+} from "@/lib/tiempo"
 import { servicioPorId } from "@/negocio/agenda"
-import { NEGOCIO, precio } from "@/negocio/config"
-import type { EstadoNegocio } from "@/negocio/modelo"
+import { NEGOCIO } from "@/negocio/config"
+import type { EstadoNegocio, Reserva } from "@/negocio/modelo"
 import { CANALES } from "./canal"
 import { Tarjeta } from "./tarjeta"
+
+function tituloDelDia(fecha: Fecha) {
+  const texto = new Intl.DateTimeFormat(NEGOCIO.idioma, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${fecha}T12:00:00Z`))
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+function Turno({
+  r,
+  canal,
+  onAbrir,
+}: {
+  r: Reserva
+  canal?: keyof typeof CANALES
+  onAbrir?: () => void
+}) {
+  const servicio = servicioPorId(r.servicio)
+  const Icono = canal && CANALES[canal].Icono
+  const cancelada = r.estado === "cancelada"
+  return (
+    <li className="grid grid-cols-[56px_1fr] gap-3">
+      <span className="pt-2.5 text-right font-mono text-xs text-ink-2 tabular-nums">
+        {r.hora}
+      </span>
+      <Button
+        disabled={!onAbrir}
+        onClick={onAbrir}
+        data-variant="fila"
+        className={cn(
+          "flex-col items-stretch gap-0.5 rounded-lg border-l-2 bg-subtle px-3 py-2",
+          cancelada ? "border-l-line-strong opacity-60" : "border-l-blue"
+        )}
+      >
+        <span className="flex items-center gap-2">
+          <span
+            className={cn("truncate font-medium", cancelada && "line-through")}
+          >
+            {r.nombre}
+          </span>
+          {Icono && (
+            <Icono
+              aria-label={CANALES[canal].nombre}
+              className="size-3.5 shrink-0 text-ink-2"
+            />
+          )}
+          <span className="ml-auto font-mono text-xs text-ink-2">
+            {r.codigo}
+          </span>
+        </span>
+        <span className="text-[13px] text-ink-2">
+          {servicio?.nombre} · {deMinutos(aMinutos(r.hora) + r.minutos)} fin
+          {r.personas ? ` · ${r.personas} personas` : ""}
+          {cancelada ? " · Cancelada" : ""}
+        </span>
+      </Button>
+    </li>
+  )
+}
 
 export function Agenda({
   estado,
@@ -19,111 +101,124 @@ export function Agenda({
   onAbrir: (conversacion: string) => void
 }) {
   const hoy = fechaEn(estado.ahora, NEGOCIO.zona)
-  const proximas = estado.reservas
-    .filter((r) => r.fecha >= hoy)
-    .sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora))
-  const dias = [...new Set(proximas.map((r) => r.fecha))]
+  const porDia = new Map<string, Reserva[]>()
+  for (const r of estado.reservas) {
+    porDia.set(r.fecha, [...(porDia.get(r.fecha) ?? []), r])
+  }
+  // Abre en hoy si hay turnos; si no, en el próximo día que tenga.
+  const [dia, setDia] = useState<Fecha>(() => {
+    if (porDia.has(hoy)) return hoy
+    const proximo = [...porDia.keys()].filter((f) => f > hoy).sort()[0]
+    return proximo && esFecha(proximo) ? proximo : hoy
+  })
+  const delDia = (porDia.get(dia) ?? []).sort((a, b) =>
+    a.hora.localeCompare(b.hora)
+  )
+  const horario =
+    NEGOCIO.horario[diaDeSemana(dia) as keyof typeof NEGOCIO.horario]
+  const activas = delDia.filter((r) => r.estado === "confirmada").length
   const canalDe = (id?: string) =>
     estado.conversaciones.find((c) => c.id === id)?.canal
 
   return (
-    <Desplazable nombre="Agenda y pedidos">
-      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_340px] items-start gap-6 p-6">
-        <Tarjeta
-          titulo="Próximas reservas"
-          extra={<span className="tabular-nums">{proximas.length}</span>}
-        >
-          {dias.map((dia) => (
-            <div key={dia}>
-              <p className="border-b bg-subtle px-4 py-1.5 text-xs font-medium text-ink-2">
-                {dia === hoy ? "Hoy" : fechaCorta(dia)}
-              </p>
-              <ul className="divide-y">
-                {proximas
-                  .filter((r) => r.fecha === dia)
-                  .map((r) => {
-                    const canal = canalDe(r.conversacion)
-                    const Icono = canal ? CANALES[canal].Icono : null
-                    return (
-                      <li key={r.codigo}>
-                        <Button
-                          disabled={!r.conversacion}
-                          onClick={() =>
-                            r.conversacion && onAbrir(r.conversacion)
-                          }
-                          data-variant="fila"
-                          className="gap-3 px-4"
-                        >
-                          <span className="w-12 font-mono tabular-nums">
-                            {r.hora}
-                          </span>
-                          <span
-                            className={
-                              r.estado === "cancelada"
-                                ? "min-w-0 flex-1 truncate text-ink-2 line-through"
-                                : "min-w-0 flex-1 truncate"
-                            }
-                          >
-                            <span className="font-medium">{r.nombre}</span>
-                            <span className="text-ink-2">
-                              {" "}
-                              · {servicioPorId(r.servicio)?.nombre}
-                              {r.personas ? ` · ${r.personas} personas` : ""}
-                            </span>
-                          </span>
-                          {Icono && <Icono className="size-3.5 text-ink-2" />}
-                          <span className="font-mono text-xs">{r.codigo}</span>
-                        </Button>
-                      </li>
-                    )
-                  })}
-              </ul>
+    <Desplazable nombre="Agenda">
+      <div className="mx-auto grid max-w-5xl grid-cols-[320px_minmax(0,1fr)] items-start gap-6 p-6">
+        <Tarjeta className="p-3">
+          <Calendar
+            value={dia}
+            onValueChange={(v) =>
+              typeof v === "string" && esFecha(v) && setDia(v)
+            }
+            today={hoy}
+            timeZone={NEGOCIO.zona}
+            locale={NEGOCIO.idioma}
+            weekdayFormat="narrow"
+            fixedWeeks
+            className="w-full border-0 p-0"
+          >
+            <div className="flex items-center justify-between pb-2">
+              <CalendarPrevious data-variant="ghost" aria-label="Mes anterior">
+                <CaretLeft aria-hidden="true" className="size-4" />
+              </CalendarPrevious>
+              <CalendarHeading className="inline-block text-sm font-medium first-letter:uppercase" />
+              <CalendarNext data-variant="ghost" aria-label="Mes siguiente">
+                <CaretRight aria-hidden="true" className="size-4" />
+              </CalendarNext>
             </div>
-          ))}
-          {!dias.length && (
-            <p className="p-6 text-center text-ink-2">Sin reservas.</p>
-          )}
+            <CalendarGrid className="w-full">
+              <CalendarWeekdays>
+                {(index) => <CalendarWeekday index={index} />}
+              </CalendarWeekdays>
+              <CalendarWeeks>
+                {(cell) => (
+                  <CalendarDay value={cell.date}>
+                    {(d) => {
+                      const cantidad = (porDia.get(d.date) ?? []).filter(
+                        (r) => r.estado === "confirmada"
+                      ).length
+                      return (
+                        <span className="relative flex flex-col items-center">
+                          {d.label}
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "absolute -bottom-1.5 size-1 rounded-full",
+                              cantidad ? "bg-blue" : "bg-transparent",
+                              d.selected && cantidad && "bg-current"
+                            )}
+                          />
+                          {cantidad > 0 && (
+                            <span className="sr-only">
+                              , {cantidad} reservas
+                            </span>
+                          )}
+                        </span>
+                      )
+                    }}
+                  </CalendarDay>
+                )}
+              </CalendarWeeks>
+            </CalendarGrid>
+          </Calendar>
         </Tarjeta>
 
         <Tarjeta
-          titulo="Pedidos"
+          titulo={
+            dia === hoy ? `Hoy · ${tituloDelDia(dia)}` : tituloDelDia(dia)
+          }
           extra={
-            <span className="tabular-nums">{estado.solicitudes.length}</span>
+            horario ? (
+              <span className="tabular-nums">
+                {horario[0]}–{horario[1]} · {activas}{" "}
+                {activas === 1 ? "reserva" : "reservas"}
+              </span>
+            ) : (
+              "Cerrado"
+            )
           }
         >
-          <ul className="divide-y">
-            {[...estado.solicitudes].reverse().map((s) => (
-              <li key={s.codigo}>
-                <Button
-                  onClick={() => s.conversacion && onAbrir(s.conversacion)}
-                  data-variant="fila"
-                  className="flex-col items-stretch gap-0.5 px-4"
-                >
-                  <span className="flex gap-2">
-                    <span className="font-medium capitalize">{s.tipo}</span>
-                    <span className="truncate text-ink-2">{s.nombre}</span>
-                    <span className="ml-auto font-mono text-xs">
-                      {s.codigo}
-                    </span>
-                  </span>
-                  <span className="flex gap-2 text-xs text-ink-2">
-                    <span className="truncate">{s.detalle}</span>
-                    {s.total !== undefined && (
-                      <span className="ml-auto shrink-0 text-ink tabular-nums">
-                        {precio(s.total)}
-                      </span>
-                    )}
-                  </span>
-                  <span className="text-xs text-ink-2">
-                    {haceCuanto(s.creadaEn, estado.ahora)}
-                  </span>
-                </Button>
-              </li>
-            ))}
-            {!estado.solicitudes.length && (
-              <li className="p-6 text-center text-ink-2">Sin pedidos.</li>
-            )}
-          </ul>
+          {delDia.length ? (
+            <ol className="flex flex-col gap-2 p-4">
+              {delDia.map((r) => (
+                <Turno
+                  key={r.codigo}
+                  r={r}
+                  canal={canalDe(r.conversacion)}
+                  onAbrir={
+                    r.conversacion
+                      ? () => onAbrir(r.conversacion as string)
+                      : undefined
+                  }
+                />
+              ))}
+            </ol>
+          ) : (
+            <p className="px-4 py-12 text-center text-[13px] text-ink-2">
+              {horario
+                ? "Sin reservas. El agente ofrece estos horarios cuando alguien pide turno."
+                : "Ese día el negocio está cerrado."}
+            </p>
+          )}
         </Tarjeta>
       </div>
     </Desplazable>
