@@ -8,7 +8,9 @@ export function haceCuanto(at: number, ahora: number) {
   if (Math.abs(segundos) < 45) return "ahora"
   const minutos = Math.round(segundos / 60)
   if (Math.abs(minutos) < 60) return relativo.format(minutos, "minute")
-  return relativo.format(Math.round(minutos / 60), "hour")
+  const horas = Math.round(minutos / 60)
+  if (Math.abs(horas) < 24) return relativo.format(horas, "hour")
+  return relativo.format(Math.round(horas / 24), "day")
 }
 
 export function duracionCorta(ms: number | undefined) {

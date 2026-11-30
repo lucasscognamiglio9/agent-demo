@@ -77,7 +77,7 @@ function proximoAbierto(hoy: Fecha) {
 
 export function sembrar(
   estado: EstadoNegocio,
-  cantidad = 34,
+  cantidad = 72,
   semilla = 11
 ): EstadoNegocio {
   const r = aleatorio(semilla)
@@ -94,7 +94,9 @@ export function sembrar(
       0.98,
       Math.max(0.02, pico + (r() + r() + r() - 1.5) * 0.25)
     )
-    return ahora - (1 - x) * 11 * 3_600_000
+    // Tres días de trabajo: hoy hasta ahora, ayer y anteayer.
+    const dia = r() < 0.36 ? 0 : r() < 0.5 ? 1 : 2
+    return ahora - dia * 86_400_000 - (1 - x) * 11 * 3_600_000
   }).sort((a, b) => a - b)
 
   const orden = GUIONES.map((_, i) => i).sort(() => r() - 0.5)

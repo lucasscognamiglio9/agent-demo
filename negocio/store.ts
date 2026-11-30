@@ -90,7 +90,8 @@ export const negocio = {
           mensajes: datos.mensajes,
           control: "agente",
           resuelta: false,
-          enVivo: true,
+          // En vivo es solo una llamada en curso; el chat aparece como cualquier conversación.
+          enVivo: datos.canal === "voz",
         }
     emitir({
       ...e,

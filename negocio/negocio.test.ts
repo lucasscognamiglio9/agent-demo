@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { horariosLibres, servicioPorId } from "./agenda"
 import { ejecutar } from "./ejecutar"
 import { sembrar } from "./historial"
-import { detectarIdioma, metricas, porHoraDeHoy } from "./metricas"
+import { actividad, detectarIdioma, metricas } from "./metricas"
 import type { EstadoNegocio } from "./modelo"
 import { instrucciones } from "./instrucciones"
 import { NEGOCIO, servicios } from "./negocio"
@@ -201,7 +201,7 @@ describe("agente general", () => {
 describe("historial y métricas", () => {
   it("siembra conversaciones coherentes con la agenda", () => {
     const e = sembrar(vacio())
-    expect(e.conversaciones.length).toBe(34)
+    expect(e.conversaciones.length).toBe(72)
     expect(e.reservas.length).toBeGreaterThan(0)
     expect(
       e.acciones.every((a) =>
@@ -213,12 +213,12 @@ describe("historial y métricas", () => {
   it("las métricas salen del estado", () => {
     const e = sembrar(vacio())
     const m = metricas(e)
-    expect(m.conversaciones).toBe(34)
+    expect(m.conversaciones).toBe(72)
     expect(m.resueltasPorAgente).toBeGreaterThan(0.5)
     expect(m.respuestaMedia).toBeGreaterThan(0)
     expect(m.idiomas).toEqual(expect.arrayContaining(["es", "en", "pt"]))
     expect(m.minutosDeVoz).toBeGreaterThan(0)
-    expect(porHoraDeHoy(e)).toHaveLength(24)
+    expect(actividad(e).length).toBeGreaterThan(48)
   })
 })
 

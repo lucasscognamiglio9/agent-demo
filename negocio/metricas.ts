@@ -1,5 +1,5 @@
 import { vozPorMinuto } from "@/lib/precios"
-import { fechaEn, horaEn } from "@/lib/tiempo"
+import { fechaEn, horaEn, sumarDias } from "@/lib/tiempo"
 import { REGION } from "./config"
 import type { NombreHerramienta } from "./herramientas"
 import type { Conversacion, EstadoNegocio } from "./modelo"
@@ -137,17 +137,25 @@ export function metricas(estado: EstadoNegocio) {
   }
 }
 
-export function porHoraDeHoy(estado: EstadoNegocio) {
-  const hoy = fechaEn(estado.ahora, REGION.zona)
-  const ahora = Number(horaEn(estado.ahora, REGION.zona).slice(0, 2))
-  return Array.from({ length: 24 }, (_, hora) => ({
-    hora,
-    futura: hora > ahora,
-    cantidad: estado.conversaciones.filter(
-      (c) =>
-        c.mensajes.length &&
-        fechaEn(c.inicio, REGION.zona) === hoy &&
-        Number(horaEn(c.inicio, REGION.zona).slice(0, 2)) === hora
-    ).length,
-  }))
+/** Conversaciones por hora desde el inicio de anteayer hasta la hora actual. */
+export function actividad(estado: EstadoNegocio, dias = 3) {
+  const HORA = 3_600_000
+  const actual = Math.floor(estado.ahora / HORA) * HORA
+  const primerDia = sumarDias(fechaEn(estado.ahora, REGION.zona), 1 - dias)
+  const conMensajes = estado.conversaciones.filter((c) => c.mensajes.length)
+  const horas = []
+  for (
+    let desde = actual;
+    fechaEn(desde, REGION.zona) >= primerDia;
+    desde -= HORA
+  )
+    horas.unshift({
+      desde,
+      hora: Number(horaEn(desde, REGION.zona).slice(0, 2)),
+      fecha: fechaEn(desde, REGION.zona),
+      cantidad: conMensajes.filter(
+        (c) => c.inicio >= desde && c.inicio < desde + HORA
+      ).length,
+    })
+  return horas
 }

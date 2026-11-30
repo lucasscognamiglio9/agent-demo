@@ -1,6 +1,5 @@
 "use client"
 
-import { ArrowRight } from "@phosphor-icons/react"
 import { Button } from "@ui-sdk/react/button"
 import { Meter, MeterIndicator, MeterTrack } from "@ui-sdk/react/meter"
 import { cn } from "cn"
@@ -8,14 +7,13 @@ import { useEffect, useState } from "react"
 
 import { ICONOS } from "@/components/accion"
 import { Desplazable } from "@/components/desplazable"
-import { dolares, entero, haceCuanto, minutosYSegundos } from "@/lib/formato"
+import { dolares, entero, minutosYSegundos } from "@/lib/formato"
 import { PRECIOS, vozPorMinuto } from "@/lib/precios"
-import { metricas, porHoraDeHoy } from "@/negocio/metricas"
+import { actividad, metricas } from "@/negocio/metricas"
 import type { Accion, Conversacion, EstadoNegocio } from "@/negocio/modelo"
 import { resumir } from "@/negocio/resumen"
-import { ultimaActividad } from "./bandeja"
 import { CANALES } from "./canal"
-import { AvatarCliente, EstadoConversacion, estadoDe } from "./cliente"
+import { AvatarCliente, EstadoConversacion } from "./cliente"
 import { Tarjeta } from "./tarjeta"
 
 function Metrica({
@@ -116,47 +114,29 @@ function EnVivo({
   )
 }
 
-function Fila({
-  c,
-  ahora,
-  onAbrir,
-}: {
-  c: Conversacion
-  ahora: number
-  onAbrir: () => void
-}) {
-  return (
-    <li>
-      <Button onClick={onAbrir} data-variant="fila" className="gap-3 px-4 py-3">
-        <AvatarCliente c={c} className="size-8" />
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2">
-            <span className="truncate font-medium">{c.cliente.nombre}</span>
-            <EstadoConversacion c={c} />
-          </span>
-          <span className="block truncate text-[13px] text-ink-2">
-            {estadoDe(c) === "atencion" ? c.atencion : c.mensajes.at(-1)?.texto}
-          </span>
-        </span>
-        <span className="shrink-0 text-xs text-ink-2 tabular-nums">
-          {haceCuanto(ultimaActividad(c), ahora)}
-        </span>
-      </Button>
-    </li>
-  )
-}
+const DIA = new Intl.DateTimeFormat("es-UY", {
+  weekday: "short",
+  day: "numeric",
+  timeZone: "UTC",
+})
+const nombreDelDia = (fecha: string, hoy: string) =>
+  fecha === hoy ? "Hoy" : DIA.format(new Date(`${fecha}T12:00:00Z`))
 
-function PorHora({ estado }: { estado: EstadoNegocio }) {
-  const horas = porHoraDeHoy(estado)
+/** Conversaciones por hora de los últimos tres días, con la hora pico marcada. */
+function Actividad({ estado }: { estado: EstadoNegocio }) {
+  const horas = actividad(estado)
+  const hoy = horas.at(-1)!.fecha
   const maximo = Math.max(1, ...horas.map((h) => h.cantidad))
   const pico = horas.reduce((a, b) => (b.cantidad > a.cantidad ? b : a))
+  const total = horas.reduce((s, h) => s + h.cantidad, 0)
   return (
     <Tarjeta
-      titulo="Actividad de hoy"
+      titulo="Actividad de los últimos 3 días"
       extra={
         pico.cantidad > 0 && (
           <span>
-            Pico a las {pico.hora} h ·{" "}
+            Pico: {nombreDelDia(pico.fecha, hoy).toLowerCase()} a las{" "}
+            {pico.hora} h ·{" "}
             <span className="tabular-nums">{pico.cantidad}</span>
           </span>
         )
@@ -165,33 +145,40 @@ function PorHora({ estado }: { estado: EstadoNegocio }) {
       <div className="p-4">
         <div
           role="img"
-          aria-label={`Conversaciones por hora hoy. Pico a las ${pico.hora} horas con ${pico.cantidad}.`}
-          className="flex h-36 items-end gap-[3px]"
+          aria-label={`${total} conversaciones en los últimos tres días. Pico ${nombreDelDia(pico.fecha, hoy).toLowerCase()} a las ${pico.hora} horas, con ${pico.cantidad}.`}
+          className="flex h-40 items-end gap-[2px]"
         >
-          {horas.map((h) => (
+          {horas.map((h, i) => (
             <span
-              key={h.hora}
-              title={`${h.hora} h · ${h.cantidad}`}
+              key={h.desde}
+              title={`${nombreDelDia(h.fecha, hoy)} ${h.hora} h · ${h.cantidad}`}
               className={cn(
-                "flex-1 origin-bottom rounded-[3px] transition-[height] duration-500 motion-safe:animate-[crecer_600ms_cubic-bezier(.2,.8,.2,1)_both]",
-                h.futura
-                  ? "bg-subtle"
-                  : h.hora === pico.hora && h.cantidad
-                    ? "bg-blue"
-                    : h.cantidad
-                      ? "bg-blue/35"
-                      : "bg-line"
+                "flex-1 origin-bottom rounded-[2px] motion-safe:animate-[crecer_600ms_cubic-bezier(.2,.8,.2,1)_both]",
+                h === pico && h.cantidad
+                  ? "bg-blue"
+                  : h.cantidad
+                    ? "bg-blue/35"
+                    : "bg-line",
+                h.hora === 0 && i > 0 && "ml-1.5"
               )}
               style={{
-                height: `${h.futura || !h.cantidad ? 3 : Math.max(8, (h.cantidad / maximo) * 100)}%`,
-                animationDelay: `${h.hora * 15}ms`,
+                height: `${h.cantidad ? Math.max(8, (h.cantidad / maximo) * 100) : 3}%`,
+                animationDelay: `${i * 6}ms`,
               }}
             />
           ))}
         </div>
-        <div className="mt-2 flex justify-between font-mono text-[11px] text-ink-2 tabular-nums">
-          {["00", "06", "12", "18", "23"].map((e) => (
-            <span key={e}>{e} h</span>
+        <div className="mt-2 flex text-[11px] text-ink-2">
+          {[...new Set(horas.map((h) => h.fecha))].map((fecha) => (
+            <span
+              key={fecha}
+              style={{
+                flexGrow: horas.filter((h) => h.fecha === fecha).length,
+              }}
+              className="border-l border-line pl-1.5 first:border-0 first:pl-0"
+            >
+              {nombreDelDia(fecha, hoy)}
+            </span>
           ))}
         </div>
       </div>
@@ -202,23 +189,16 @@ function PorHora({ estado }: { estado: EstadoNegocio }) {
 export function Resumen({
   estado,
   onAbrir,
-  onVerTodas,
+  children,
 }: {
   estado: EstadoNegocio
   onAbrir: (id: string) => void
-  onVerTodas: () => void
+  /** Las conversaciones, al final del resumen. */
+  children: React.ReactNode
 }) {
   const m = metricas(estado)
-  const conMensajes = estado.conversaciones.filter((c) => c.mensajes.length)
+  // Solo las llamadas en curso: un chat no se considera en vivo.
   const vivas = estado.conversaciones.filter((c) => c.enVivo)
-  const esperan = conMensajes.filter((c) => {
-    const e = estadoDe(c)
-    return e === "atencion" || e === "equipo"
-  })
-  const recientes = conMensajes
-    .filter((c) => !c.enVivo && !esperan.includes(c))
-    .sort((a, b) => ultimaActividad(b) - ultimaActividad(a))
-    .slice(0, 5)
   const usoDeCreditos = Math.min(
     1,
     m.costeDeVoz / PRECIOS.creditosGratisCada30Dias
@@ -231,7 +211,7 @@ export function Resumen({
       <div className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
         <dl className="grid grid-cols-3 gap-4">
           <Metrica
-            titulo="Conversaciones hoy"
+            titulo="Conversaciones en 3 días"
             valor={entero(m.conversaciones)}
             detalle={`${entero(m.conversaciones - m.llamadas)} por chat · ${entero(m.llamadas)} llamadas`}
           />
@@ -262,54 +242,29 @@ export function Resumen({
           </Metrica>
         </dl>
 
-        <div className="grid grid-cols-[minmax(0,1fr)_360px] items-start gap-6">
-          <div className="flex flex-col gap-6">
-            {/* Solo aparece mientras alguien escribe o llama desde el celular. */}
-            {vivas.length > 0 && (
-              <Tarjeta
-                titulo="En vivo"
-                extra={
-                  <span className="tabular-nums">{vivas.length} ahora</span>
-                }
-                className="motion-safe:animate-[subir_300ms_cubic-bezier(.2,.8,.2,1)]"
-              >
-                <ul className="grid grid-cols-2 gap-3 p-3">
-                  {vivas.map((c) => (
-                    <EnVivo
-                      key={c.id}
-                      c={c}
-                      accion={ultimaAccion(c.id)}
-                      onAbrir={() => onAbrir(c.id)}
-                    />
-                  ))}
-                </ul>
-              </Tarjeta>
-            )}
+        <Actividad estado={estado} />
 
-            {/* Primero lo que espera una respuesta del equipo, después lo último que pasó. */}
-            <Tarjeta
-              titulo="Conversaciones"
-              extra={
-                <Button data-variant="ghost" onClick={onVerTodas}>
-                  Ver todas
-                  <ArrowRight aria-hidden="true" className="size-3.5" />
-                </Button>
-              }
-            >
-              <ul className="divide-y">
-                {[...esperan, ...recientes].map((c) => (
-                  <Fila
-                    key={c.id}
-                    c={c}
-                    ahora={estado.ahora}
-                    onAbrir={() => onAbrir(c.id)}
-                  />
-                ))}
-              </ul>
-            </Tarjeta>
-          </div>
-          <PorHora estado={estado} />
-        </div>
+        {/* Aparece solo mientras hay una llamada en curso. */}
+        {vivas.length > 0 && (
+          <Tarjeta
+            titulo="En vivo"
+            extra={<span className="tabular-nums">{vivas.length} ahora</span>}
+            className="motion-safe:animate-[subir_300ms_cubic-bezier(.2,.8,.2,1)]"
+          >
+            <ul className="grid grid-cols-2 gap-3 p-3">
+              {vivas.map((c) => (
+                <EnVivo
+                  key={c.id}
+                  c={c}
+                  accion={ultimaAccion(c.id)}
+                  onAbrir={() => onAbrir(c.id)}
+                />
+              ))}
+            </ul>
+          </Tarjeta>
+        )}
+
+        {children}
       </div>
     </Desplazable>
   )

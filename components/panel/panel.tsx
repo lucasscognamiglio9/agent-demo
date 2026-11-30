@@ -18,7 +18,7 @@ import {
   ToastRegion,
   ToastTitle,
 } from "@ui-sdk/react/toast"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import {
   CHAT_EN_VIVO,
@@ -39,12 +39,7 @@ import { Hilo } from "./hilo"
 import { Pedidos } from "./pedidos"
 import { Resumen } from "./resumen"
 
-const PESTANAS = [
-  "Resumen",
-  "Conversaciones",
-  "Agenda y pedidos",
-  "Capacidades",
-] as const
+const PESTANAS = ["Resumen", "Agenda y pedidos", "Capacidades"] as const
 type Pestana = (typeof PESTANAS)[number]
 
 function porDefecto(estado: EstadoNegocio) {
@@ -63,6 +58,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
   const [pestana, setPestana] = useState<Pestana>("Resumen")
   const [hoja, setHoja] = useState<string>()
   const [hojaAbierta, setHojaAbierta] = useState(false)
+  const conversaciones = useRef<HTMLElement>(null)
   const m = metricas(estado)
   const conversacion =
     estado.conversaciones.find(
@@ -95,7 +91,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
               key={p}
               value={p}
               aria-label={
-                p === "Conversaciones" && m.requierenAtencion > 0
+                p === "Resumen" && m.requierenAtencion > 0
                   ? `${p}, ${m.requierenAtencion} esperan al equipo`
                   : undefined
               }
@@ -109,7 +105,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
                 />
               )}
               <span className="relative z-20">{p}</span>
-              {p === "Conversaciones" && m.requierenAtencion > 0 && (
+              {p === "Resumen" && m.requierenAtencion > 0 && (
                 <span
                   aria-hidden="true"
                   className="relative z-20 grid h-4 min-w-4 place-items-center rounded-full bg-amber px-1 text-[10px] font-semibold text-white tabular-nums"
@@ -138,13 +134,20 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
       <TabsPanel value="Resumen">
         <Resumen
           estado={estado}
-          onAbrir={abrir}
-          onVerTodas={() => setPestana("Conversaciones")}
-        />
-      </TabsPanel>
-      <TabsPanel value="Conversaciones">
-        <div className="flex min-h-0 flex-1 p-6">
-          <div className="flex min-h-0 flex-1 overflow-hidden rounded-xl border bg-bg">
+          onAbrir={(id) => {
+            seleccionar(id)
+            conversaciones.current?.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            })
+          }}
+        >
+          {/* Las conversaciones, al pie del resumen: lista a la izquierda, hilo a la derecha. */}
+          <section
+            ref={conversaciones}
+            aria-label="Conversaciones"
+            className="flex h-[calc(100dvh-7rem)] min-h-[32rem] scroll-mt-6 overflow-hidden rounded-xl border bg-bg"
+          >
             <Bandeja
               estado={estado}
               seleccion={conversacion?.id}
@@ -161,8 +164,8 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
             ) : (
               <p className="m-auto text-ink-2">Elegí una conversación.</p>
             )}
-          </div>
-        </div>
+          </section>
+        </Resumen>
       </TabsPanel>
       {/* Lo que el agente dejó agendado y lo que dejó registrado, en una sola vista. */}
       <TabsPanel value="Agenda y pedidos">
