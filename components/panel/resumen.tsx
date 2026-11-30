@@ -1,14 +1,13 @@
 "use client"
 
 import { Button } from "@ui-sdk/react/button"
-import { Meter, MeterIndicator, MeterTrack } from "@ui-sdk/react/meter"
 import { cn } from "cn"
 import { useEffect, useState } from "react"
 
 import { ICONOS } from "@/components/accion"
 import { Desplazable } from "@/components/desplazable"
 import { dolares, entero, minutosYSegundos } from "@/lib/formato"
-import { PRECIOS, vozPorMinuto } from "@/lib/precios"
+import { PRECIOS } from "@/lib/precios"
 import { actividad, metricas } from "@/negocio/metricas"
 import type { Accion, Conversacion, EstadoNegocio } from "@/negocio/modelo"
 import { resumir } from "@/negocio/resumen"
@@ -211,19 +210,8 @@ export function Resumen({
           <Metrica
             titulo="Costo de voz"
             valor={dolares(m.costeDeVoz)}
-            detalle={`${dolares(vozPorMinuto)} por minuto · ${Math.round(usoDeCreditos * 100)} % de los US$ ${PRECIOS.creditosGratisCada30Dias} gratis`}
-          >
-            <Meter
-              value={usoDeCreditos}
-              max={1}
-              aria-label="Créditos gratis usados"
-              className="mt-3 w-full min-w-0"
-            >
-              <MeterTrack className="h-1">
-                <MeterIndicator />
-              </MeterTrack>
-            </Meter>
-          </Metrica>
+            detalle={`${Math.round(usoDeCreditos * 100)} % de los US$ ${PRECIOS.creditosGratisCada30Dias} gratis`}
+          />
           <Hoy estado={estado} />
         </dl>
 
