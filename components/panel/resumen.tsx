@@ -114,75 +114,59 @@ function EnVivo({
   )
 }
 
-const DIA = new Intl.DateTimeFormat("es-UY", {
-  weekday: "short",
-  day: "numeric",
-  timeZone: "UTC",
-})
-const nombreDelDia = (fecha: string, hoy: string) =>
-  fecha === hoy ? "Hoy" : DIA.format(new Date(`${fecha}T12:00:00Z`))
-
-/** Conversaciones por hora de los últimos tres días, con la hora pico marcada. */
-function Actividad({ estado }: { estado: EstadoNegocio }) {
-  const horas = actividad(estado)
-  const hoy = horas.at(-1)!.fecha
+/** Conversaciones por hora de hoy, en una tarjeta del tamaño de una métrica. */
+function Hoy({ estado }: { estado: EstadoNegocio }) {
+  const pasadas = actividad(estado, 1)
+  const ahora = pasadas.at(-1)?.hora ?? 0
+  const horas = Array.from({ length: 24 }, (_, hora) => ({
+    hora,
+    futura: hora > ahora,
+    cantidad: pasadas.find((h) => h.hora === hora)?.cantidad ?? 0,
+  }))
   const maximo = Math.max(1, ...horas.map((h) => h.cantidad))
   const pico = horas.reduce((a, b) => (b.cantidad > a.cantidad ? b : a))
-  const total = horas.reduce((s, h) => s + h.cantidad, 0)
   return (
-    <Tarjeta
-      titulo="Actividad de los últimos 3 días"
-      extra={
-        pico.cantidad > 0 && (
-          <span>
-            Pico: {nombreDelDia(pico.fecha, hoy).toLowerCase()} a las{" "}
-            {pico.hora} h ·{" "}
-            <span className="tabular-nums">{pico.cantidad}</span>
+    <div className="flex flex-col rounded-xl border bg-bg p-4">
+      <dt className="flex justify-between gap-2 text-[13px] text-ink-2">
+        Hoy por hora
+        {pico.cantidad > 0 && (
+          <span className="tabular-nums">
+            Pico {pico.hora} h · {pico.cantidad}
           </span>
-        )
-      }
-    >
-      <div className="p-4">
-        <div
-          role="img"
-          aria-label={`${total} conversaciones en los últimos tres días. Pico ${nombreDelDia(pico.fecha, hoy).toLowerCase()} a las ${pico.hora} horas, con ${pico.cantidad}.`}
-          className="flex h-40 items-end gap-[2px]"
-        >
-          {horas.map((h, i) => (
-            <span
-              key={h.desde}
-              title={`${nombreDelDia(h.fecha, hoy)} ${h.hora} h · ${h.cantidad}`}
-              className={cn(
-                "flex-1 origin-bottom rounded-[2px] motion-safe:animate-[crecer_600ms_cubic-bezier(.2,.8,.2,1)_both]",
-                h === pico && h.cantidad
+        )}
+      </dt>
+      <dd
+        role="img"
+        aria-label={`Conversaciones por hora hoy. Pico a las ${pico.hora} horas, con ${pico.cantidad}.`}
+        className="mt-3 flex flex-1 items-end gap-[2px]"
+      >
+        {horas.map((h) => (
+          <span
+            key={h.hora}
+            title={`${h.hora} h · ${h.cantidad}`}
+            className={cn(
+              "flex-1 origin-bottom rounded-[2px] motion-safe:animate-[crecer_600ms_cubic-bezier(.2,.8,.2,1)_both]",
+              h.futura
+                ? "bg-subtle"
+                : h === pico && h.cantidad
                   ? "bg-blue"
                   : h.cantidad
                     ? "bg-blue/35"
-                    : "bg-line",
-                h.hora === 0 && i > 0 && "ml-1.5"
-              )}
-              style={{
-                height: `${h.cantidad ? Math.max(8, (h.cantidad / maximo) * 100) : 3}%`,
-                animationDelay: `${i * 6}ms`,
-              }}
-            />
-          ))}
-        </div>
-        <div className="mt-2 flex text-[11px] text-ink-2">
-          {[...new Set(horas.map((h) => h.fecha))].map((fecha) => (
-            <span
-              key={fecha}
-              style={{
-                flexGrow: horas.filter((h) => h.fecha === fecha).length,
-              }}
-              className="border-l border-line pl-1.5 first:border-0 first:pl-0"
-            >
-              {nombreDelDia(fecha, hoy)}
-            </span>
-          ))}
-        </div>
-      </div>
-    </Tarjeta>
+                    : "bg-line"
+            )}
+            style={{
+              height: `${h.cantidad ? Math.max(10, (h.cantidad / maximo) * 100) : 4}%`,
+              animationDelay: `${h.hora * 15}ms`,
+            }}
+          />
+        ))}
+      </dd>
+      <dd className="mt-1.5 flex justify-between font-mono text-[10px] text-ink-2 tabular-nums">
+        <span>00</span>
+        <span>12</span>
+        <span>23</span>
+      </dd>
+    </div>
   )
 }
 
@@ -209,9 +193,9 @@ export function Resumen({
   return (
     <Desplazable nombre="Resumen">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
-        <dl className="grid grid-cols-3 gap-4">
+        <dl className="grid grid-cols-4 gap-4">
           <Metrica
-            titulo="Conversaciones en 3 días"
+            titulo="Conversaciones hoy"
             valor={entero(m.conversaciones)}
             detalle={`${entero(m.conversaciones - m.llamadas)} por chat · ${entero(m.llamadas)} llamadas`}
           />
@@ -240,9 +224,8 @@ export function Resumen({
               </MeterTrack>
             </Meter>
           </Metrica>
+          <Hoy estado={estado} />
         </dl>
-
-        <Actividad estado={estado} />
 
         {/* Aparece solo mientras hay una llamada en curso. */}
         {vivas.length > 0 && (

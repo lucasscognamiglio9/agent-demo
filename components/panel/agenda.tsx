@@ -120,7 +120,7 @@ export function Agenda({
     estado.conversaciones.find((c) => c.id === id)?.canal
 
   return (
-    <div className="grid grid-cols-[320px_minmax(0,1fr)] items-start gap-6">
+    <div className="grid grid-cols-[320px_minmax(0,1fr)] gap-6">
       <Tarjeta className="p-3">
         <Calendar
           value={dia}
@@ -178,42 +178,48 @@ export function Agenda({
         </Calendar>
       </Tarjeta>
 
-      <Tarjeta
-        titulo={dia === hoy ? `Hoy · ${tituloDelDia(dia)}` : tituloDelDia(dia)}
-        extra={
-          tramos ? (
-            <span className="tabular-nums">
-              {tramos.map(([a, b]) => `${a}–${b}`).join(" · ")} · {activas}{" "}
-              {activas === 1 ? "reserva" : "reservas"}
-            </span>
+      {/* El calendario marca la altura; el día la toma y, si hay muchas reservas, scrollea. */}
+      <div className="relative">
+        <Tarjeta
+          className="absolute inset-0"
+          titulo={
+            dia === hoy ? `Hoy · ${tituloDelDia(dia)}` : tituloDelDia(dia)
+          }
+          extra={
+            tramos ? (
+              <span className="tabular-nums">
+                {tramos.map(([a, b]) => `${a}–${b}`).join(" · ")} · {activas}{" "}
+                {activas === 1 ? "reserva" : "reservas"}
+              </span>
+            ) : (
+              "Cerrado"
+            )
+          }
+        >
+          {delDia.length ? (
+            <ol className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-4">
+              {delDia.map((r) => (
+                <Turno
+                  key={r.codigo}
+                  r={r}
+                  canal={canalDe(r.conversacion)}
+                  onAbrir={
+                    r.conversacion
+                      ? () => onAbrir(r.conversacion as string)
+                      : undefined
+                  }
+                />
+              ))}
+            </ol>
           ) : (
-            "Cerrado"
-          )
-        }
-      >
-        {delDia.length ? (
-          <ol className="flex flex-col gap-2 p-4">
-            {delDia.map((r) => (
-              <Turno
-                key={r.codigo}
-                r={r}
-                canal={canalDe(r.conversacion)}
-                onAbrir={
-                  r.conversacion
-                    ? () => onAbrir(r.conversacion as string)
-                    : undefined
-                }
-              />
-            ))}
-          </ol>
-        ) : (
-          <p className="px-4 py-12 text-center text-[13px] text-ink-2">
-            {tramos
-              ? `Sin $reservas. El agente ofrece estos horarios cuando alguien pide.`
-              : "Ese día el negocio está cerrado."}
-          </p>
-        )}
-      </Tarjeta>
+            <p className="m-auto px-4 text-center text-[13px] text-ink-2">
+              {tramos
+                ? "Sin reservas. El agente ofrece estos horarios cuando alguien pide."
+                : "Ese día el negocio está cerrado."}
+            </p>
+          )}
+        </Tarjeta>
+      </div>
     </div>
   )
 }

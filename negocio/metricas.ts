@@ -99,8 +99,13 @@ const media = (valores: number[]) =>
     ? valores.reduce((a, b) => a + b, 0) / valores.length
     : undefined
 
+/** Las métricas de hoy. Lo que espera al equipo cuenta aunque venga de otro día. */
 export function metricas(estado: EstadoNegocio) {
-  const conversaciones = estado.conversaciones.filter((c) => c.mensajes.length)
+  const hoy = fechaEn(estado.ahora, REGION.zona)
+  const todas = estado.conversaciones.filter((c) => c.mensajes.length)
+  const conversaciones = todas.filter(
+    (c) => fechaEn(c.inicio, REGION.zona) === hoy
+  )
   const llamadas = conversaciones.filter((c) => c.canal === "voz")
   const conEquipo = conversaciones.filter(
     (c) =>
@@ -114,7 +119,7 @@ export function metricas(estado: EstadoNegocio) {
   ])
   return {
     conversaciones: conversaciones.length,
-    enVivo: conversaciones.filter((c) => c.enVivo).length,
+    enVivo: todas.filter((c) => c.enVivo).length,
     resueltasPorAgente: conversaciones.length
       ? (conversaciones.length - conEquipo.length) / conversaciones.length
       : 0,
@@ -124,7 +129,7 @@ export function metricas(estado: EstadoNegocio) {
     ).length,
     reservas: estado.reservas.filter((r) => r.estado === "confirmada").length,
     pedidos: estado.solicitudes.length,
-    requierenAtencion: conversaciones.filter(
+    requierenAtencion: todas.filter(
       (c) => c.atencion && c.control === "agente" && !c.resuelta
     ).length,
     llamadas: llamadas.length,
