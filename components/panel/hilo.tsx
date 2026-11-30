@@ -19,7 +19,7 @@ import {
   useDemo,
 } from "@/components/demo/contexto"
 import { Desplazable } from "@/components/desplazable"
-import { GlassButton, GlassCard } from "@/components/liquid-glass"
+import { BotonDeVidrio, Tarjeta } from "@/components/vidrio"
 import { horaCorta } from "@/lib/formato"
 import type { Accion, Conversacion, Mensaje } from "@/negocio/modelo"
 import { resumir } from "@/negocio/resumen"
@@ -226,7 +226,7 @@ export function Hilo({
             responder()
           }}
         >
-          <GlassCard className="pointer-events-auto flex h-12 min-w-0 flex-1 items-center rounded-full px-2">
+          <Tarjeta className="pointer-events-auto flex h-12 min-w-0 flex-1 items-center rounded-full px-2">
             <Input
               value={borrador}
               onValueChange={setBorrador}
@@ -239,9 +239,9 @@ export function Hilo({
               data-variant="en-vidrio"
               className="flex-1 text-sm"
             />
-          </GlassCard>
+          </Tarjeta>
           {alMando && (
-            <GlassButton
+            <BotonDeVidrio
               size="lg"
               onClick={() => negocio.devolverControl(c.id)}
               icon={<Robot aria-hidden="true" />}
@@ -249,9 +249,9 @@ export function Hilo({
               className="pointer-events-auto"
             >
               Devolver al agente
-            </GlassButton>
+            </BotonDeVidrio>
           )}
-          <GlassButton
+          <BotonDeVidrio
             type="submit"
             material="tinted"
             size="lg"
@@ -260,7 +260,7 @@ export function Hilo({
             className="pointer-events-auto w-12 bg-ink !px-0 text-bg"
           >
             <ArrowUp weight="bold" />
-          </GlassButton>
+          </BotonDeVidrio>
         </form>
       )}
     </div>

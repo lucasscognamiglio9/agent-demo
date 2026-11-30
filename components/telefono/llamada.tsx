@@ -15,7 +15,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { TarjetaAccion } from "@/components/accion"
 import type { PersonaState } from "@/components/ai-elements/persona"
 import { avisar } from "@/components/demo/avisos"
-import { GlassButton, GlassCard } from "@/components/liquid-glass"
+import { BotonDeVidrio, Tarjeta } from "@/components/vidrio"
 import {
   CLIENTE_EN_VIVO,
   LLAMADA_EN_VIVO,
@@ -288,7 +288,7 @@ export function PantallaLlamada({
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-bg">
       <header className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] lg:pt-14">
-        <GlassCard className="flex h-8 items-center gap-2 rounded-full px-3 text-xs font-medium">
+        <Tarjeta className="flex h-8 items-center gap-2 rounded-full px-3 text-xs font-medium">
           <span
             aria-hidden="true"
             className={cn(
@@ -301,10 +301,10 @@ export function PantallaLlamada({
           ) : (
             "Llamada terminada"
           )}
-        </GlassCard>
-        <GlassCard className="flex h-8 items-center rounded-full px-3 text-xs capitalize">
+        </Tarjeta>
+        <Tarjeta className="flex h-8 items-center rounded-full px-3 text-xs capitalize">
           <span className="opacity-60">Voz {voz}</span>
-        </GlassCard>
+        </Tarjeta>
       </header>
 
       <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6">
@@ -329,7 +329,7 @@ export function PantallaLlamada({
 
       <div className="px-4">
         {accionDeEstaLlamada && (
-          <GlassCard
+          <Tarjeta
             key={accionDeEstaLlamada.id}
             className="rounded-3xl motion-safe:animate-[subir_350ms_cubic-bezier(.2,.8,.2,1)]"
           >
@@ -338,7 +338,7 @@ export function PantallaLlamada({
               salida={accionDeEstaLlamada.salida}
               className="border-0 bg-transparent"
             />
-          </GlassCard>
+          </Tarjeta>
         )}
       </div>
 
@@ -352,7 +352,7 @@ export function PantallaLlamada({
         {enLlamada ? (
           <>
             <Control texto="Silenciar">
-              <GlassButton
+              <BotonDeVidrio
                 size="xl"
                 material="tinted"
                 aria-label="Silenciar"
@@ -364,10 +364,10 @@ export function PantallaLlamada({
                 )}
               >
                 <MicrophoneSlash weight="fill" className="!size-7" />
-              </GlassButton>
+              </BotonDeVidrio>
             </Control>
             <Control texto="Chat">
-              <GlassButton
+              <BotonDeVidrio
                 size="xl"
                 material="tinted"
                 aria-label="Ver el chat"
@@ -375,10 +375,10 @@ export function PantallaLlamada({
                 className="w-16 bg-subtle !px-0 text-ink"
               >
                 <ChatCircle weight="fill" className="!size-7" />
-              </GlassButton>
+              </BotonDeVidrio>
             </Control>
             <Control texto="Finalizar">
-              <GlassButton
+              <BotonDeVidrio
                 size="xl"
                 material="tinted"
                 aria-label="Cortar"
@@ -386,13 +386,13 @@ export function PantallaLlamada({
                 className="w-16 bg-colgar !px-0 text-white"
               >
                 <PhoneDisconnect weight="fill" className="!size-8" />
-              </GlassButton>
+              </BotonDeVidrio>
             </Control>
           </>
         ) : (
           <>
             <Control texto="Chat">
-              <GlassButton
+              <BotonDeVidrio
                 size="xl"
                 material="tinted"
                 aria-label="Volver al chat"
@@ -400,10 +400,10 @@ export function PantallaLlamada({
                 className="w-16 bg-subtle !px-0 text-ink"
               >
                 <ChatCircle weight="fill" className="!size-7" />
-              </GlassButton>
+              </BotonDeVidrio>
             </Control>
             <Control texto="Llamar">
-              <GlassButton
+              <BotonDeVidrio
                 size="xl"
                 material="tinted"
                 aria-label="Llamar de nuevo"
@@ -411,7 +411,7 @@ export function PantallaLlamada({
                 className="w-16 bg-llamar !px-0 text-white"
               >
                 <Phone weight="fill" className="!size-7" />
-              </GlassButton>
+              </BotonDeVidrio>
             </Control>
           </>
         )}

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react"
 
+import { cn } from "@/lib/cn"
+
 import { ChatDelCelular } from "./chat"
 import { PantallaLlamada, useLlamada } from "./llamada"
 
@@ -34,6 +36,8 @@ function BarraDeEstado() {
 
 export function Telefono() {
   const [modo, setModo] = useState<"chat" | "llamada">("chat")
+  // El chat aparece con un fundido al volver de la llamada; al cargar ya está ahí.
+  const [volvio, setVolvio] = useState(false)
   const llamada = useLlamada({ onTerminar: () => setModo("chat") })
 
   return (
@@ -45,12 +49,16 @@ export function Telefono() {
         <BarraDeEstado />
         <div
           hidden={modo !== "chat"}
-          className="h-full motion-safe:animate-[aparecer_250ms_ease-out]"
+          className={cn(
+            "h-full",
+            volvio && "motion-safe:animate-[aparecer_250ms_ease-out]"
+          )}
         >
           <ChatDelCelular
             enLlamada={llamada.enLlamada}
             onLlamar={() => {
               setModo("llamada")
+              setVolvio(true)
               void llamada.iniciar()
             }}
             onVolverALlamada={() => setModo("llamada")}

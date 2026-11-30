@@ -26,7 +26,7 @@ import {
   LLAMADA_EN_VIVO,
   useDemo,
 } from "@/components/demo/contexto"
-import { GlassCard, GlassLens } from "@/components/liquid-glass"
+import { Lente, Tarjeta } from "@/components/vidrio"
 import { esquema } from "@/lib/esquema"
 import { metricas } from "@/negocio/metricas"
 import type { EstadoNegocio } from "@/negocio/modelo"
@@ -101,7 +101,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
           data-glass-host=""
           className="relative isolate w-fit"
         >
-          <GlassLens value={pestana} />
+          <Lente value={pestana} />
           {PESTANAS.map((p) => (
             <TabsTab
               key={p}
@@ -242,10 +242,10 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
       <ToastRegion className="fixed right-6 bottom-6 z-50 flex w-80 flex-col gap-2">
         {() => (
           <Toast className="border-0 bg-transparent p-0 shadow-none motion-safe:animate-[subir_300ms_cubic-bezier(.2,.8,.2,1)]">
-            <GlassCard className="rounded-2xl px-4 py-3 text-sm">
+            <Tarjeta className="rounded-2xl px-4 py-3 text-sm">
               <ToastTitle className="font-medium" />
               <ToastDescription className="mt-0.5 opacity-70" />
-            </GlassCard>
+            </Tarjeta>
           </Toast>
         )}
       </ToastRegion>

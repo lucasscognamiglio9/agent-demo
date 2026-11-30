@@ -38,7 +38,15 @@ export function Demo(props: {
         <div className="flex h-full min-h-0 items-center justify-center bg-bg lg:border-r lg:bg-page lg:bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] lg:bg-size-[18px_18px] lg:px-12 lg:py-6">
           <Telefono />
         </div>
-        {escritorio && <PanelDelNegocio />}
+        {/* Del servidor sale el esqueleto, que solo se ve en escritorio. En un celular el
+            panel no se monta, y el historial de ejemplo no se siembra. */}
+        {escritorio ? (
+          <PanelDelNegocio />
+        ) : (
+          <div className="hidden min-h-0 lg:block">
+            <EsqueletoPanel />
+          </div>
+        )}
       </main>
     </ProveedorDemo>
   )

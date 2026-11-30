@@ -19,7 +19,7 @@ import { useState } from "react"
 import { TarjetaAccion } from "@/components/accion"
 import { CHAT_EN_VIVO, useDemo } from "@/components/demo/contexto"
 import { Desplazable } from "@/components/desplazable"
-import { GlassButton, GlassCard } from "@/components/liquid-glass"
+import { BotonDeVidrio, Tarjeta } from "@/components/vidrio"
 import { Marca } from "@/components/marca"
 import type { Ejemplo } from "@/negocio/config"
 import {
@@ -229,7 +229,7 @@ export function ChatDelCelular({
       {/* Sin barra: solo la llamada, en vidrio sobre la conversación. */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-end gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] lg:pt-12">
         {enLlamada ? (
-          <GlassButton
+          <BotonDeVidrio
             material="tinted"
             size="lg"
             onClick={onVolverALlamada}
@@ -238,16 +238,16 @@ export function ChatDelCelular({
             className="pointer-events-auto bg-green text-white"
           >
             En llamada
-          </GlassButton>
+          </BotonDeVidrio>
         ) : (
-          <GlassButton
+          <BotonDeVidrio
             size="lg"
             onClick={onLlamar}
             aria-label="Llamar"
             className="pointer-events-auto w-12 !px-0"
           >
             <Phone weight="fill" />
-          </GlassButton>
+          </BotonDeVidrio>
         )}
       </header>
 
@@ -264,7 +264,7 @@ export function ChatDelCelular({
             enviar(borrador)
           }}
         >
-          <GlassCard className="pointer-events-auto flex h-12 min-w-0 flex-1 items-center rounded-full px-2">
+          <Tarjeta className="pointer-events-auto flex h-12 min-w-0 flex-1 items-center rounded-full px-2">
             <Input
               value={borrador}
               onValueChange={setBorrador}
@@ -277,7 +277,7 @@ export function ChatDelCelular({
               data-variant="en-vidrio"
               className="flex-1"
             />
-          </GlassCard>
+          </Tarjeta>
           {/* Aparece al escribir: antes no hay nada que mandar. */}
           <div
             className={cn(
@@ -289,7 +289,7 @@ export function ChatDelCelular({
           >
             {/* Se monta al escribir: el vidrio no se dibuja mientras no se ve. */}
             {(escribiendoAca || borrador) && (
-              <GlassButton
+              <BotonDeVidrio
                 type="submit"
                 material="tinted"
                 size="lg"
@@ -300,7 +300,7 @@ export function ChatDelCelular({
                 className="pointer-events-auto w-12 bg-ink !px-0 text-bg"
               >
                 <ArrowUp weight="bold" />
-              </GlassButton>
+              </BotonDeVidrio>
             )}
           </div>
         </form>

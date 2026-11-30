@@ -60,7 +60,7 @@ export const SALUD: Categoria = {
   ejemplos: [
     {
       icono: "agenda",
-      titulo: "Sacar un turno",
+      titulo: "Limpieza dental",
       pregunta: "Quiero hacerme una limpieza la semana que viene",
     },
     {

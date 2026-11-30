@@ -6,6 +6,15 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   {
+    // Taking props out with a rest (`{ tint, ...rest }`) is how they are left out on purpose.
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { ignoreRestSiblings: true },
+      ],
+    },
+  },
+  {
     // Rive's state machine inputs are set by assigning to them: https://rive.app/docs/runtimes/state-machines
     files: ["components/ai-elements/**"],
     rules: { "react-hooks/immutability": "off" },

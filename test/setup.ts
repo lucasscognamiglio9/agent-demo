@@ -22,7 +22,12 @@ if (typeof document !== "undefined") {
     disconnect() {}
   }
   window.matchMedia ??= (query: string) =>
-    ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList
+    ({
+      matches: false,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    }) as unknown as MediaQueryList
   document.head.append(
     Object.assign(document.createElement("style"), {
       textContent: "[popover] { display: block !important }",

@@ -11,10 +11,11 @@ function suscribir(avisar: () => void) {
   return () => consulta.removeEventListener("change", avisar)
 }
 
+/** En el servidor no se sabe: falso, y lo que dependa de escritorio se monta al hidratar. */
 export function useEsEscritorio() {
   return useSyncExternalStore(
     suscribir,
     () => window.matchMedia(PANTALLA_DE_ESCRITORIO).matches,
-    () => true
+    () => false
   )
 }
