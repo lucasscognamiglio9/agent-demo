@@ -260,6 +260,7 @@ export const TALLER: Rubro = {
       ],
     },
     {
+      unaVez: true,
       canal: "whatsapp",
       pasos: [
         {

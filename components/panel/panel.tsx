@@ -25,6 +25,7 @@ import {
   useDemo,
 } from "@/components/demo/contexto"
 import { GlassButton, GlassCard, GlassLens } from "@/components/liquid-glass"
+import { Desplazable } from "@/components/desplazable"
 import { Marca } from "@/components/marca"
 import { esquema } from "@/lib/esquema"
 import { metricas } from "@/negocio/metricas"
@@ -42,8 +43,7 @@ import { Resumen } from "./resumen"
 const PESTANAS = [
   "Resumen",
   "Conversaciones",
-  "Agenda",
-  "Pedidos",
+  "Agenda y pedidos",
   "Capacidades",
 ] as const
 type Pestana = (typeof PESTANAS)[number]
@@ -186,11 +186,14 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
           </div>
         </div>
       </TabsPanel>
-      <TabsPanel value="Agenda">
-        <Agenda estado={estado} onAbrir={abrir} />
-      </TabsPanel>
-      <TabsPanel value="Pedidos">
-        <Pedidos estado={estado} onAbrir={abrir} />
+      {/* Lo que el agente dejó agendado y lo que dejó registrado, en una sola vista. */}
+      <TabsPanel value="Agenda y pedidos">
+        <Desplazable nombre="Agenda y pedidos">
+          <div className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
+            <Agenda estado={estado} onAbrir={abrir} />
+            <Pedidos estado={estado} onAbrir={abrir} />
+          </div>
+        </Desplazable>
       </TabsPanel>
       <TabsPanel value="Capacidades">
         <Capacidades estado={estado} />

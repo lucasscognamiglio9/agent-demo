@@ -6,22 +6,16 @@ import { cn } from "cn"
 import { useState } from "react"
 
 import { Desplazable } from "@/components/desplazable"
-import { GlassTabs } from "@/components/liquid-glass"
 import { haceCuanto } from "@/lib/formato"
 import type { Conversacion, EstadoNegocio } from "@/negocio/modelo"
 import { AvatarCliente, estadoDe } from "./cliente"
 
-const FILTROS = {
-  todas: { nombre: "Todas", cumple: () => true },
-  vivo: { nombre: "En vivo", cumple: (c: Conversacion) => !!c.enVivo },
-  atencion: {
-    nombre: "Equipo",
-    cumple: (c: Conversacion) =>
-      estadoDe(c) === "atencion" || estadoDe(c) === "equipo",
-  },
-} as const
-
-type Filtro = keyof typeof FILTROS
+/** Lo que pide atención va arriba: en vivo, después lo que espera al equipo, después lo último. */
+const PRIORIDAD = { vivo: 0, atencion: 1, equipo: 2 } as const
+const prioridad = (c: Conversacion) => {
+  const e = estadoDe(c)
+  return e ? PRIORIDAD[e] : 3
+}
 
 const PUNTOS = {
   vivo: "bg-green motion-safe:animate-pulse",
@@ -41,13 +35,11 @@ export function Bandeja({
   seleccion?: string
   onSeleccionar: (id: string) => void
 }) {
-  const [filtro, setFiltro] = useState<Filtro>("todas")
   const [busqueda, setBusqueda] = useState("")
   const q = busqueda.trim().toLowerCase()
   const conMensajes = estado.conversaciones.filter((c) => c.mensajes.length)
 
   const lista = conMensajes
-    .filter(FILTROS[filtro].cumple)
     .filter(
       (c) =>
         !q ||
@@ -56,13 +48,12 @@ export function Bandeja({
     )
     .sort(
       (a, b) =>
-        Number(!!b.enVivo) - Number(!!a.enVivo) ||
-        ultimaActividad(b) - ultimaActividad(a)
+        prioridad(a) - prioridad(b) || ultimaActividad(b) - ultimaActividad(a)
     )
 
   return (
     <div className="flex w-80 shrink-0 flex-col border-r">
-      <div className="space-y-2 p-3">
+      <div className="p-3">
         <InputGroup className="w-full">
           <Input
             type="search"
@@ -73,25 +64,6 @@ export function Bandeja({
           />
           <InputClear aria-label="Borrar búsqueda" />
         </InputGroup>
-        <GlassTabs
-          aria-label="Filtrar conversaciones"
-          size="sm"
-          value={filtro}
-          onValueChange={setFiltro}
-          highlightClassName="bg-bg"
-          className="w-full [&>*]:flex-1"
-          options={(Object.keys(FILTROS) as Filtro[]).map((f) => ({
-            value: f,
-            label: (
-              <>
-                {FILTROS[f].nombre}{" "}
-                <span className="tabular-nums opacity-60">
-                  {conMensajes.filter(FILTROS[f].cumple).length}
-                </span>
-              </>
-            ),
-          }))}
-        />
       </div>
       <Desplazable nombre="Lista de conversaciones">
         <Listbox

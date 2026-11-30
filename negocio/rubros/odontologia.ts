@@ -211,6 +211,7 @@ export const ODONTOLOGIA: Rubro = {
       ],
     },
     {
+      unaVez: true,
       canal: "instagram",
       pasos: [
         { cliente: "¿Cuánto sale la ortodoncia invisible?" },

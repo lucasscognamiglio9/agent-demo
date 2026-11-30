@@ -284,6 +284,7 @@ export const RESTAURANTE: Rubro = {
       ],
     },
     {
+      unaVez: true,
       canal: "web",
       pasos: [
         {

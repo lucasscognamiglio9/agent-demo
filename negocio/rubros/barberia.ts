@@ -287,6 +287,7 @@ export const BARBERIA: Rubro = {
       ],
     },
     {
+      unaVez: true,
       canal: "web",
       pasos: [
         {

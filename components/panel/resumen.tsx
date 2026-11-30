@@ -265,15 +265,15 @@ export function Resumen({
 
         <div className="grid grid-cols-[minmax(0,1fr)_360px] items-start gap-6">
           <div className="flex flex-col gap-6">
-            <Tarjeta
-              titulo="En vivo"
-              extra={
-                <span className="tabular-nums">
-                  {vivas.length ? `${vivas.length} ahora` : "Sin actividad"}
-                </span>
-              }
-            >
-              {vivas.length ? (
+            {/* Solo aparece mientras alguien escribe o llama desde el celular. */}
+            {vivas.length > 0 && (
+              <Tarjeta
+                titulo="En vivo"
+                extra={
+                  <span className="tabular-nums">{vivas.length} ahora</span>
+                }
+                className="motion-safe:animate-[subir_300ms_cubic-bezier(.2,.8,.2,1)]"
+              >
                 <ul className="grid grid-cols-2 gap-3 p-3">
                   {vivas.map((c) => (
                     <EnVivo
@@ -284,33 +284,12 @@ export function Resumen({
                     />
                   ))}
                 </ul>
-              ) : (
-                <p className="px-4 py-8 text-center text-[13px] text-ink-2">
-                  Escribile o llamalo desde el celular y lo ves acá al instante.
-                </p>
-              )}
-            </Tarjeta>
-
-            {esperan.length > 0 && (
-              <Tarjeta
-                titulo="Esperan al equipo"
-                extra={<span className="tabular-nums">{esperan.length}</span>}
-              >
-                <ul className="divide-y">
-                  {esperan.map((c) => (
-                    <Fila
-                      key={c.id}
-                      c={c}
-                      ahora={estado.ahora}
-                      onAbrir={() => onAbrir(c.id)}
-                    />
-                  ))}
-                </ul>
               </Tarjeta>
             )}
 
+            {/* Primero lo que espera una respuesta del equipo, después lo último que pasó. */}
             <Tarjeta
-              titulo="Recientes"
+              titulo="Conversaciones"
               extra={
                 <GlassButton
                   size="sm"
@@ -322,7 +301,7 @@ export function Resumen({
               }
             >
               <ul className="divide-y">
-                {recientes.map((c) => (
+                {[...esperan, ...recientes].map((c) => (
                   <Fila
                     key={c.id}
                     c={c}

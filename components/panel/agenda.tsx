@@ -16,7 +16,6 @@ import {
 import { cn } from "cn"
 import { useState } from "react"
 
-import { Desplazable } from "@/components/desplazable"
 import { GlassButton } from "@/components/liquid-glass"
 import {
   aMinutos,
@@ -125,111 +124,107 @@ export function Agenda({
     estado.conversaciones.find((c) => c.id === id)?.canal
 
   return (
-    <Desplazable nombre="Agenda">
-      <div className="mx-auto grid max-w-5xl grid-cols-[320px_minmax(0,1fr)] items-start gap-6 p-6">
-        <Tarjeta className="p-3">
-          <Calendar
-            value={dia}
-            onValueChange={(v) =>
-              typeof v === "string" && esFecha(v) && setDia(v)
-            }
-            today={hoy}
-            timeZone={REGION.zona}
-            locale={REGION.idioma}
-            weekdayFormat="narrow"
-            fixedWeeks
-            className="w-full border-0 p-0"
-          >
-            <div className="flex w-full items-center justify-between gap-2 p-1 pb-3">
-              <GlassButton asChild size="sm" className="w-8 !px-0">
-                <CalendarPrevious aria-label="Mes anterior">
-                  <CaretLeft aria-hidden="true" />
-                </CalendarPrevious>
-              </GlassButton>
-              <CalendarHeading className="flex-1 text-center text-sm font-medium first-letter:uppercase" />
-              <GlassButton asChild size="sm" className="w-8 !px-0">
-                <CalendarNext aria-label="Mes siguiente">
-                  <CaretRight aria-hidden="true" />
-                </CalendarNext>
-              </GlassButton>
-            </div>
-            <CalendarGrid className="w-full">
-              <CalendarWeekdays>
-                {(index) => <CalendarWeekday index={index} />}
-              </CalendarWeekdays>
-              <CalendarWeeks>
-                {(cell) => (
-                  <CalendarDay value={cell.date}>
-                    {(d) => {
-                      const cantidad = (porDia.get(d.date) ?? []).filter(
-                        (r) => r.estado === "confirmada"
-                      ).length
-                      return (
-                        <span className="relative flex flex-col items-center">
-                          {d.label}
-                          <span
-                            aria-hidden="true"
-                            className={cn(
-                              "absolute -bottom-1.5 size-1 rounded-full",
-                              cantidad ? "bg-blue" : "bg-transparent",
-                              d.selected && cantidad && "bg-current"
-                            )}
-                          />
-                          {cantidad > 0 && (
-                            <span className="sr-only">
-                              , {cantidad} {rubro.palabra.varias}
-                            </span>
-                          )}
-                        </span>
-                      )
-                    }}
-                  </CalendarDay>
-                )}
-              </CalendarWeeks>
-            </CalendarGrid>
-          </Calendar>
-        </Tarjeta>
-
-        <Tarjeta
-          titulo={
-            dia === hoy ? `Hoy · ${tituloDelDia(dia)}` : tituloDelDia(dia)
+    <div className="grid grid-cols-[320px_minmax(0,1fr)] items-start gap-6">
+      <Tarjeta className="p-3">
+        <Calendar
+          value={dia}
+          onValueChange={(v) =>
+            typeof v === "string" && esFecha(v) && setDia(v)
           }
-          extra={
-            tramos ? (
-              <span className="tabular-nums">
-                {tramos.map(([a, b]) => `${a}–${b}`).join(" · ")} · {activas}{" "}
-                {activas === 1 ? rubro.palabra.una : rubro.palabra.varias}
-              </span>
-            ) : (
-              "Cerrado"
-            )
-          }
+          today={hoy}
+          timeZone={REGION.zona}
+          locale={REGION.idioma}
+          weekdayFormat="narrow"
+          fixedWeeks
+          className="w-full border-0 p-0"
         >
-          {delDia.length ? (
-            <ol className="flex flex-col gap-2 p-4">
-              {delDia.map((r) => (
-                <Turno
-                  key={r.codigo}
-                  rubro={rubro}
-                  r={r}
-                  canal={canalDe(r.conversacion)}
-                  onAbrir={
-                    r.conversacion
-                      ? () => onAbrir(r.conversacion as string)
-                      : undefined
-                  }
-                />
-              ))}
-            </ol>
+          <div className="flex w-full items-center justify-between gap-2 p-1 pb-3">
+            <GlassButton asChild size="sm" className="w-8 !px-0">
+              <CalendarPrevious aria-label="Mes anterior">
+                <CaretLeft aria-hidden="true" />
+              </CalendarPrevious>
+            </GlassButton>
+            <CalendarHeading className="flex-1 text-center text-sm font-medium first-letter:uppercase" />
+            <GlassButton asChild size="sm" className="w-8 !px-0">
+              <CalendarNext aria-label="Mes siguiente">
+                <CaretRight aria-hidden="true" />
+              </CalendarNext>
+            </GlassButton>
+          </div>
+          <CalendarGrid className="w-full">
+            <CalendarWeekdays>
+              {(index) => <CalendarWeekday index={index} />}
+            </CalendarWeekdays>
+            <CalendarWeeks>
+              {(cell) => (
+                <CalendarDay value={cell.date}>
+                  {(d) => {
+                    const cantidad = (porDia.get(d.date) ?? []).filter(
+                      (r) => r.estado === "confirmada"
+                    ).length
+                    return (
+                      <span className="relative flex flex-col items-center">
+                        {d.label}
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "absolute -bottom-1.5 size-1 rounded-full",
+                            cantidad ? "bg-blue" : "bg-transparent",
+                            d.selected && cantidad && "bg-current"
+                          )}
+                        />
+                        {cantidad > 0 && (
+                          <span className="sr-only">
+                            , {cantidad} {rubro.palabra.varias}
+                          </span>
+                        )}
+                      </span>
+                    )
+                  }}
+                </CalendarDay>
+              )}
+            </CalendarWeeks>
+          </CalendarGrid>
+        </Calendar>
+      </Tarjeta>
+
+      <Tarjeta
+        titulo={dia === hoy ? `Hoy · ${tituloDelDia(dia)}` : tituloDelDia(dia)}
+        extra={
+          tramos ? (
+            <span className="tabular-nums">
+              {tramos.map(([a, b]) => `${a}–${b}`).join(" · ")} · {activas}{" "}
+              {activas === 1 ? rubro.palabra.una : rubro.palabra.varias}
+            </span>
           ) : (
-            <p className="px-4 py-12 text-center text-[13px] text-ink-2">
-              {tramos
-                ? `Sin ${rubro.palabra.varias}. El agente ofrece estos horarios cuando alguien pide.`
-                : "Ese día el negocio está cerrado."}
-            </p>
-          )}
-        </Tarjeta>
-      </div>
-    </Desplazable>
+            "Cerrado"
+          )
+        }
+      >
+        {delDia.length ? (
+          <ol className="flex flex-col gap-2 p-4">
+            {delDia.map((r) => (
+              <Turno
+                key={r.codigo}
+                rubro={rubro}
+                r={r}
+                canal={canalDe(r.conversacion)}
+                onAbrir={
+                  r.conversacion
+                    ? () => onAbrir(r.conversacion as string)
+                    : undefined
+                }
+              />
+            ))}
+          </ol>
+        ) : (
+          <p className="px-4 py-12 text-center text-[13px] text-ink-2">
+            {tramos
+              ? `Sin ${rubro.palabra.varias}. El agente ofrece estos horarios cuando alguien pide.`
+              : "Ese día el negocio está cerrado."}
+          </p>
+        )}
+      </Tarjeta>
+    </div>
   )
 }
