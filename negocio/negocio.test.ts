@@ -5,12 +5,15 @@ import { ejecutar } from "./ejecutar"
 import { sembrar } from "./historial"
 import { detectarIdioma, metricas, porHoraDeHoy } from "./metricas"
 import type { EstadoNegocio } from "./modelo"
+import { instrucciones } from "./instrucciones"
+import { RUBROS, rubroDe, type RubroId } from "./rubros"
 import { sumarDias, fechaEn } from "@/lib/tiempo"
-import { NEGOCIO } from "./config"
+import { REGION } from "./config"
 
 // Miércoles 25 de noviembre de 2026, 15:00 en Montevideo (UTC-3).
 const AHORA = Date.parse("2026-11-25T18:00:00Z")
-const vacio = (): EstadoNegocio => ({
+const vacio = (rubro: RubroId = "barberia"): EstadoNegocio => ({
+  rubro,
   ahora: AHORA,
   reservas: [],
   solicitudes: [],
@@ -19,34 +22,48 @@ const vacio = (): EstadoNegocio => ({
   capacidades: ["agenda", "conocimiento", "pedidos", "derivar"],
   secuencia: 4820,
 })
-const MANANA = sumarDias(fechaEn(AHORA, NEGOCIO.zona), 1)
+const MANANA = sumarDias(fechaEn(AHORA, REGION.zona), 1)
+
+const BARBERIA = rubroDe("barberia")
+const corte = BARBERIA.servicios.find((s) => s.id === "corte")!
 
 describe("agenda", () => {
   it("ofrece horarios dentro del horario de atención", () => {
-    const r = horariosLibres([], servicioPorId("estandar")!, MANANA, AHORA)
-    expect(r.ok && r.libres[0]).toBe("09:00")
-    expect(r.ok && r.libres.at(-1)).toBe("18:00")
+    const r = horariosLibres(BARBERIA, [], corte, MANANA, AHORA)
+    expect(r.ok && r.libres[0]).toBe("10:00")
+    expect(r.ok && r.libres.at(-1)).toBe("19:30")
   })
 
   it("hoy no ofrece horarios que ya pasaron", () => {
     const r = horariosLibres(
+      BARBERIA,
       [],
-      servicioPorId("estandar")!,
-      fechaEn(AHORA, NEGOCIO.zona),
+      corte,
+      fechaEn(AHORA, REGION.zona),
       AHORA
     )
     expect(r.ok && r.libres.every((h) => h >= "16:00")).toBe(true)
   })
 
-  it("el domingo está cerrado", () => {
-    expect(
-      horariosLibres([], servicioPorId("estandar")!, "2026-11-29", AHORA)
-    ).toEqual({ ok: false, motivo: "cerrado" })
+  it("el domingo la barbería está cerrada", () => {
+    expect(horariosLibres(BARBERIA, [], corte, "2026-11-29", AHORA)).toEqual({
+      ok: false,
+      motivo: "cerrado",
+    })
+  })
+
+  it("un restaurante ofrece almuerzo y cena, no la tarde", () => {
+    const rubro = rubroDe("restaurante")
+    const mesa = servicioPorId(rubro, "mesa-salon")!
+    const r = horariosLibres(rubro, [], mesa, MANANA, AHORA)
+    expect(r.ok && r.libres).toContain("12:00")
+    expect(r.ok && r.libres).toContain("22:30")
+    expect(r.ok && r.libres).not.toContain("17:00")
   })
 })
 
 describe("ejecutar", () => {
-  it("reserva y no deja pasar de la capacidad del equipo", () => {
+  it("reserva y no deja pasar de los sillones que hay", () => {
     let e = vacio()
     const pedir = (id: string) =>
       ejecutar(
@@ -54,7 +71,7 @@ describe("ejecutar", () => {
         "c1",
         "book_appointment",
         {
-          servicio: "estandar",
+          servicio: "corte",
           fecha: MANANA,
           hora: "10:00",
           nombre: "Ana Pérez",
@@ -66,9 +83,10 @@ describe("ejecutar", () => {
     expect(uno.salida).toMatchObject({ confirmada: true, codigo: "R-4821" })
     e = uno.estado
     e = pedir("a2").estado
-    const tres = pedir("a3")
-    expect(tres.ok).toBe(false)
-    expect(tres.estado.acciones).toHaveLength(3)
+    e = pedir("a3").estado
+    const cuatro = pedir("a4")
+    expect(cuatro.ok).toBe(false)
+    expect(cuatro.estado.acciones).toHaveLength(4)
   })
 
   it("valida la entrada con el mismo esquema que ve el modelo", () => {
@@ -76,7 +94,7 @@ describe("ejecutar", () => {
       vacio(),
       "c1",
       "book_appointment",
-      { servicio: "estandar" },
+      { servicio: "corte" },
       "x"
     )
     expect(r.ok).toBe(false)
@@ -88,7 +106,7 @@ describe("ejecutar", () => {
       vacio(),
       "c1",
       "book_appointment",
-      { servicio: "consulta", fecha: MANANA, hora: "11:00", nombre: "Ana" },
+      { servicio: "barba", fecha: MANANA, hora: "11:00", nombre: "Ana" },
       "a"
     ).estado
     e = ejecutar(
@@ -116,13 +134,13 @@ describe("ejecutar", () => {
       "create_request",
       {
         tipo: "pedido",
-        detalle: "2 gift",
-        productos: [{ id: "gift", cantidad: 2 }],
+        detalle: "2 aceites",
+        productos: [{ id: "aceite", cantidad: 2 }],
         nombre: "Ana",
       },
       "a"
     )
-    expect(r.estado.solicitudes[0]!.total).toBe(3000)
+    expect(r.estado.solicitudes[0]!.total).toBe(1180)
   })
 
   it("busca en la información del negocio y no inventa", () => {
@@ -139,6 +157,35 @@ describe("ejecutar", () => {
       ejecutar(vacio(), "c1", "search_knowledge", { consulta: "zzz" }, "b")
         .salida
     ).toMatchObject({ encontrado: false })
+  })
+})
+
+describe("rubros", () => {
+  it.each(Object.keys(RUBROS) as RubroId[])(
+    "los guiones de %s usan servicios y productos que existen",
+    (id) => {
+      const e = sembrar(vacio(id))
+      const fallas = e.acciones.filter(
+        (a) =>
+          !a.ok &&
+          // Un código que no existe es parte del guion.
+          a.herramienta !== "manage_booking"
+      )
+      expect(fallas.map((a) => a.salida)).toEqual([])
+    }
+  )
+
+  it("las instrucciones solo nombran las herramientas activas", () => {
+    const texto = instrucciones({
+      rubro: "taller",
+      ahora: new Date(AHORA),
+      capacidades: ["agenda", "conocimiento"],
+      canal: "voz",
+    })
+    expect(texto).toContain("check_availability")
+    expect(texto).not.toContain("handoff_to_human")
+    expect(texto).not.toContain("create_request")
+    expect(texto).toContain(rubroDe("taller").telefono)
   })
 })
 
@@ -160,7 +207,7 @@ describe("historial y métricas", () => {
     expect(m.conversaciones).toBe(34)
     expect(m.resueltasPorAgente).toBeGreaterThan(0.5)
     expect(m.respuestaMedia).toBeGreaterThan(0)
-    expect(m.idiomas).toEqual(expect.arrayContaining(["es", "en", "pt"]))
+    expect(m.idiomas).toEqual(expect.arrayContaining(["es", "en"]))
     expect(m.minutosDeVoz).toBeGreaterThan(0)
     expect(porHoraDeHoy(e)).toHaveLength(24)
   })

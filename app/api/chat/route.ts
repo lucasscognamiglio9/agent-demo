@@ -4,6 +4,7 @@ import { convertToModelMessages, streamText, type UIMessage } from "ai"
 import { MODELOS } from "@/lib/modelos"
 import { esCapacidad, herramientasDe } from "@/negocio/herramientas"
 import { instrucciones } from "@/negocio/instrucciones"
+import { esRubro, RUBRO_INICIAL } from "@/negocio/rubros"
 
 const MAX_MENSAJES = 40
 const MAX_CARACTERES = 2_000
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
   const cuerpo = (await request.json().catch(() => null)) as {
     messages?: UIMessage[]
     capacidades?: unknown[]
+    rubro?: unknown
   } | null
   const mensajes = Array.isArray(cuerpo?.messages)
     ? cuerpo.messages.slice(-MAX_MENSAJES)
@@ -27,6 +29,7 @@ export async function POST(request: Request) {
   const resultado = streamText({
     model: gateway(MODELOS.texto),
     instructions: instrucciones({
+      rubro: esRubro(cuerpo?.rubro) ? cuerpo.rubro : RUBRO_INICIAL,
       ahora: new Date(),
       capacidades,
       canal: "chat",

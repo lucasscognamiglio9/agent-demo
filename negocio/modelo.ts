@@ -1,5 +1,6 @@
 import type { Fecha } from "@/lib/tiempo"
 import type { Capacidad, NombreHerramienta } from "./herramientas"
+import type { RubroId } from "./rubros"
 
 export type Canal = "whatsapp" | "instagram" | "web" | "voz"
 
@@ -29,7 +30,7 @@ export type Reserva = {
 
 export type Solicitud = {
   codigo: string
-  tipo: "pedido" | "presupuesto" | "consulta"
+  tipo: "pedido" | "presupuesto"
   detalle: string
   total?: number
   nombre: string
@@ -61,6 +62,7 @@ export type Conversacion = {
 }
 
 export type EstadoNegocio = {
+  rubro: RubroId
   ahora: number
   reservas: Reserva[]
   solicitudes: Solicitud[]

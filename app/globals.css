@@ -5,6 +5,9 @@
 @source "../components";
 @import "@ui-sdk/core/web.css" layer(components);
 
+/* The app's theme is the `dark` class that ClaseOscura keeps on <html>, not the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -45,7 +48,12 @@
 
 :root,
 [data-color-scheme="system"] {
-  color-scheme: light dark;
+  color-scheme: light;
+
+  /* One scheme at a time: Liquid Glass reads the computed color-scheme to pick its tint. */
+  @media (prefers-color-scheme: dark) {
+    color-scheme: dark;
+  }
 }
 
 [data-color-scheme="light"] {
@@ -60,47 +68,6 @@
   --ui-radius: 999px;
   --ui-spacing: 0.3125rem;
   --ui-font-size: 0.9375rem;
-}
-
-[data-region="controles-llamada"] {
-  --ui-radius: 999px;
-  --ui-spacing: 0.5625rem;
-}
-
-:root {
-  --vidrio-fondo: light-dark(rgb(255 255 255 / 0.62), rgb(38 38 38 / 0.55));
-  --vidrio-luz: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.14));
-  --vidrio-borde: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.08));
-  --vidrio-sombra: 0 10px 30px -12px rgb(0 0 0 / 0.22);
-}
-
-@utility vidrio {
-  background: var(--vidrio-fondo);
-  backdrop-filter: blur(24px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 0 var(--vidrio-luz),
-    0 0 0 1px var(--vidrio-borde),
-    var(--vidrio-sombra);
-
-  @media (prefers-reduced-transparency: reduce) {
-    background: var(--ui-muted);
-    backdrop-filter: none;
-  }
-}
-
-@utility vidrio-barra {
-  background: linear-gradient(
-    to bottom,
-    var(--ui-background) 20%,
-    color-mix(in oklab, var(--ui-background) 70%, transparent)
-  );
-  backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: 0 1px 0 0 var(--vidrio-borde);
-
-  @media (prefers-reduced-transparency: reduce) {
-    background: var(--ui-background);
-    backdrop-filter: none;
-  }
 }
 
 @keyframes aparecer {
@@ -119,6 +86,12 @@
 @keyframes crecer {
   from {
     transform: scaleY(0);
+  }
+}
+
+@keyframes girar {
+  from {
+    rotate: -180deg;
   }
 }
 
@@ -159,7 +132,10 @@
     }
   }
 
-  :is([data-slot="button"], [data-slot="toolbar-button"]) {
+  /* Glass buttons swell and press on their own (Liquid Glass's engine). */
+  :is([data-slot="button"], [data-slot="toolbar-button"]):not(
+    [data-glass-host]
+  ) {
     transition:
       background-color 150ms,
       border-color 150ms,
@@ -170,55 +146,28 @@
     }
   }
 
-  [data-slot="button"][data-variant="vidrio"],
-  [data-slot="input"][data-variant="vidrio"] {
-    border-color: transparent;
-    background: var(--vidrio-fondo);
-    backdrop-filter: blur(24px) saturate(180%);
-    box-shadow:
-      inset 0 1px 0 0 var(--vidrio-luz),
-      0 0 0 1px var(--vidrio-borde),
-      var(--vidrio-sombra);
-  }
-
-  [data-slot="input"][data-variant="vidrio"] {
-    height: calc(var(--ui-spacing) * 8.8);
-    padding-inline: calc(var(--ui-spacing) * 3.5);
-
-    &:focus-visible {
-      box-shadow:
-        inset 0 1px 0 0 var(--vidrio-luz),
-        0 0 0 1px var(--ui-ring-border),
-        0 0 0 4px var(--ui-ring);
-    }
-  }
-
-  [data-slot="button"][data-variant="en-llamada"] {
-    border-color: transparent;
-    background: var(--verde);
-    color: white;
+  /* Ideas del chat del celular, como las de Grok: un icono y una frase. */
+  [data-slot="button"][data-variant="sugerencia"] {
+    flex-shrink: 0;
+    height: 2.75rem;
+    gap: 0.5rem;
+    padding-inline: 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ui-muted);
+    font-size: 0.875rem;
     font-weight: 500;
   }
 
-  [data-slot="button"][data-variant="ejemplo"] {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: 0.25rem;
-    width: 100%;
-    height: 100%;
-    padding: 0.875rem;
-    border: 0;
-    border-radius: 1.25rem;
-    background: var(--ui-muted);
-    font-weight: 400;
-    text-align: start;
-    white-space: normal;
-
-    &:hover:not([data-disabled]) {
-      background: color-mix(in oklab, var(--ui-muted), var(--ui-foreground) 5%);
-    }
+  [data-slot="button"][data-variant="sugerencia-otra"] {
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1.5px dashed var(--ui-input);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ui-muted-foreground);
   }
 
   [data-slot="button"][data-variant="fila"] {
@@ -242,78 +191,41 @@
     }
   }
 
-  [data-slot="toolbar"][data-variant="vidrio"] {
-    gap: 1rem;
-    padding: 0.5rem;
+  /* Section tabs: Liquid Glass's GlassLens travels between them (components/panel/panel.tsx). */
+  [data-slot="tabs-list"][data-variant="navegacion"] {
+    gap: 0.125rem;
+    padding: 0.25rem;
     border: 0;
     border-radius: 999px;
-    background: var(--vidrio-fondo);
-    backdrop-filter: blur(24px) saturate(180%);
-    box-shadow:
-      inset 0 1px 0 0 var(--vidrio-luz),
-      0 0 0 1px var(--vidrio-borde),
-      var(--vidrio-sombra);
-
-    & :is([data-slot="toolbar-button"], [data-slot="toggle"]) {
-      border: 0;
-      background: color-mix(in oklab, var(--ui-foreground) 6%, transparent);
-
-      &[data-pressed] {
-        background: var(--ui-foreground);
-        color: var(--ui-background);
-      }
-
-      &[data-variant="solid"] {
-        background: var(--ui-foreground);
-        color: var(--ui-background);
-      }
-
-      &[data-variant="destructive"] {
-        background: var(--ui-destructive);
-        color: white;
-      }
-    }
-  }
-
-  [data-slot="tabs-list"][data-variant="navegacion"] {
-    position: relative;
-    gap: 0.25rem;
-    border: 0;
+    background: var(--ui-muted);
 
     & [data-slot="tabs-tab"] {
+      position: relative;
+      height: 2rem;
+      padding-inline: 0.875rem;
       border: 0;
-      padding-inline: 0.75rem;
+      border-radius: 999px;
+      background: transparent;
       color: var(--ui-muted-foreground);
       transition: color 150ms;
 
-      &:hover {
-        color: var(--ui-foreground);
-      }
-
+      &:hover,
       &[data-selected] {
         color: var(--ui-foreground);
       }
     }
   }
 
-  [data-slot="tabs-indicator"] {
-    position: absolute;
-    bottom: -1px;
-    left: var(--active-tab-left);
-    width: var(--active-tab-width);
-    height: 2px;
-    border-radius: 2px;
-    background: var(--ui-foreground);
-    transition:
-      left 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      width 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* A field that lies on a GlassCard: the card is its surface. */
+  [data-slot="input"][data-variant="en-vidrio"] {
+    height: 2.5rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 1rem;
 
-    &:not([data-visible]) {
-      opacity: 0;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
+    &:focus-visible {
+      box-shadow: none;
     }
   }
 

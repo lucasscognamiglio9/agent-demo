@@ -17,6 +17,7 @@ import { cn } from "cn"
 import { useState } from "react"
 
 import { Desplazable } from "@/components/desplazable"
+import { GlassButton } from "@/components/liquid-glass"
 import {
   aMinutos,
   deMinutos,
@@ -26,13 +27,14 @@ import {
   type Fecha,
 } from "@/lib/tiempo"
 import { servicioPorId } from "@/negocio/agenda"
-import { NEGOCIO } from "@/negocio/config"
+import { REGION, type Rubro } from "@/negocio/config"
+import { rubroDe } from "@/negocio/rubros"
 import type { EstadoNegocio, Reserva } from "@/negocio/modelo"
 import { CANALES } from "./canal"
 import { Tarjeta } from "./tarjeta"
 
 function tituloDelDia(fecha: Fecha) {
-  const texto = new Intl.DateTimeFormat(NEGOCIO.idioma, {
+  const texto = new Intl.DateTimeFormat(REGION.idioma, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -42,15 +44,17 @@ function tituloDelDia(fecha: Fecha) {
 }
 
 function Turno({
+  rubro,
   r,
   canal,
   onAbrir,
 }: {
+  rubro: Rubro
   r: Reserva
   canal?: keyof typeof CANALES
   onAbrir?: () => void
 }) {
-  const servicio = servicioPorId(r.servicio)
+  const servicio = servicioPorId(rubro, r.servicio)
   const Icono = canal && CANALES[canal].Icono
   const cancelada = r.estado === "cancelada"
   return (
@@ -100,7 +104,8 @@ export function Agenda({
   estado: EstadoNegocio
   onAbrir: (conversacion: string) => void
 }) {
-  const hoy = fechaEn(estado.ahora, NEGOCIO.zona)
+  const rubro = rubroDe(estado.rubro)
+  const hoy = fechaEn(estado.ahora, REGION.zona)
   const porDia = new Map<string, Reserva[]>()
   for (const r of estado.reservas) {
     porDia.set(r.fecha, [...(porDia.get(r.fecha) ?? []), r])
@@ -114,8 +119,7 @@ export function Agenda({
   const delDia = (porDia.get(dia) ?? []).sort((a, b) =>
     a.hora.localeCompare(b.hora)
   )
-  const horario =
-    NEGOCIO.horario[diaDeSemana(dia) as keyof typeof NEGOCIO.horario]
+  const tramos = rubro.horario[diaDeSemana(dia) as keyof Rubro["horario"]]
   const activas = delDia.filter((r) => r.estado === "confirmada").length
   const canalDe = (id?: string) =>
     estado.conversaciones.find((c) => c.id === id)?.canal
@@ -130,20 +134,24 @@ export function Agenda({
               typeof v === "string" && esFecha(v) && setDia(v)
             }
             today={hoy}
-            timeZone={NEGOCIO.zona}
-            locale={NEGOCIO.idioma}
+            timeZone={REGION.zona}
+            locale={REGION.idioma}
             weekdayFormat="narrow"
             fixedWeeks
             className="w-full border-0 p-0"
           >
-            <div className="flex items-center justify-between pb-2">
-              <CalendarPrevious data-variant="ghost" aria-label="Mes anterior">
-                <CaretLeft aria-hidden="true" className="size-4" />
-              </CalendarPrevious>
-              <CalendarHeading className="inline-block text-sm font-medium first-letter:uppercase" />
-              <CalendarNext data-variant="ghost" aria-label="Mes siguiente">
-                <CaretRight aria-hidden="true" className="size-4" />
-              </CalendarNext>
+            <div className="flex w-full items-center justify-between gap-2 p-1 pb-3">
+              <GlassButton asChild size="sm" className="w-8 !px-0">
+                <CalendarPrevious aria-label="Mes anterior">
+                  <CaretLeft aria-hidden="true" />
+                </CalendarPrevious>
+              </GlassButton>
+              <CalendarHeading className="flex-1 text-center text-sm font-medium first-letter:uppercase" />
+              <GlassButton asChild size="sm" className="w-8 !px-0">
+                <CalendarNext aria-label="Mes siguiente">
+                  <CaretRight aria-hidden="true" />
+                </CalendarNext>
+              </GlassButton>
             </div>
             <CalendarGrid className="w-full">
               <CalendarWeekdays>
@@ -169,7 +177,7 @@ export function Agenda({
                           />
                           {cantidad > 0 && (
                             <span className="sr-only">
-                              , {cantidad} reservas
+                              , {cantidad} {rubro.palabra.varias}
                             </span>
                           )}
                         </span>
@@ -187,10 +195,10 @@ export function Agenda({
             dia === hoy ? `Hoy · ${tituloDelDia(dia)}` : tituloDelDia(dia)
           }
           extra={
-            horario ? (
+            tramos ? (
               <span className="tabular-nums">
-                {horario[0]}–{horario[1]} · {activas}{" "}
-                {activas === 1 ? "reserva" : "reservas"}
+                {tramos.map(([a, b]) => `${a}–${b}`).join(" · ")} · {activas}{" "}
+                {activas === 1 ? rubro.palabra.una : rubro.palabra.varias}
               </span>
             ) : (
               "Cerrado"
@@ -202,6 +210,7 @@ export function Agenda({
               {delDia.map((r) => (
                 <Turno
                   key={r.codigo}
+                  rubro={rubro}
                   r={r}
                   canal={canalDe(r.conversacion)}
                   onAbrir={
@@ -214,8 +223,8 @@ export function Agenda({
             </ol>
           ) : (
             <p className="px-4 py-12 text-center text-[13px] text-ink-2">
-              {horario
-                ? "Sin reservas. El agente ofrece estos horarios cuando alguien pide turno."
+              {tramos
+                ? `Sin ${rubro.palabra.varias}. El agente ofrece estos horarios cuando alguien pide.`
                 : "Ese día el negocio está cerrado."}
             </p>
           )}

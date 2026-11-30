@@ -1,4 +1,4 @@
-import { NEGOCIO, precio } from "./config"
+import { precio, precioDe, type Rubro } from "./config"
 import { MOTIVOS, horariosLibres, servicioPorId } from "./agenda"
 import {
   esHerramienta,
@@ -7,6 +7,7 @@ import {
   type NombreHerramienta,
 } from "./herramientas"
 import type { Accion, EstadoNegocio, Reserva, Resultado } from "./modelo"
+import { rubroDe } from "./rubros"
 import { fechaCorta, type Fecha } from "@/lib/tiempo"
 
 type Ejecutor<N extends NombreHerramienta> = (
@@ -31,9 +32,9 @@ const buscarReserva = (estado: EstadoNegocio, codigo: string) =>
     (r) => r.codigo.toLowerCase() === codigo.trim().toLowerCase()
   )
 
-const describir = (r: Reserva) => ({
+const describir = (rubro: Rubro, r: Reserva) => ({
   codigo: r.codigo,
-  servicio: servicioPorId(r.servicio)?.nombre ?? r.servicio,
+  servicio: servicioPorId(rubro, r.servicio)?.nombre ?? r.servicio,
   dia: fechaCorta(r.fecha),
   fecha: r.fecha,
   hora: r.hora,
@@ -43,10 +44,16 @@ const describir = (r: Reserva) => ({
 })
 
 const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
-  check_availability(estado, { servicio, fecha }) {
-    const s = servicioPorId(servicio)
+  check_availability(estado, { servicio, fecha, personas }) {
+    const rubro = rubroDe(estado.rubro)
+    const s = servicioPorId(rubro, servicio)
     if (!s) return falla(estado, MOTIVOS["servicio-desconocido"])
-    const r = horariosLibres(estado.reservas, s, fecha, estado.ahora)
+    if (s.personas && (personas ?? 0) > s.personas.maximo)
+      return falla(
+        estado,
+        `${s.nombre} es hasta ${s.personas.maximo} personas. Para más, ofrecé un presupuesto.`
+      )
+    const r = horariosLibres(rubro, estado.reservas, s, fecha, estado.ahora)
     if (!r.ok) return falla(estado, MOTIVOS[r.motivo])
     return {
       estado,
@@ -57,17 +64,26 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
         libres: r.libres,
         mensaje: r.libres.length
           ? undefined
-          : "No quedan horarios ese día. Ofrecé otro día.",
+          : "No quedan horarios ese día. Ofrecé el día siguiente que abre.",
       },
     }
   },
 
   book_appointment(estado, entrada, conversacion) {
-    const s = servicioPorId(entrada.servicio)
+    const rubro = rubroDe(estado.rubro)
+    const s = servicioPorId(rubro, entrada.servicio)
     if (!s) return falla(estado, MOTIVOS["servicio-desconocido"])
-    if (s.porPersonas && (entrada.personas ?? 0) > s.porPersonas.maximo)
-      return falla(estado, `El máximo es ${s.porPersonas.maximo} personas.`)
-    const r = horariosLibres(estado.reservas, s, entrada.fecha, estado.ahora)
+    if (s.personas && !entrada.personas)
+      return falla(estado, "Falta saber cuántas personas son.")
+    if (s.personas && entrada.personas! > s.personas.maximo)
+      return falla(estado, `El máximo es ${s.personas.maximo} personas.`)
+    const r = horariosLibres(
+      rubro,
+      estado.reservas,
+      s,
+      entrada.fecha,
+      estado.ahora
+    )
     if (!r.ok) return falla(estado, MOTIVOS[r.motivo])
     if (!r.libres.includes(entrada.hora))
       return falla(
@@ -83,7 +99,7 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
       minutos: s.minutos,
       nombre: entrada.nombre,
       contacto: entrada.contacto,
-      personas: s.porPersonas ? entrada.personas : undefined,
+      personas: s.personas ? entrada.personas : undefined,
       nota: entrada.nota,
       estado: "confirmada",
       creadaEn: estado.ahora,
@@ -94,18 +110,19 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
       ok: true,
       salida: {
         confirmada: true,
-        ...describir(reserva),
-        precio: precio(s.precio),
+        ...describir(rubro, reserva),
+        precio: precioDe(s),
       },
     }
   },
 
   manage_booking(estado, { codigo, accion, fecha, hora }) {
+    const rubro = rubroDe(estado.rubro)
     const reserva = buscarReserva(estado, codigo)
     if (!reserva)
       return falla(estado, `No hay ninguna reserva con el código ${codigo}.`)
     if (accion === "consultar")
-      return { estado, ok: true, salida: describir(reserva) }
+      return { estado, ok: true, salida: describir(rubro, reserva) }
     if (reserva.estado === "cancelada")
       return falla(estado, "Esa reserva ya estaba cancelada.")
     if (accion === "cancelar") {
@@ -116,14 +133,15 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
           reservas: estado.reservas.map((r) => (r === reserva ? cancelada : r)),
         },
         ok: true,
-        salida: { cancelada: true, ...describir(cancelada) },
+        salida: { cancelada: true, ...describir(rubro, cancelada) },
       }
     }
     if (!fecha || !hora)
       return falla(estado, "Para reprogramar hace falta la nueva fecha y hora.")
-    const s = servicioPorId(reserva.servicio)
+    const s = servicioPorId(rubro, reserva.servicio)
     if (!s) return falla(estado, MOTIVOS["servicio-desconocido"])
     const r = horariosLibres(
+      rubro,
       estado.reservas,
       s,
       fecha,
@@ -140,15 +158,15 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
         reservas: estado.reservas.map((x) => (x === reserva ? movida : x)),
       },
       ok: true,
-      salida: { reprogramada: true, ...describir(movida) },
+      salida: { reprogramada: true, ...describir(rubro, movida) },
     }
   },
 
   search_knowledge(estado, { consulta }) {
     const texto = consulta.toLowerCase()
     const palabras = texto.split(/\W+/u).filter((p) => p.length > 3)
-    const puntuadas = NEGOCIO.conocimiento
-      .map((r) => ({
+    const puntuadas = rubroDe(estado.rubro)
+      .conocimiento.map((r) => ({
         r,
         puntos:
           r.claves.filter((c) => texto.includes(c)).length * 3 +
@@ -164,7 +182,7 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
         salida: {
           encontrado: false,
           mensaje:
-            "No hay información sobre eso. No la inventes: ofrecé derivar al equipo.",
+            "No hay información sobre eso. Decí que no tenés el dato y ofrecé pasarlo al equipo.",
         },
       }
     return {
@@ -182,7 +200,9 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
 
   create_request(estado, entrada, conversacion) {
     const lineas = (entrada.productos ?? []).map((p) => {
-      const producto = NEGOCIO.productos.find((x) => x.id === p.id)
+      const producto = rubroDe(estado.rubro).productos.find(
+        (x) => x.id === p.id
+      )
       return producto ? { ...producto, cantidad: p.cantidad } : undefined
     })
     if (lineas.some((l) => !l))

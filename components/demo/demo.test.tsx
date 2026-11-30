@@ -61,7 +61,13 @@ test("un agente encuentra y usa los controles de la demo", async () => {
 
   const antes = negocio.leer().capacidades.includes("pedidos")
   const apagar = await agente.act({
-    steps: [{ ref: "Tomar pedidos y presupuestos", action: "toggle" }],
+    // Liquid Glass's Switch puts the description inside its <label>, so it is part of the name.
+    steps: [
+      {
+        ref: "Tomar pedidos y presupuestosLos deja registrados para que el equipo los siga",
+        action: "toggle",
+      },
+    ],
   })
   expect(apagar.ok, apagar.error?.message).toBe(true)
   expect(negocio.leer().capacidades.includes("pedidos")).toBe(!antes)

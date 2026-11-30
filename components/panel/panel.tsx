@@ -4,26 +4,18 @@ import { Moon, Sun, X } from "@phosphor-icons/react"
 import {
   Drawer,
   DrawerBackdrop,
-  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerTitle,
 } from "@ui-sdk/react/drawer"
 import { usePreference } from "@ui-sdk/react/preferences"
-import {
-  Tabs,
-  TabsIndicator,
-  TabsList,
-  TabsPanel,
-  TabsTab,
-} from "@ui-sdk/react/tabs"
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs"
 import {
   Toast,
   ToastDescription,
   ToastRegion,
   ToastTitle,
 } from "@ui-sdk/react/toast"
-import { Toggle } from "@ui-sdk/react/toggle"
 import { cn } from "cn"
 import { useState } from "react"
 
@@ -32,11 +24,12 @@ import {
   LLAMADA_EN_VIVO,
   useDemo,
 } from "@/components/demo/contexto"
+import { GlassButton, GlassCard, GlassLens } from "@/components/liquid-glass"
 import { Marca } from "@/components/marca"
 import { esquema } from "@/lib/esquema"
-import { NEGOCIO } from "@/negocio/config"
 import { metricas } from "@/negocio/metricas"
 import type { EstadoNegocio } from "@/negocio/modelo"
+import { rubroDe } from "@/negocio/rubros"
 import { Agenda } from "./agenda"
 import { Bandeja } from "./bandeja"
 import { Capacidades } from "./capacidades"
@@ -89,15 +82,17 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
       onValueChange={(v) => v && setPestana(v as Pestana)}
       className="flex h-full min-h-0 flex-col bg-page"
     >
-      <header className="shrink-0 border-b bg-bg">
-        <div className="flex h-14 items-center gap-3 px-6">
+      <header className="shrink-0 border-b bg-bg px-6 pb-3">
+        <div className="flex h-14 min-w-0 items-center gap-3">
           <Marca className="size-6 rounded-full text-xs" />
-          <span className="text-sm font-medium">{NEGOCIO.nombre}</span>
+          <span className="truncate text-sm font-medium">
+            {rubroDe(estado.rubro).nombre}
+          </span>
           <span aria-hidden="true" className="text-line-strong">
             /
           </span>
           <span className="text-sm font-medium">Agente</span>
-          <span className="flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-xs text-ink-2">
+          <span className="flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-xs whitespace-nowrap text-ink-2">
             <span
               aria-hidden="true"
               className={cn(
@@ -107,35 +102,48 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
             />
             {m.enVivo ? `${m.enVivo} en vivo` : "Atendiendo"}
           </span>
-          <Toggle
-            pressed={resolved === "dark"}
-            onPressedChange={(oscuro, { reason, event }) =>
-              esquema.set(oscuro ? "dark" : "light", { reason, event })
-            }
+          <GlassButton
+            size="md"
             aria-label="Tema oscuro"
-            data-variant="ghost"
-            className="ml-auto"
+            aria-pressed={resolved === "dark"}
+            onClick={() => esquema.set(resolved === "dark" ? "light" : "dark")}
+            className="ml-auto w-10 !px-0"
           >
             {resolved === "dark" ? (
-              <Sun aria-hidden="true" className="size-4" />
+              <Sun aria-hidden="true" />
             ) : (
-              <Moon aria-hidden="true" className="size-4" />
+              <Moon aria-hidden="true" />
             )}
-          </Toggle>
+          </GlassButton>
         </div>
+
+        {/* Liquid Glass's lens on UI SDK's tabs, set up as its docs say for your own markup. */}
         <TabsList
           aria-label="Secciones del panel"
           data-variant="navegacion"
-          className="px-3"
+          data-glass-host=""
+          className="relative isolate w-fit"
         >
+          <GlassLens value={pestana} />
           {PESTANAS.map((p) => (
-            <TabsTab key={p} value={p}>
-              {p}
+            <TabsTab
+              key={p}
+              value={p}
+              className="gap-1.5 [[data-glass-traveling]_&[data-selected]]:text-ink-2"
+            >
+              {p === pestana && (
+                <span
+                  aria-hidden="true"
+                  data-glass-highlight=""
+                  className="absolute inset-0 rounded-full bg-bg shadow-sm [[data-glass-moving]_&]:opacity-0"
+                />
+              )}
+              <span className="relative z-20">{p}</span>
               {p === "Conversaciones" && m.requierenAtencion > 0 && (
                 <>
                   <span
                     aria-hidden="true"
-                    className="grid h-4 min-w-4 place-items-center rounded-full bg-amber px-1 text-[10px] font-semibold text-white tabular-nums"
+                    className="relative z-20 grid h-4 min-w-4 place-items-center rounded-full bg-amber px-1 text-[10px] font-semibold text-white tabular-nums"
                   >
                     {m.requierenAtencion}
                   </span>
@@ -146,7 +154,6 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
               )}
             </TabsTab>
           ))}
-          <TabsIndicator />
         </TabsList>
       </header>
 
@@ -214,9 +221,14 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
                     {CANALES[enHoja.canal].nombre} · {enHoja.cliente.contacto}
                   </DrawerDescription>
                 </div>
-                <DrawerClose data-variant="ghost" aria-label="Cerrar">
-                  <X aria-hidden="true" className="size-4" />
-                </DrawerClose>
+                <GlassButton
+                  size="sm"
+                  aria-label="Cerrar"
+                  onClick={() => setHojaAbierta(false)}
+                  className="w-8 !px-0"
+                >
+                  <X aria-hidden="true" />
+                </GlassButton>
               </header>
               <Hilo
                 key={enHoja.id}
@@ -233,9 +245,11 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
 
       <ToastRegion className="fixed right-6 bottom-6 z-50 flex w-80 flex-col gap-2">
         {() => (
-          <Toast className="rounded-2xl px-4 py-3 text-sm vidrio motion-safe:animate-[subir_300ms_cubic-bezier(.2,.8,.2,1)]">
-            <ToastTitle className="font-medium" />
-            <ToastDescription className="mt-0.5 text-ink-2" />
+          <Toast className="border-0 bg-transparent p-0 shadow-none motion-safe:animate-[subir_300ms_cubic-bezier(.2,.8,.2,1)]">
+            <GlassCard className="rounded-2xl px-4 py-3 text-sm">
+              <ToastTitle className="font-medium" />
+              <ToastDescription className="mt-0.5 opacity-70" />
+            </GlassCard>
           </Toast>
         )}
       </ToastRegion>

@@ -12,73 +12,95 @@ const hora = z
 
 export const esquemas = {
   check_availability: z.object({
-    servicio: z.string().describe("Id del servicio"),
+    servicio: z.string().describe("Id del servicio, de la lista de servicios"),
     fecha,
     personas: z
       .number()
       .int()
       .min(1)
       .optional()
-      .describe("Solo para servicios por personas"),
+      .describe(
+        "Cuántas personas, en los servicios que se reservan para un grupo"
+      ),
   }),
   book_appointment: z.object({
-    servicio: z.string().describe("Id del servicio"),
+    servicio: z.string().describe("Id del servicio, de la lista de servicios"),
     fecha,
     hora,
     nombre: z.string().min(2).describe("Nombre de quien reserva"),
     contacto: z.string().optional().describe("Teléfono o email, si lo dio"),
-    personas: z.number().int().min(1).optional(),
-    nota: z.string().optional(),
+    personas: z
+      .number()
+      .int()
+      .min(1)
+      .optional()
+      .describe("Cuántas personas, en los servicios para un grupo"),
+    nota: z
+      .string()
+      .optional()
+      .describe(
+        "Lo que el equipo tiene que saber: el modelo del auto, una alergia, un síntoma"
+      ),
   }),
   manage_booking: z.object({
-    codigo: z.string(),
+    codigo: z.string().describe("Código de la reserva, por ejemplo R-4821"),
     accion: z.enum(["consultar", "cancelar", "reprogramar"]),
-    fecha: fecha.optional(),
-    hora: hora.optional(),
+    fecha: fecha.optional().describe("Nueva fecha, solo para reprogramar"),
+    hora: hora.optional().describe("Nueva hora, solo para reprogramar"),
   }),
-  search_knowledge: z.object({ consulta: z.string() }),
+  search_knowledge: z.object({
+    consulta: z.string().describe("La pregunta del cliente, en pocas palabras"),
+  }),
   create_request: z.object({
-    tipo: z.enum(["pedido", "presupuesto", "consulta"]),
-    detalle: z.string().describe("Qué pide, con cantidades si las hay"),
+    tipo: z
+      .enum(["pedido", "presupuesto"])
+      .describe(
+        "pedido: productos del catálogo. presupuesto: algo que se cotiza"
+      ),
+    detalle: z
+      .string()
+      .describe("Qué pide, con cantidades, fechas y los datos que dio"),
     productos: z
       .array(z.object({ id: z.string(), cantidad: z.number().int().min(1) }))
       .optional()
-      .describe("Ids del catálogo, si el pedido es de productos"),
+      .describe("Solo en pedidos: ids del catálogo y cantidades"),
     nombre: z.string().min(2),
     contacto: z.string().optional(),
   }),
-  handoff_to_human: z.object({ motivo: z.string() }),
+  handoff_to_human: z.object({
+    motivo: z.string().describe("Qué pasa, en una línea, para el equipo"),
+  }),
 }
 
 export const herramientas = {
   check_availability: tool({
     description:
-      "Lista los horarios libres de un servicio para una fecha. Usala antes de ofrecer o confirmar un horario.",
+      'Devuelve los horarios libres de un servicio en una fecha. Llamala antes de ofrecer cualquier horario. En una llamada, antes decí algo corto como "Dame un segundo que me fijo".',
     inputSchema: esquemas.check_availability,
   }),
   book_appointment: tool({
     description:
-      "Confirma un turno o una reserva. Solo con un horario que check_availability dio como libre y con el nombre del cliente.",
+      "Reserva un horario que check_availability devolvió libre. Llamala solo después de que el cliente confirmó el servicio, el día, la hora y su nombre.",
     inputSchema: esquemas.book_appointment,
   }),
   manage_booking: tool({
     description:
-      "Consulta, cancela o cambia una reserva existente por su código (por ejemplo R-4821).",
+      "Consulta, cancela o cambia una reserva por su código. Para cancelar o cambiar, confirmá con el cliente antes. Para cambiar, primero consultá horarios libres.",
     inputSchema: esquemas.manage_booking,
   }),
   search_knowledge: tool({
     description:
-      "Busca en la información del negocio: horarios, ubicación, pagos, cancelaciones, envíos. Usala antes de responder sobre el negocio.",
+      "Busca en la información del negocio: pagos, cancelaciones, envíos, garantía y otras políticas. Llamala para cualquier pregunta que no esté en los datos del negocio.",
     inputSchema: esquemas.search_knowledge,
   }),
   create_request: tool({
     description:
-      "Registra un pedido, un presupuesto o una consulta para que el equipo lo siga.",
+      "Registra un pedido de productos o un pedido de presupuesto para que el equipo lo siga. Antes, repetí lo que se va a registrar y esperá el sí del cliente.",
     inputSchema: esquemas.create_request,
   }),
   handoff_to_human: tool({
     description:
-      "Pasa la conversación a una persona del equipo. Usala si el cliente lo pide, si está molesto o si no podés resolverlo.",
+      "Avisa al equipo para que una persona siga la conversación. Llamala en cuanto se cumpla un motivo para derivar, sin insistir antes.",
     inputSchema: esquemas.handoff_to_human,
   }),
 }
@@ -93,19 +115,19 @@ export const CAPACIDADES = [
   {
     id: "agenda",
     nombre: "Agendar turnos y reservas",
-    detalle: "Ve la agenda real y confirma sin doble reserva",
+    detalle: "Consulta la agenda real y reserva sin superponer horarios",
     herramientas: ["check_availability", "book_appointment", "manage_booking"],
   },
   {
     id: "conocimiento",
     nombre: "Responder preguntas",
-    detalle: "Solo con la información del negocio",
+    detalle: "Con la información del negocio, sin inventar",
     herramientas: ["search_knowledge"],
   },
   {
     id: "pedidos",
     nombre: "Tomar pedidos y presupuestos",
-    detalle: "Deja todo registrado para el equipo",
+    detalle: "Los deja registrados para que el equipo los siga",
     herramientas: ["create_request"],
   },
   {

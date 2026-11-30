@@ -6,10 +6,10 @@ import {
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
 } from "ai"
-import { createContext, use, useEffect, useState } from "react"
+import { createContext, use, useEffect, useRef, useState } from "react"
 
 import { aMensajes, type MensajeUI } from "@/negocio/mensajes"
-import { negocio, vistoEn } from "@/negocio/store"
+import { negocio, useDelNegocio, vistoEn } from "@/negocio/store"
 import { agente } from "./agente"
 import { avisar } from "./avisos"
 
@@ -44,7 +44,11 @@ function crearChat() {
     transport: new DefaultChatTransport({
       api: "/api/chat",
       prepareSendMessagesRequest: ({ messages }) => ({
-        body: { messages, capacidades: negocio.leer().capacidades },
+        body: {
+          messages,
+          capacidades: negocio.leer().capacidades,
+          rubro: negocio.leer().rubro,
+        },
       }),
     }),
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
@@ -69,7 +73,17 @@ function crearChat() {
 }
 
 function Reflejo({ chat }: { chat: Chat<MensajeUI> }) {
-  const { messages } = useChat({ chat })
+  const { messages, setMessages, stop } = useChat({ chat })
+  const rubro = useDelNegocio((e) => e.rubro)
+  const anterior = useRef(rubro)
+  // Otro rubro es otro negocio: el chat del celular empieza de cero.
+  useEffect(() => {
+    if (anterior.current !== undefined && anterior.current !== rubro) {
+      void stop()
+      setMessages([])
+    }
+    anterior.current = rubro
+  }, [rubro, stop, setMessages])
   useEffect(() => {
     negocio.reflejar(CHAT_EN_VIVO, {
       canal: "whatsapp",

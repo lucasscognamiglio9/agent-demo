@@ -82,9 +82,7 @@ export function resumir(
         titulo:
           s?.tipo === "presupuesto"
             ? "Presupuesto pedido"
-            : s?.tipo === "consulta"
-              ? "Consulta registrada"
-              : "Pedido registrado",
+            : "Pedido registrado",
         detalle: [
           texto(s?.total) ? `Total ${texto(s?.total)}` : "El equipo lo sigue",
         ],

@@ -10,7 +10,9 @@ export default defineConfig([
     files: ["components/ai-elements/**"],
     rules: { "react-hooks/immutability": "off" },
   },
+  // Liquid Glass UI is copied in as-is and must not be edited: https://liquidglass.onemorethink.dev/docs/installation
   globalIgnores([
+    "components/liquid-glass/**",
     ".next/**",
     "out/**",
     "build/**",

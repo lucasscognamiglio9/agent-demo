@@ -2,15 +2,11 @@
 
 import { Input, InputClear, InputGroup } from "@ui-sdk/react/input"
 import { Listbox, ListboxItem } from "@ui-sdk/react/listbox"
-import {
-  SegmentedControl,
-  SegmentedControlIndicator,
-  SegmentedControlItem,
-} from "@ui-sdk/react/segmented-control"
 import { cn } from "cn"
 import { useState } from "react"
 
 import { Desplazable } from "@/components/desplazable"
+import { GlassTabs } from "@/components/liquid-glass"
 import { haceCuanto } from "@/lib/formato"
 import type { Conversacion, EstadoNegocio } from "@/negocio/modelo"
 import { AvatarCliente, estadoDe } from "./cliente"
@@ -77,22 +73,25 @@ export function Bandeja({
           />
           <InputClear aria-label="Borrar búsqueda" />
         </InputGroup>
-        <SegmentedControl
-          value={filtro}
-          onValueChange={(v) => v && setFiltro(v as Filtro)}
+        <GlassTabs
           aria-label="Filtrar conversaciones"
-          className="w-full"
-        >
-          <SegmentedControlIndicator />
-          {(Object.keys(FILTROS) as Filtro[]).map((f) => (
-            <SegmentedControlItem key={f} value={f} className="flex-1 gap-1.5">
-              {FILTROS[f].nombre}
-              <span className="text-ink-2 tabular-nums">
-                {conMensajes.filter(FILTROS[f].cumple).length}
-              </span>
-            </SegmentedControlItem>
-          ))}
-        </SegmentedControl>
+          size="sm"
+          value={filtro}
+          onValueChange={setFiltro}
+          highlightClassName="bg-bg"
+          className="w-full [&>*]:flex-1"
+          options={(Object.keys(FILTROS) as Filtro[]).map((f) => ({
+            value: f,
+            label: (
+              <>
+                {FILTROS[f].nombre}{" "}
+                <span className="tabular-nums opacity-60">
+                  {conMensajes.filter(FILTROS[f].cumple).length}
+                </span>
+              </>
+            ),
+          }))}
+        />
       </div>
       <Desplazable nombre="Lista de conversaciones">
         <Listbox

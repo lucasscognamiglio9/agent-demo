@@ -11,7 +11,6 @@ import { Tarjeta } from "./tarjeta"
 const TIPOS: Record<Solicitud["tipo"], string> = {
   pedido: "Pedido",
   presupuesto: "Presupuesto",
-  consulta: "Consulta",
 }
 
 export function Pedidos({

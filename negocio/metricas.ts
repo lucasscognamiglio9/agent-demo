@@ -1,6 +1,6 @@
 import { vozPorMinuto } from "@/lib/precios"
 import { fechaEn, horaEn } from "@/lib/tiempo"
-import { NEGOCIO } from "./config"
+import { REGION } from "./config"
 import type { NombreHerramienta } from "./herramientas"
 import type { Conversacion, EstadoNegocio } from "./modelo"
 
@@ -138,16 +138,16 @@ export function metricas(estado: EstadoNegocio) {
 }
 
 export function porHoraDeHoy(estado: EstadoNegocio) {
-  const hoy = fechaEn(estado.ahora, NEGOCIO.zona)
-  const ahora = Number(horaEn(estado.ahora, NEGOCIO.zona).slice(0, 2))
+  const hoy = fechaEn(estado.ahora, REGION.zona)
+  const ahora = Number(horaEn(estado.ahora, REGION.zona).slice(0, 2))
   return Array.from({ length: 24 }, (_, hora) => ({
     hora,
     futura: hora > ahora,
     cantidad: estado.conversaciones.filter(
       (c) =>
         c.mensajes.length &&
-        fechaEn(c.inicio, NEGOCIO.zona) === hoy &&
-        Number(horaEn(c.inicio, NEGOCIO.zona).slice(0, 2)) === hora
+        fechaEn(c.inicio, REGION.zona) === hoy &&
+        Number(horaEn(c.inicio, REGION.zona).slice(0, 2)) === hora
     ).length,
   }))
 }

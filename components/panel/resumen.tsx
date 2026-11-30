@@ -8,6 +8,7 @@ import { useEffect, useState } from "react"
 
 import { ICONOS } from "@/components/accion"
 import { Desplazable } from "@/components/desplazable"
+import { GlassButton } from "@/components/liquid-glass"
 import { dolares, entero, haceCuanto, minutosYSegundos } from "@/lib/formato"
 import { PRECIOS, vozPorMinuto } from "@/lib/precios"
 import { metricas, porHoraDeHoy } from "@/negocio/metricas"
@@ -311,10 +312,13 @@ export function Resumen({
             <Tarjeta
               titulo="Recientes"
               extra={
-                <Button data-variant="ghost" onClick={onVerTodas}>
+                <GlassButton
+                  size="sm"
+                  onClick={onVerTodas}
+                  icon={<ArrowRight aria-hidden="true" />}
+                >
                   Ver todas
-                  <ArrowRight aria-hidden="true" className="size-3.5" />
-                </Button>
+                </GlassButton>
               }
             >
               <ul className="divide-y">

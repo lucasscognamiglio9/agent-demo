@@ -2,12 +2,14 @@
 
 import { useChat } from "@ai-sdk/react"
 import {
+  ArrowClockwise,
   ArrowUp,
-  CalendarPlus,
-  CreditCard,
-  Gift,
+  CalendarBlank,
+  ChatCircleDots,
+  FileText,
   Headset,
   Phone,
+  ShoppingBag,
 } from "@phosphor-icons/react"
 import { Button } from "@ui-sdk/react/button"
 import { Input } from "@ui-sdk/react/input"
@@ -17,38 +19,74 @@ import { useState } from "react"
 import { TarjetaAccion } from "@/components/accion"
 import { CHAT_EN_VIVO, useDemo } from "@/components/demo/contexto"
 import { Desplazable } from "@/components/desplazable"
+import { GlassButton, GlassCard } from "@/components/liquid-glass"
 import { Marca } from "@/components/marca"
-import { NEGOCIO } from "@/negocio/config"
+import type { Ejemplo } from "@/negocio/config"
 import {
   accionesDe,
   autorDe,
   textoDe,
   type MensajeUI,
 } from "@/negocio/mensajes"
-import { useDelNegocio } from "@/negocio/store"
+import { useDelNegocio, useRubro } from "@/negocio/store"
 
-const EJEMPLOS = [
+const ICONOS: Record<Ejemplo["icono"], { Icono: typeof Phone; color: string }> =
   {
-    Icono: CalendarPlus,
-    titulo: "Reservar un turno",
-    pregunta: "¿Tienen lugar mañana a la tarde?",
-  },
-  {
-    Icono: Gift,
-    titulo: "Hacer un pedido",
-    pregunta: "Quiero 2 gift cards para regalar",
-  },
-  {
-    Icono: CreditCard,
-    titulo: "Precios y pagos",
-    pregunta: "¿Cuánto sale y cómo se paga?",
-  },
-  {
-    Icono: Headset,
-    titulo: "Hablar con alguien",
-    pregunta: "Quiero hablar con una persona",
-  },
-]
+    agenda: { Icono: CalendarBlank, color: "text-blue" },
+    pedido: { Icono: ShoppingBag, color: "text-amber" },
+    presupuesto: { Icono: FileText, color: "text-green" },
+    consulta: { Icono: ChatCircleDots, color: "text-ink-2" },
+    persona: { Icono: Headset, color: "text-red" },
+  }
+
+const POR_VEZ = 4
+
+/** Ideas de qué escribir, como en Grok: una fila que se desliza y un botón que trae otras. */
+function Sugerencias({ onElegir }: { onElegir: (texto: string) => void }) {
+  const { ejemplos } = useRubro()
+  const [tanda, setTanda] = useState(0)
+  const tandas = Math.max(1, Math.ceil(ejemplos.length / POR_VEZ))
+  const visibles = ejemplos.slice(
+    (tanda % tandas) * POR_VEZ,
+    (tanda % tandas) * POR_VEZ + POR_VEZ
+  )
+  return (
+    <div className="-mx-3 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-3">
+      {tandas > 1 && (
+        <Button
+          data-variant="sugerencia-otra"
+          aria-label="Otras ideas"
+          onClick={() => setTanda((t) => t + 1)}
+        >
+          <ArrowClockwise
+            key={tanda}
+            weight="bold"
+            className="size-4 motion-safe:animate-[girar_400ms_cubic-bezier(.2,.8,.2,1)]"
+          />
+        </Button>
+      )}
+      {visibles.map(({ icono, titulo, pregunta }, i) => {
+        const { Icono, color } = ICONOS[icono]
+        return (
+          <Button
+            key={`${tanda}-${titulo}`}
+            data-variant="sugerencia"
+            onClick={() => onElegir(pregunta)}
+            className="motion-safe:animate-[subir_300ms_cubic-bezier(.2,.8,.2,1)_both]"
+            style={{ animationDelay: `${i * 50}ms` }}
+          >
+            <Icono
+              weight="bold"
+              aria-hidden="true"
+              className={cn("size-4", color)}
+            />
+            {titulo}
+          </Button>
+        )
+      })}
+    </div>
+  )
+}
 
 function Escribiendo() {
   return (
@@ -88,9 +126,7 @@ function Burbuja({ mensaje }: { mensaje: MensajeUI }) {
         />
       ))}
       {texto && autor === "equipo" && (
-        <span className="px-3 text-[11px] text-ink-2">
-          {NEGOCIO.nombre} · Equipo
-        </span>
+        <span className="px-3 text-[11px] text-ink-2">Equipo</span>
       )}
       {texto && (
         <p
@@ -107,31 +143,16 @@ function Burbuja({ mensaje }: { mensaje: MensajeUI }) {
   )
 }
 
-function Bienvenida({ onElegir }: { onElegir: (texto: string) => void }) {
+function Bienvenida() {
+  const rubro = useRubro()
   return (
-    <div className="flex min-h-full flex-col justify-end gap-6 px-4 pt-28 pb-4">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <Marca className="size-16 rounded-full text-2xl" />
-        <h2 className="text-lg font-semibold">{NEGOCIO.nombre}</h2>
-        <p className="text-sm text-ink-2">
-          Responde al instante, por chat o por llamada.
-        </p>
-      </div>
-      <ul className="grid grid-cols-2 gap-2">
-        {EJEMPLOS.map(({ Icono, titulo, pregunta }, i) => (
-          <li
-            key={titulo}
-            className="motion-safe:animate-[subir_400ms_cubic-bezier(.2,.8,.2,1)_both]"
-            style={{ animationDelay: `${80 + i * 60}ms` }}
-          >
-            <Button data-variant="ejemplo" onClick={() => onElegir(pregunta)}>
-              <Icono aria-hidden="true" className="size-5" />
-              <span className="font-medium">{titulo}</span>{" "}
-              <span className="text-[13px] text-ink-2">{pregunta}</span>
-            </Button>
-          </li>
-        ))}
-      </ul>
+    <div className="flex min-h-full flex-col items-center justify-center gap-2 px-8 pt-32 pb-40 text-center">
+      <Marca className="size-16 rounded-full text-2xl" />
+      <h2 className="mt-2 text-lg font-semibold">{rubro.nombre}</h2>
+      <p className="text-sm text-pretty text-ink-2">
+        Respondo al instante: {rubro.palabra.varias},{" "}
+        {rubro.productos.length ? "pedidos, " : ""}presupuestos y dudas.
+      </p>
     </div>
   )
 }
@@ -153,6 +174,8 @@ export function ChatDelCelular({
       e.conversaciones.find((c) => c.id === CHAT_EN_VIVO)?.control === "equipo"
   )
   const [borrador, setBorrador] = useState("")
+  const [escribiendoAca, setEscribiendoAca] = useState(false)
+  const rubro = useRubro()
 
   const ocupado = status === "submitted" || status === "streaming"
   const ultimo = messages.at(-1)
@@ -186,11 +209,11 @@ export function ChatDelCelular({
     <div className="relative h-full">
       <Desplazable nombre="Conversación del chat" alFinal className="h-full">
         {messages.length === 0 ? (
-          <Bienvenida onElegir={enviar} />
+          <Bienvenida />
         ) : (
           <ol
             aria-live="polite"
-            className="flex flex-col gap-2 px-3 pt-28 pb-24 lg:pt-32"
+            className="flex flex-col gap-2 px-3 pt-24 pb-24 lg:pt-28"
           >
             {messages.map((m) => (
               <Burbuja key={m.id} mensaje={m} />
@@ -208,56 +231,92 @@ export function ChatDelCelular({
         )}
       </Desplazable>
 
-      <header className="absolute inset-x-0 top-0 z-10 flex items-center gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 vidrio-barra lg:pt-12">
-        <Marca className="size-9 rounded-full text-sm" />
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[15px] font-semibold">{NEGOCIO.nombre}</p>
-          <p className="truncate text-xs text-ink-2">
-            {atiendeEquipo ? "Te atiende el equipo" : "Asistente · en línea"}
-          </p>
-        </div>
+      {/* iOS 26: the bar is gone; the contact and the call float as glass over the conversation. */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] lg:pt-12">
+        <GlassCard className="pointer-events-auto flex min-w-0 items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5">
+          <Marca className="size-8 rounded-full text-sm" />
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-[15px] font-semibold">{rubro.nombre}</p>
+            <p className="truncate text-xs opacity-60">
+              {atiendeEquipo ? "Te atiende el equipo" : "Asistente · en línea"}
+            </p>
+          </div>
+        </GlassCard>
         {enLlamada ? (
-          <Button
+          <GlassButton
+            material="tinted"
+            size="lg"
             onClick={onVolverALlamada}
-            data-variant="en-llamada"
-            className="motion-safe:animate-pulse"
+            icon={<Phone weight="fill" aria-hidden="true" />}
+            iconPosition="start"
+            className="pointer-events-auto bg-green text-white"
           >
-            <Phone weight="fill" aria-hidden="true" className="size-4" />
             En llamada
-          </Button>
+          </GlassButton>
         ) : (
-          <Button onClick={onLlamar} aria-label="Llamar" data-variant="vidrio">
-            <Phone weight="fill" className="size-5" />
-          </Button>
+          <GlassButton
+            size="lg"
+            onClick={onLlamar}
+            aria-label="Llamar"
+            className="pointer-events-auto w-12 !px-0"
+          >
+            <Phone weight="fill" />
+          </GlassButton>
         )}
       </header>
 
-      <form
-        className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-2 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pb-6"
-        onSubmit={(e) => {
-          e.preventDefault()
-          enviar(borrador)
-        }}
-      >
-        <Input
-          value={borrador}
-          onValueChange={setBorrador}
-          placeholder="Mensaje"
-          aria-label="Mensaje"
-          autoComplete="off"
-          enterKeyHint="send"
-          data-variant="vidrio"
-          className="flex-1"
-        />
-        <Button
-          type="submit"
-          aria-label="Enviar mensaje"
-          disabled={!borrador.trim()}
-          data-variant="solid"
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2.5 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pb-6">
+        {messages.length === 0 && (
+          <div className="pointer-events-auto">
+            <Sugerencias onElegir={enviar} />
+          </div>
+        )}
+        <form
+          className="flex items-center"
+          onSubmit={(e) => {
+            e.preventDefault()
+            enviar(borrador)
+          }}
         >
-          <ArrowUp weight="bold" className="size-4" />
-        </Button>
-      </form>
+          <GlassCard className="pointer-events-auto flex h-12 min-w-0 flex-1 items-center rounded-full px-2">
+            <Input
+              value={borrador}
+              onValueChange={setBorrador}
+              onFocus={() => setEscribiendoAca(true)}
+              onBlur={() => setEscribiendoAca(false)}
+              placeholder="Mensaje"
+              aria-label="Mensaje"
+              autoComplete="off"
+              enterKeyHint="send"
+              data-variant="en-vidrio"
+              className="flex-1"
+            />
+          </GlassCard>
+          {/* Aparece al escribir: antes no hay nada que mandar. */}
+          <div
+            className={cn(
+              "flex justify-end transition-[width,opacity] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+              escribiendoAca || borrador
+                ? "w-14 opacity-100"
+                : "pointer-events-none w-0 overflow-hidden opacity-0"
+            )}
+          >
+            <GlassButton
+              type="submit"
+              material="tinted"
+              size="lg"
+              aria-label="Enviar mensaje"
+              disabled={!borrador.trim()}
+              tabIndex={escribiendoAca || borrador ? 0 : -1}
+              // Tocar el botón no saca el foco del campo antes del click.
+              onPointerDown={(e) => e.preventDefault()}
+              className="pointer-events-auto w-12 bg-ink !px-0 text-bg"
+            >
+              <ArrowUp weight="bold" />
+            </GlassButton>
+          </div>
+        </form>
+      </div>
     </div>
   )
 }

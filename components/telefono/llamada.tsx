@@ -3,19 +3,18 @@
 import { gateway } from "@ai-sdk/gateway"
 import { experimental_useRealtime as useRealtime } from "@ai-sdk/react"
 import {
-  ArrowClockwise,
-  ChatCircleText,
+  ChatCircle,
   MicrophoneSlash,
+  Phone,
   PhoneDisconnect,
 } from "@phosphor-icons/react"
-import { Toggle } from "@ui-sdk/react/toggle"
-import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar"
 import { cn } from "cn"
 import { useEffect, useMemo, useRef, useState } from "react"
 
 import { TarjetaAccion } from "@/components/accion"
 import { Persona, type PersonaState } from "@/components/ai-elements/persona"
 import { avisar } from "@/components/demo/avisos"
+import { GlassButton, GlassCard } from "@/components/liquid-glass"
 import {
   CLIENTE_EN_VIVO,
   LLAMADA_EN_VIVO,
@@ -42,7 +41,8 @@ export type Llamada = ReturnType<typeof useLlamada>
 
 export function useLlamada({ onTerminar }: { onTerminar: () => void }) {
   const { modeloVoz, voz } = useDemo()
-  const capacidades = useDelNegocio((e) => e.capacidades.join(",")) ?? ""
+  const capacidades =
+    useDelNegocio((e) => `${e.rubro}:${e.capacidades.join(",")}`) ?? ""
   const [fase, setFase] = useState<Fase>("conectando")
   const [silenciado, setSilenciado] = useState(false)
   const [inicio, setInicio] = useState<number>()
@@ -62,6 +62,7 @@ export function useLlamada({ onTerminar }: { onTerminar: () => void }) {
   const sessionConfig = useMemo(
     () => ({
       instructions: instrucciones({
+        rubro: negocio.leer().rubro,
         ahora: new Date(),
         capacidades: negocio.leer().capacidades,
         canal: "voz",
@@ -225,6 +226,24 @@ const PERSONA: Record<Fase, PersonaState> = {
   hablando: "speaking",
 }
 
+/** Un botón de la llamada con su nombre abajo, como en el teléfono del iPhone. */
+function Control({
+  texto,
+  children,
+}: {
+  texto: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      {children}
+      <span aria-hidden="true" className="text-xs text-ink-2">
+        {texto}
+      </span>
+    </div>
+  )
+}
+
 export function PantallaLlamada({
   llamada,
   visible,
@@ -261,9 +280,9 @@ export function PantallaLlamada({
     accion && inicio && accion.at >= inicio ? accion : undefined
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_0%,var(--ui-muted),var(--ui-background)_70%)]">
-      <header className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] lg:pt-3">
-        <span className="flex h-8 items-center gap-2 rounded-full px-3 text-xs font-medium vidrio">
+    <div className="relative flex h-full flex-col overflow-hidden bg-bg">
+      <header className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] lg:pt-14">
+        <GlassCard className="flex h-8 items-center gap-2 rounded-full px-3 text-xs font-medium">
           <span
             aria-hidden="true"
             className={cn(
@@ -276,10 +295,10 @@ export function PantallaLlamada({
           ) : (
             "Llamada terminada"
           )}
-        </span>
-        <span className="flex h-8 items-center rounded-full px-3 text-xs text-ink-2 capitalize vidrio">
-          Voz {voz}
-        </span>
+        </GlassCard>
+        <GlassCard className="flex h-8 items-center rounded-full px-3 text-xs capitalize">
+          <span className="opacity-60">Voz {voz}</span>
+        </GlassCard>
       </header>
 
       <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6">
@@ -306,52 +325,86 @@ export function PantallaLlamada({
 
       <div className="px-4">
         {accionDeEstaLlamada && (
-          <TarjetaAccion
+          <GlassCard
             key={accionDeEstaLlamada.id}
-            herramienta={accionDeEstaLlamada.herramienta}
-            salida={accionDeEstaLlamada.salida}
-            className="rounded-2xl border-0 vidrio motion-safe:animate-[subir_350ms_cubic-bezier(.2,.8,.2,1)]"
-          />
+            className="rounded-3xl motion-safe:animate-[subir_350ms_cubic-bezier(.2,.8,.2,1)]"
+          >
+            <TarjetaAccion
+              herramienta={accionDeEstaLlamada.herramienta}
+              salida={accionDeEstaLlamada.salida}
+              className="border-0 bg-transparent"
+            />
+          </GlassCard>
         )}
       </div>
 
       <div
-        data-region="controles-llamada"
-        className="flex justify-center pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:pb-8"
+        role="group"
+        aria-label={
+          enLlamada ? "Controles de la llamada" : "Después de la llamada"
+        }
+        className="flex justify-center gap-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:pb-8"
       >
         {enLlamada ? (
-          <Toolbar aria-label="Controles de la llamada" data-variant="vidrio">
-            <Toggle
-              pressed={silenciado}
-              onPressedChange={silenciar}
-              aria-label="Silenciar"
-            >
-              <MicrophoneSlash className="size-6" />
-            </Toggle>
-            <ToolbarButton onClick={onChat} aria-label="Ver el chat">
-              <ChatCircleText className="size-6" />
-            </ToolbarButton>
-            <ToolbarButton
-              onClick={() => cortar()}
-              aria-label="Cortar"
-              data-variant="destructive"
-            >
-              <PhoneDisconnect weight="fill" className="size-7" />
-            </ToolbarButton>
-          </Toolbar>
+          <>
+            <Control texto="Silenciar">
+              <GlassButton
+                size="xl"
+                material={silenciado ? "tinted" : "clear"}
+                aria-label="Silenciar"
+                aria-pressed={silenciado}
+                onClick={() => silenciar(!silenciado)}
+                className={cn("w-16 !px-0", silenciado && "bg-ink text-bg")}
+              >
+                <MicrophoneSlash weight="fill" className="!size-7" />
+              </GlassButton>
+            </Control>
+            <Control texto="Chat">
+              <GlassButton
+                size="xl"
+                aria-label="Ver el chat"
+                onClick={onChat}
+                className="w-16 !px-0"
+              >
+                <ChatCircle weight="fill" className="!size-7" />
+              </GlassButton>
+            </Control>
+            <Control texto="Finalizar">
+              <GlassButton
+                size="xl"
+                material="tinted"
+                aria-label="Cortar"
+                onClick={() => cortar()}
+                className="w-16 bg-[#ff3b30] !px-0 text-white"
+              >
+                <PhoneDisconnect weight="fill" className="!size-8" />
+              </GlassButton>
+            </Control>
+          </>
         ) : (
-          <Toolbar aria-label="Después de la llamada" data-variant="vidrio">
-            <ToolbarButton onClick={onChat} aria-label="Volver al chat">
-              <ChatCircleText className="size-6" />
-            </ToolbarButton>
-            <ToolbarButton
-              onClick={() => void iniciar()}
-              aria-label="Llamar de nuevo"
-              data-variant="solid"
-            >
-              <ArrowClockwise weight="bold" className="size-6" />
-            </ToolbarButton>
-          </Toolbar>
+          <>
+            <Control texto="Chat">
+              <GlassButton
+                size="xl"
+                aria-label="Volver al chat"
+                onClick={onChat}
+                className="w-16 !px-0"
+              >
+                <ChatCircle weight="fill" className="!size-7" />
+              </GlassButton>
+            </Control>
+            <Control texto="Llamar">
+              <GlassButton
+                size="xl"
+                material="tinted"
+                aria-label="Llamar de nuevo"
+                onClick={() => void iniciar()}
+                className="w-16 bg-[#34c759] !px-0 text-white"
+              >
+                <Phone weight="fill" className="!size-7" />
+              </GlassButton>
+            </Control>
+          </>
         )}
       </div>
     </div>

@@ -1,144 +1,94 @@
-export type Servicio = {
-  id: string
-  nombre: string
-  minutos: number
-  precio: number
-  porPersonas?: { maximo: number }
-}
+import type { Guion } from "./guion"
 
-export type Producto = { id: string; nombre: string; precio: number }
-
-export type Respuesta = { tema: string; claves: string[]; texto: string }
-
-export type Horario = Partial<
-  Record<0 | 1 | 2 | 3 | 4 | 5 | 6, [string, string]>
->
-
-export const NEGOCIO = {
-  nombre: "Tu negocio",
-  agente: "Asistente",
+/** Lo que es igual para cualquier rubro: dónde está el negocio y cuánto se puede reservar a futuro. */
+export const REGION = {
   zona: "America/Montevideo",
   moneda: "UYU",
   idioma: "es-UY",
-  paso: 30,
   diasDeAgenda: 14,
-  capacidad: 2,
-  horario: {
-    1: ["09:00", "19:00"],
-    2: ["09:00", "19:00"],
-    3: ["09:00", "19:00"],
-    4: ["09:00", "19:00"],
-    5: ["09:00", "19:00"],
-    6: ["10:00", "14:00"],
-  } satisfies Horario as Horario,
-  servicios: [
-    { id: "consulta", nombre: "Consulta inicial", minutos: 30, precio: 0 },
-    { id: "estandar", nombre: "Turno estándar", minutos: 60, precio: 1500 },
-    { id: "extendido", nombre: "Turno extendido", minutos: 90, precio: 2200 },
-    {
-      id: "domicilio",
-      nombre: "Visita a domicilio",
-      minutos: 60,
-      precio: 1900,
-    },
-    {
-      id: "grupo",
-      nombre: "Reserva para grupos",
-      minutos: 120,
-      precio: 0,
-      porPersonas: { maximo: 12 },
-    },
-  ] satisfies Servicio[] as Servicio[],
-  productos: [
-    { id: "pack-5", nombre: "Pack de 5 turnos", precio: 6750 },
-    { id: "gift", nombre: "Gift card", precio: 1500 },
-    { id: "kit", nombre: "Kit de inicio", precio: 2400 },
-  ] satisfies Producto[] as Producto[],
-  conocimiento: [
-    {
-      tema: "Horarios",
-      claves: [
-        "horario",
-        "abren",
-        "cierran",
-        "hora",
-        "sábado",
-        "domingo",
-        "feriado",
-      ],
-      texto:
-        "Atendemos de lunes a viernes de 9 a 19 y los sábados de 10 a 14. Domingos y feriados, cerrado.",
-    },
-    {
-      tema: "Ubicación",
-      claves: [
-        "dónde",
-        "donde",
-        "dirección",
-        "direccion",
-        "ubicación",
-        "llegar",
-        "estacionamiento",
-      ],
-      texto:
-        "Estamos en Av. Principal 1234, planta baja. Hay estacionamiento gratis en la puerta y el local es accesible.",
-    },
-    {
-      tema: "Pagos",
-      claves: [
-        "pago",
-        "pagar",
-        "tarjeta",
-        "efectivo",
-        "transferencia",
-        "cuotas",
-        "factura",
-      ],
-      texto:
-        "Aceptamos débito, crédito (hasta 3 cuotas sin recargo), transferencia y efectivo. Emitimos factura con RUT si la pedís.",
-    },
-    {
-      tema: "Cancelaciones",
-      claves: [
-        "cancelar",
-        "cancelación",
-        "reprogramar",
-        "cambiar",
-        "no puedo ir",
-        "seña",
-      ],
-      texto:
-        "Podés cancelar o cambiar tu reserva sin costo hasta 12 horas antes. Después de eso se cobra el 50%.",
-    },
-    {
-      tema: "Envíos",
-      claves: ["envío", "envio", "delivery", "domicilio", "retiro", "pedido"],
-      texto:
-        "Los pedidos se retiran en el local o se envían en el día dentro de la ciudad, sin costo en compras desde $3.000.",
-    },
-    {
-      tema: "Primera vez",
-      claves: [
-        "primera vez",
-        "nuevo",
-        "cómo funciona",
-        "como funciona",
-        "qué hacen",
-        "que hacen",
-      ],
-      texto:
-        "La consulta inicial es gratis y dura 30 minutos: vemos qué necesitás y te recomendamos el servicio que te sirve.",
-    },
-  ] satisfies Respuesta[] as Respuesta[],
 } as const
 
-export type Negocio = typeof NEGOCIO
+/** Un tramo de atención, "HH:MM" a "HH:MM". Un día puede tener dos (almuerzo y cena). */
+export type Tramo = readonly [string, string]
+export type Horario = Partial<Record<0 | 1 | 2 | 3 | 4 | 5 | 6, Tramo[]>>
+
+export type Servicio = {
+  id: string
+  nombre: string
+  /** Para qué sirve, en las palabras que usaría el negocio con un cliente. */
+  descripcion: string
+  minutos: number
+  /** `null`: se cotiza aparte. */
+  precio: number | null
+  /** El precio es un piso: el final depende de lo que se encuentre. */
+  desde?: true
+  /** Lo que ocupa mientras dura: un sillón, una mesa, un elevador. */
+  recurso: string
+  /** Se reserva para un grupo: pide cuántas personas. */
+  personas?: { maximo: number }
+}
+
+export type Producto = {
+  id: string
+  nombre: string
+  descripcion: string
+  precio: number
+}
+
+export type Respuesta = { tema: string; claves: string[]; texto: string }
+
+export type Ejemplo = {
+  icono: "agenda" | "pedido" | "presupuesto" | "consulta" | "persona"
+  titulo: string
+  pregunta: string
+}
+
+export type Rubro = {
+  id: string
+  /** Cómo se llama el rubro en el selector del panel. */
+  etiqueta: string
+  nombre: string
+  /** Una línea: qué es y para quién. */
+  descripcion: string
+  direccion: string
+  telefono: string
+  /** Cómo le dice el negocio a lo que se agenda. */
+  palabra: { una: string; varias: string }
+  horario: Horario
+  /** Cada cuántos minutos arranca un horario. */
+  paso: number
+  /** Cuántos de cada recurso hay a la vez. */
+  recursos: Record<string, number>
+  servicios: Servicio[]
+  /** Lo que se pide para llevar o se compra. Vacío si el rubro no vende. */
+  productos: Producto[]
+  /** Qué se cotiza: lo que no tiene precio fijo. */
+  presupuestos: string
+  conocimiento: Respuesta[]
+  /** Reglas propias del rubro, además de las de cualquier negocio. */
+  limites: string[]
+  /** Cuándo pasar a una persona, además de los motivos de siempre. */
+  derivar: string[]
+  /** Sugerencias del chat del celular, de a cuatro. */
+  ejemplos: Ejemplo[]
+  /** Las conversaciones del día con las que abre el panel. */
+  guiones: Guion[]
+  /** Pedidos de ejemplo para los guiones con `{pedido}`. */
+  pedidos: { texto: string; item: { id: string; cantidad: number } }[]
+}
 
 export const precio = (monto: number) =>
   monto === 0
     ? "sin costo"
-    : new Intl.NumberFormat(NEGOCIO.idioma, {
+    : new Intl.NumberFormat(REGION.idioma, {
         style: "currency",
-        currency: NEGOCIO.moneda,
+        currency: REGION.moneda,
         maximumFractionDigits: 0,
       }).format(monto)
+
+export const precioDe = (s: Pick<Servicio, "precio" | "desde">) =>
+  s.precio === null
+    ? "se cotiza"
+    : s.desde
+      ? `desde ${precio(s.precio)}`
+      : precio(s.precio)

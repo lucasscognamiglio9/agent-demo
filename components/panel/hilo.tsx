@@ -2,7 +2,6 @@
 
 import { useChat } from "@ai-sdk/react"
 import { ArrowUp, Robot, WarningCircle } from "@phosphor-icons/react"
-import { Button } from "@ui-sdk/react/button"
 import {
   Collapsible,
   CollapsiblePanel,
@@ -19,6 +18,7 @@ import {
   useDemo,
 } from "@/components/demo/contexto"
 import { Desplazable } from "@/components/desplazable"
+import { GlassButton, GlassCard } from "@/components/liquid-glass"
 import { horaCorta } from "@/lib/formato"
 import type { Accion, Conversacion, Mensaje } from "@/negocio/modelo"
 import { resumir } from "@/negocio/resumen"
@@ -148,7 +148,7 @@ export function Hilo({
   }
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
       {encabezado && (
         <header className="flex items-center gap-3 border-b px-5 py-3">
           <AvatarCliente c={c} className="size-9" />
@@ -172,17 +172,24 @@ export function Hilo({
             className="size-4 shrink-0 text-amber"
           />
           <span className="min-w-0 flex-1 truncate">{c.atencion}</span>
-          <Button
-            data-variant="ghost"
+          <GlassButton
+            size="sm"
+            material="tinted"
             onClick={() => negocio.cambiar(c.id, { resuelta: true })}
+            className="bg-ink text-bg"
           >
             Marcar resuelta
-          </Button>
+          </GlassButton>
         </div>
       )}
 
       <Desplazable nombre={`Mensajes con ${c.cliente.nombre}`} alFinal>
-        <ol className="flex flex-col gap-2 px-5 py-4">
+        <ol
+          className={cn(
+            "flex flex-col gap-2 px-5 pt-4",
+            esLlamada ? "pb-4" : "pb-24"
+          )}
+        >
           {items.map((item, i) => {
             const previo = items[i - 1]
             if (item.tipo === "accion")
@@ -212,42 +219,49 @@ export function Hilo({
             : "Llamada terminada."}
         </p>
       ) : (
+        // Floats over the thread, so the messages bend through the glass as they scroll under it.
         <form
-          className="flex items-center gap-2 border-t p-3"
+          className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center gap-2 p-4"
           onSubmit={(e) => {
             e.preventDefault()
             responder()
           }}
         >
-          <Input
-            value={borrador}
-            onValueChange={setBorrador}
-            placeholder={
-              alMando
-                ? `Responder a ${c.cliente.nombre}`
-                : "Escribí para tomar el control"
-            }
-            aria-label={`Responder a ${c.cliente.nombre}`}
-            className="flex-1 rounded-full px-4"
-          />
+          <GlassCard className="pointer-events-auto flex h-12 min-w-0 flex-1 items-center rounded-full px-2">
+            <Input
+              value={borrador}
+              onValueChange={setBorrador}
+              placeholder={
+                alMando
+                  ? `Responder a ${c.cliente.nombre}`
+                  : "Escribí para tomar el control"
+              }
+              aria-label={`Responder a ${c.cliente.nombre}`}
+              data-variant="en-vidrio"
+              className="flex-1 text-sm"
+            />
+          </GlassCard>
           {alMando && (
-            <Button
-              data-variant="ghost"
+            <GlassButton
+              size="lg"
               onClick={() => negocio.devolverControl(c.id)}
+              icon={<Robot aria-hidden="true" />}
+              iconPosition="start"
+              className="pointer-events-auto"
             >
-              <Robot aria-hidden="true" className="size-4" />
               Devolver al agente
-            </Button>
+            </GlassButton>
           )}
-          <Button
+          <GlassButton
             type="submit"
-            data-variant="solid"
+            material="tinted"
+            size="lg"
             aria-label="Enviar respuesta"
             disabled={!borrador.trim()}
-            className="rounded-full"
+            className="pointer-events-auto w-12 bg-ink !px-0 text-bg"
           >
-            <ArrowUp weight="bold" className="size-4" />
-          </Button>
+            <ArrowUp weight="bold" />
+          </GlassButton>
         </form>
       )}
     </div>
