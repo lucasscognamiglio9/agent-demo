@@ -30,7 +30,7 @@ import { Marca } from "@/components/marca"
 import { esquema } from "@/lib/esquema"
 import { metricas } from "@/negocio/metricas"
 import type { EstadoNegocio } from "@/negocio/modelo"
-import { rubroDe } from "@/negocio/rubros"
+import { NEGOCIO } from "@/negocio/negocio"
 import { Agenda } from "./agenda"
 import { Bandeja } from "./bandeja"
 import { Capacidades } from "./capacidades"
@@ -85,9 +85,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
       <header className="shrink-0 border-b bg-bg px-6 pb-3">
         <div className="flex h-14 min-w-0 items-center gap-3">
           <Marca className="size-6 rounded-full text-xs" />
-          <span className="truncate text-sm font-medium">
-            {rubroDe(estado.rubro).nombre}
-          </span>
+          <span className="truncate text-sm font-medium">{NEGOCIO.nombre}</span>
           <span aria-hidden="true" className="text-line-strong">
             /
           </span>

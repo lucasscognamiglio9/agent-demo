@@ -1,9 +1,9 @@
-import { REGION, type Rubro } from "./config"
+import { REGION } from "./config"
 import { tramosDe } from "./agenda"
 import { ejecutar } from "./ejecutar"
 import type { Contexto } from "./guion"
 import type { Canal, Conversacion, EstadoNegocio, Mensaje } from "./modelo"
-import { rubroDe } from "./rubros"
+import { NEGOCIO, servicios } from "./negocio"
 import { fechaEn, sumarDias, type Fecha } from "@/lib/tiempo"
 
 function aleatorio(semilla: number) {
@@ -66,10 +66,11 @@ function proximo(hoy: Fecha, dia: number) {
   return sumarDias(hoy, 1)
 }
 
-function proximoAbierto(rubro: Rubro, hoy: Fecha) {
+/** El próximo día en que se atiende todo el catálogo. */
+function proximoAbierto(hoy: Fecha) {
   for (let i = 1; i <= 7; i++) {
     const f = sumarDias(hoy, i)
-    if (tramosDe(rubro, f).length) return f
+    if (servicios(NEGOCIO).every((s) => tramosDe(f, s).length)) return f
   }
   return sumarDias(hoy, 1)
 }
@@ -80,8 +81,10 @@ export function sembrar(
   semilla = 11
 ): EstadoNegocio {
   const r = aleatorio(semilla)
-  const rubro = rubroDe(estado.rubro)
-  const GUIONES = rubro.guiones
+  // Cada guion lleva los pedidos de ejemplo de su categoría.
+  const GUIONES = NEGOCIO.categorias.flatMap((c) =>
+    c.guiones.map((g) => ({ ...g, pedidos: c.pedidos }))
+  )
   const ahora = estado.ahora
   const hoy = fechaEn(ahora, REGION.zona)
   let actual = estado
@@ -98,21 +101,19 @@ export function sembrar(
   // Cada vuelta por los guiones deja afuera los que pasan una sola vez.
   const turnos: number[] = []
   for (let vuelta = 0; turnos.length < cantidad; vuelta++)
-    turnos.push(
-      ...orden.filter((g) => vuelta === 0 || !GUIONES[g]!.unaVez)
-    )
-  const PEDIDOS = rubro.pedidos.length
-    ? rubro.pedidos
-    : [{ texto: "", item: { id: "", cantidad: 1 } }]
+    turnos.push(...orden.filter((g) => vuelta === 0 || !GUIONES[g]!.unaVez))
   inicios.forEach((inicio, i) => {
     const guion = GUIONES[turnos[i]!]!
-    const pedido = PEDIDOS[Math.floor(r() * PEDIDOS.length)]!
+    const pedido = guion.pedidos[Math.floor(r() * guion.pedidos.length)] ?? {
+      texto: "",
+      item: { id: "", cantidad: 1 },
+    }
     const canal = guion.canal ?? CANALES[Math.floor(r() * CANALES.length)]!
     const nombre = NOMBRES[Math.floor(r() * NOMBRES.length)]!
     const id = `h-${i}`
     const ctx: Contexto = {
       nombre,
-      fecha: proximoAbierto(rubro, sumarDias(hoy, Math.floor(r() * 4))),
+      fecha: proximoAbierto(sumarDias(hoy, Math.floor(r() * 4))),
       datos: {
         nombre,
         hoy,

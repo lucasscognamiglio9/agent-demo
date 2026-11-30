@@ -6,7 +6,6 @@ import { ejecutar } from "./ejecutar"
 import { TODAS_LAS_CAPACIDADES, type Capacidad } from "./herramientas"
 import { sembrar } from "./historial"
 import type { Canal, Conversacion, EstadoNegocio, Mensaje } from "./modelo"
-import { esRubro, RUBRO_INICIAL, rubroDe, type RubroId } from "./rubros"
 
 type Oyente = () => void
 
@@ -18,29 +17,17 @@ function emitir(siguiente: EstadoNegocio) {
   for (const o of oyentes) o()
 }
 
-/** Un día de trabajo del rubro, con sus conversaciones de ejemplo. */
-function abrir(rubro: RubroId, capacidades: Capacidad[]): EstadoNegocio {
-  return sembrar({
-    rubro,
+/** Un día de trabajo, con sus conversaciones de ejemplo. */
+function actual(): EstadoNegocio {
+  estado ??= sembrar({
     ahora: Date.now(),
     reservas: [],
     solicitudes: [],
     acciones: [],
     conversaciones: [],
-    capacidades,
+    capacidades: [...TODAS_LAS_CAPACIDADES],
     secuencia: 4820,
   })
-}
-
-/** `?rubro=taller` abre la demo en otro rubro. */
-function rubroDeLaUrl(): RubroId {
-  if (typeof window === "undefined") return RUBRO_INICIAL
-  const valor = new URLSearchParams(window.location.search).get("rubro")
-  return esRubro(valor) ? valor : RUBRO_INICIAL
-}
-
-function actual(): EstadoNegocio {
-  estado ??= abrir(rubroDeLaUrl(), [...TODAS_LAS_CAPACIDADES])
   return estado
 }
 
@@ -51,11 +38,6 @@ const suscribir = (o: Oyente) => {
 
 export function useNegocio(): EstadoNegocio | null {
   return useSyncExternalStore(suscribir, actual, () => null)
-}
-
-/** El rubro en pantalla. En el servidor, el inicial. */
-export function useRubro() {
-  return rubroDe(useDelNegocio((e) => e.rubro) ?? RUBRO_INICIAL)
 }
 
 export function useDelNegocio<T>(
@@ -151,17 +133,6 @@ export const negocio = {
 
   devolverControl(id: string) {
     negocio.cambiar(id, { control: "agente" })
-  },
-
-  /** Empieza el día de otro rubro: agenda, pedidos y conversaciones nuevos. */
-  cambiarRubro(rubro: RubroId) {
-    const e = actual()
-    if (e.rubro === rubro) return
-    vistos.clear()
-    emitir(abrir(rubro, e.capacidades))
-    const url = new URL(window.location.href)
-    url.searchParams.set("rubro", rubro)
-    window.history.replaceState(null, "", url)
   },
 
   alternarCapacidad(capacidad: Capacidad) {

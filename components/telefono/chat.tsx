@@ -28,7 +28,8 @@ import {
   textoDe,
   type MensajeUI,
 } from "@/negocio/mensajes"
-import { useDelNegocio, useRubro } from "@/negocio/store"
+import { ejemplos, NEGOCIO } from "@/negocio/negocio"
+import { useDelNegocio } from "@/negocio/store"
 
 const ICONOS: Record<Ejemplo["icono"], { Icono: typeof Phone; color: string }> =
   {
@@ -43,10 +44,10 @@ const POR_VEZ = 4
 
 /** Ideas de qué escribir, como en Grok: una fila que se desliza y un botón que trae otras. */
 function Sugerencias({ onElegir }: { onElegir: (texto: string) => void }) {
-  const { ejemplos } = useRubro()
+  const lista = ejemplos(NEGOCIO)
   const [tanda, setTanda] = useState(0)
-  const tandas = Math.max(1, Math.ceil(ejemplos.length / POR_VEZ))
-  const visibles = ejemplos.slice(
+  const tandas = Math.max(1, Math.ceil(lista.length / POR_VEZ))
+  const visibles = lista.slice(
     (tanda % tandas) * POR_VEZ,
     (tanda % tandas) * POR_VEZ + POR_VEZ
   )
@@ -144,14 +145,12 @@ function Burbuja({ mensaje }: { mensaje: MensajeUI }) {
 }
 
 function Bienvenida() {
-  const rubro = useRubro()
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-2 px-8 pt-32 pb-40 text-center">
       <Marca className="size-16 rounded-full text-2xl" />
-      <h2 className="mt-2 text-lg font-semibold">{rubro.nombre}</h2>
+      <h2 className="mt-2 text-lg font-semibold">{NEGOCIO.nombre}</h2>
       <p className="text-sm text-pretty text-ink-2">
-        Respondo al instante: {rubro.palabra.varias},{" "}
-        {rubro.productos.length ? "pedidos, " : ""}presupuestos y dudas.
+        Respondo al instante: reservas, pedidos, presupuestos y dudas.
       </p>
     </div>
   )
@@ -175,7 +174,6 @@ export function ChatDelCelular({
   )
   const [borrador, setBorrador] = useState("")
   const [escribiendoAca, setEscribiendoAca] = useState(false)
-  const rubro = useRubro()
 
   const ocupado = status === "submitted" || status === "streaming"
   const ultimo = messages.at(-1)
@@ -236,7 +234,9 @@ export function ChatDelCelular({
         <GlassCard className="pointer-events-auto flex min-w-0 items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5">
           <Marca className="size-8 rounded-full text-sm" />
           <div className="min-w-0 leading-tight">
-            <p className="truncate text-[15px] font-semibold">{rubro.nombre}</p>
+            <p className="truncate text-[15px] font-semibold">
+              {NEGOCIO.nombre}
+            </p>
             <p className="truncate text-xs opacity-60">
               {atiendeEquipo ? "Te atiende el equipo" : "Asistente · en línea"}
             </p>

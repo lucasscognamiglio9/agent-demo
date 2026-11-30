@@ -26,6 +26,8 @@ export type Servicio = {
   recurso: string
   /** Se reserva para un grupo: pide cuántas personas. */
   personas?: { maximo: number }
+  /** Si atiende en otro horario que el del negocio. */
+  horario?: Horario
 }
 
 export type Producto = {
@@ -43,38 +45,38 @@ export type Ejemplo = {
   pregunta: string
 }
 
-export type Rubro = {
+/** Una parte del catálogo: los servicios y productos de un tipo, con lo que el agente sabe de ellos. */
+export type Categoria = {
   id: string
-  /** Cómo se llama el rubro en el selector del panel. */
-  etiqueta: string
   nombre: string
-  /** Una línea: qué es y para quién. */
-  descripcion: string
-  direccion: string
-  telefono: string
-  /** Cómo le dice el negocio a lo que se agenda. */
-  palabra: { una: string; varias: string }
-  horario: Horario
-  /** Cada cuántos minutos arranca un horario. */
-  paso: number
-  /** Cuántos de cada recurso hay a la vez. */
-  recursos: Record<string, number>
   servicios: Servicio[]
-  /** Lo que se pide para llevar o se compra. Vacío si el rubro no vende. */
   productos: Producto[]
-  /** Qué se cotiza: lo que no tiene precio fijo. */
+  /** Qué se cotiza en esta categoría: lo que no tiene precio fijo. */
   presupuestos: string
   conocimiento: Respuesta[]
-  /** Reglas propias del rubro, además de las de cualquier negocio. */
-  limites: string[]
-  /** Cuándo pasar a una persona, además de los motivos de siempre. */
-  derivar: string[]
-  /** Sugerencias del chat del celular, de a cuatro. */
+  /** Sugerencias para el chat del celular. */
   ejemplos: Ejemplo[]
-  /** Las conversaciones del día con las que abre el panel. */
+  /** Conversaciones de ejemplo con las que abre el panel. */
   guiones: Guion[]
   /** Pedidos de ejemplo para los guiones con `{pedido}`. */
   pedidos: { texto: string; item: { id: string; cantidad: number } }[]
+}
+
+/** El negocio que atiende el agente. El agente es el mismo para cualquier catálogo. */
+export type Negocio = {
+  nombre: string
+  direccion: string
+  telefono: string
+  horario: Horario
+  /** Cada cuántos minutos arranca un horario. */
+  paso: number
+  /** Cuántos de cada recurso hay a la vez: sillones, mesas, elevadores. */
+  recursos: Record<string, number>
+  categorias: Categoria[]
+  /** Políticas que valen para todo el negocio. */
+  conocimiento: Respuesta[]
+  /** Reglas que el agente sigue siempre. */
+  limites: string[]
 }
 
 export const precio = (monto: number) =>

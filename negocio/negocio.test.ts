@@ -6,14 +6,13 @@ import { sembrar } from "./historial"
 import { detectarIdioma, metricas, porHoraDeHoy } from "./metricas"
 import type { EstadoNegocio } from "./modelo"
 import { instrucciones } from "./instrucciones"
-import { RUBROS, rubroDe, type RubroId } from "./rubros"
+import { NEGOCIO, servicios } from "./negocio"
 import { sumarDias, fechaEn } from "@/lib/tiempo"
 import { REGION } from "./config"
 
 // Miércoles 25 de noviembre de 2026, 15:00 en Montevideo (UTC-3).
 const AHORA = Date.parse("2026-11-25T18:00:00Z")
-const vacio = (rubro: RubroId = "barberia"): EstadoNegocio => ({
-  rubro,
+const vacio = (): EstadoNegocio => ({
   ahora: AHORA,
   reservas: [],
   solicitudes: [],
@@ -24,38 +23,30 @@ const vacio = (rubro: RubroId = "barberia"): EstadoNegocio => ({
 })
 const MANANA = sumarDias(fechaEn(AHORA, REGION.zona), 1)
 
-const BARBERIA = rubroDe("barberia")
-const corte = BARBERIA.servicios.find((s) => s.id === "corte")!
+const corte = servicioPorId("corte")!
 
 describe("agenda", () => {
   it("ofrece horarios dentro del horario de atención", () => {
-    const r = horariosLibres(BARBERIA, [], corte, MANANA, AHORA)
-    expect(r.ok && r.libres[0]).toBe("10:00")
+    const r = horariosLibres([], corte, MANANA, AHORA)
+    expect(r.ok && r.libres[0]).toBe("09:00")
     expect(r.ok && r.libres.at(-1)).toBe("19:30")
   })
 
   it("hoy no ofrece horarios que ya pasaron", () => {
-    const r = horariosLibres(
-      BARBERIA,
-      [],
-      corte,
-      fechaEn(AHORA, REGION.zona),
-      AHORA
-    )
+    const r = horariosLibres([], corte, fechaEn(AHORA, REGION.zona), AHORA)
     expect(r.ok && r.libres.every((h) => h >= "16:00")).toBe(true)
   })
 
-  it("el domingo la barbería está cerrada", () => {
-    expect(horariosLibres(BARBERIA, [], corte, "2026-11-29", AHORA)).toEqual({
+  it("el domingo no se atiende lo que sigue el horario del negocio", () => {
+    expect(horariosLibres([], corte, "2026-11-29", AHORA)).toEqual({
       ok: false,
       motivo: "cerrado",
     })
   })
 
-  it("un restaurante ofrece almuerzo y cena, no la tarde", () => {
-    const rubro = rubroDe("restaurante")
-    const mesa = servicioPorId(rubro, "mesa-salon")!
-    const r = horariosLibres(rubro, [], mesa, MANANA, AHORA)
+  it("un servicio con horario propio ofrece almuerzo y cena, no la tarde", () => {
+    const mesa = servicioPorId("mesa-salon")!
+    const r = horariosLibres([], mesa, MANANA, AHORA)
     expect(r.ok && r.libres).toContain("12:00")
     expect(r.ok && r.libres).toContain("22:30")
     expect(r.ok && r.libres).not.toContain("17:00")
@@ -160,24 +151,30 @@ describe("ejecutar", () => {
   })
 })
 
-describe("rubros", () => {
-  it.each(Object.keys(RUBROS) as RubroId[])(
-    "los guiones de %s usan servicios y productos que existen",
-    (id) => {
-      const e = sembrar(vacio(id))
-      const fallas = e.acciones.filter(
-        (a) =>
-          !a.ok &&
-          // Un código que no existe es parte del guion.
-          a.herramienta !== "manage_booking"
-      )
-      expect(fallas.map((a) => a.salida)).toEqual([])
-    }
-  )
+describe("agente general", () => {
+  it("los guiones de ejemplo usan servicios y productos que existen", () => {
+    const e = sembrar(vacio())
+    const fallas = e.acciones.filter(
+      // Un código que no existe es parte de un guion.
+      (a) => !a.ok && a.herramienta !== "manage_booking"
+    )
+    expect(fallas.map((a) => a.salida)).toEqual([])
+  })
+
+  it("las instrucciones no nombran ningún rubro y traen todo el catálogo", () => {
+    const texto = instrucciones({
+      ahora: new Date(AHORA),
+      capacidades: ["agenda", "conocimiento", "pedidos", "derivar"],
+      canal: "chat",
+    })
+    const reglas = texto.slice(0, texto.indexOf("## Catálogo"))
+    for (const palabra of ["barber", "restaurant", "taller", "odontol"])
+      expect(reglas.toLowerCase()).not.toContain(palabra)
+    for (const s of servicios(NEGOCIO)) expect(texto).toContain(`id: ${s.id}`)
+  })
 
   it("las instrucciones solo nombran las herramientas activas", () => {
     const texto = instrucciones({
-      rubro: "taller",
       ahora: new Date(AHORA),
       capacidades: ["agenda", "conocimiento"],
       canal: "voz",
@@ -185,7 +182,7 @@ describe("rubros", () => {
     expect(texto).toContain("check_availability")
     expect(texto).not.toContain("handoff_to_human")
     expect(texto).not.toContain("create_request")
-    expect(texto).toContain(rubroDe("taller").telefono)
+    expect(texto).toContain(NEGOCIO.telefono)
   })
 })
 
@@ -207,7 +204,7 @@ describe("historial y métricas", () => {
     expect(m.conversaciones).toBe(34)
     expect(m.resueltasPorAgente).toBeGreaterThan(0.5)
     expect(m.respuestaMedia).toBeGreaterThan(0)
-    expect(m.idiomas).toEqual(expect.arrayContaining(["es", "en"]))
+    expect(m.idiomas).toEqual(expect.arrayContaining(["es", "en", "pt"]))
     expect(m.minutosDeVoz).toBeGreaterThan(0)
     expect(porHoraDeHoy(e)).toHaveLength(24)
   })

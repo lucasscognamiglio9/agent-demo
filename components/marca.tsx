@@ -1,9 +1,8 @@
 import { cn } from "cn"
 
-import { useRubro } from "@/negocio/store"
+import { NEGOCIO } from "@/negocio/negocio"
 
 export function Marca({ className }: { className?: string }) {
-  const rubro = useRubro()
   return (
     <span
       aria-hidden="true"
@@ -12,7 +11,7 @@ export function Marca({ className }: { className?: string }) {
         className
       )}
     >
-      {rubro.nombre[0]}
+      {NEGOCIO.nombre[0]}
     </span>
   )
 }

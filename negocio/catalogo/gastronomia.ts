@@ -1,28 +1,22 @@
-import type { Rubro } from "../config"
+import type { Categoria, Horario } from "../config"
 import { libre, reserva, solicitud } from "../guion"
 
 const ALMUERZO = ["12:00", "16:00"] as const
 const CENA = ["20:00", "24:00"] as const
 
-export const RESTAURANTE: Rubro = {
-  id: "restaurante",
-  etiqueta: "Restaurante",
-  nombre: "Parrilla La Rambla",
-  descripcion:
-    "Parrilla frente a la rambla de Punta Carretas: almuerzo y cena, para llevar y delivery.",
-  direccion: "Rambla Gandhi 640, Punta Carretas",
-  telefono: "2711 4590",
-  palabra: { una: "reserva", varias: "reservas" },
-  horario: {
-    0: [ALMUERZO],
-    2: [ALMUERZO, CENA],
-    3: [ALMUERZO, CENA],
-    4: [ALMUERZO, CENA],
-    5: [ALMUERZO, CENA],
-    6: [ALMUERZO, CENA],
-  },
-  paso: 30,
-  recursos: { salon: 10, terraza: 4 },
+/** Las mesas siguen el horario de la cocina, no el del resto del negocio. */
+const COCINA: Horario = {
+  0: [ALMUERZO],
+  2: [ALMUERZO, CENA],
+  3: [ALMUERZO, CENA],
+  4: [ALMUERZO, CENA],
+  5: [ALMUERZO, CENA],
+  6: [ALMUERZO, CENA],
+}
+
+export const GASTRONOMIA: Categoria = {
+  id: "gastronomia",
+  nombre: "Gastronomía",
   servicios: [
     {
       id: "mesa-salon",
@@ -32,6 +26,7 @@ export const RESTAURANTE: Rubro = {
       minutos: 90,
       precio: 0,
       recurso: "salon",
+      horario: COCINA,
       personas: { maximo: 10 },
     },
     {
@@ -42,6 +37,7 @@ export const RESTAURANTE: Rubro = {
       minutos: 90,
       precio: 0,
       recurso: "terraza",
+      horario: COCINA,
       personas: { maximo: 6 },
     },
   ],
@@ -81,18 +77,6 @@ export const RESTAURANTE: Rubro = {
     "Eventos en el salón privado, de 15 a 40 personas: cumpleaños, empresas y despedidas.",
   conocimiento: [
     {
-      tema: "Horarios",
-      claves: ["horario", "abren", "cierran", "lunes", "domingo", "noche"],
-      texto:
-        "Martes a sábado de 12 a 16 y de 20 a 24. Domingos solo al mediodía. Lunes, cerrado.",
-    },
-    {
-      tema: "Ubicación",
-      claves: ["dónde", "donde", "dirección", "llegar", "estacionamiento"],
-      texto:
-        "Rambla Gandhi 640, frente al Faro de Punta Carretas. Hay estacionamiento sobre la rambla.",
-    },
-    {
       tema: "Delivery y para llevar",
       claves: ["delivery", "envío", "envio", "llevar", "retiro", "demora"],
       texto:
@@ -112,21 +96,12 @@ export const RESTAURANTE: Rubro = {
         "Hay ensaladas y provoleta para vegetarianos, y la carne y las ensaladas se pueden pedir sin TACC. Avisá de las alergias al reservar.",
     },
     {
-      tema: "Pagos",
-      claves: ["pago", "pagar", "tarjeta", "efectivo", "propina"],
-      texto: "Débito, crédito y efectivo. La propina no está incluida.",
-    },
-    {
       tema: "Reservas",
       claves: ["cancelar", "cambiar", "tarde", "grupo", "niños", "mascota"],
       texto:
         "Guardamos la mesa 15 minutos. Para más de 10 personas es un evento y se cotiza. La terraza acepta mascotas.",
     },
   ],
-  limites: [
-    "Nunca confirmes que un plato es apto para una alergia: decí qué se puede pedir sin TACC y que lo avisen al mozo.",
-  ],
-  derivar: ["Un pedido llegó mal o tarde."],
   ejemplos: [
     {
       icono: "agenda",

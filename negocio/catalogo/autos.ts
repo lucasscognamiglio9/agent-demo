@@ -1,25 +1,9 @@
-import type { Rubro } from "../config"
+import type { Categoria } from "../config"
 import { libre, reserva, solicitud } from "../guion"
 
-export const TALLER: Rubro = {
-  id: "taller",
-  etiqueta: "Taller mecánico",
-  nombre: "Taller Central",
-  descripcion:
-    "Taller mecánico multimarca en La Blanqueada: service, frenos, tren delantero y diagnóstico.",
-  direccion: "Av. Italia 2890, La Blanqueada",
-  telefono: "2480 7713",
-  palabra: { una: "turno", varias: "turnos" },
-  horario: {
-    1: [["08:00", "18:00"]],
-    2: [["08:00", "18:00"]],
-    3: [["08:00", "18:00"]],
-    4: [["08:00", "18:00"]],
-    5: [["08:00", "18:00"]],
-    6: [["08:00", "12:00"]],
-  },
-  paso: 60,
-  recursos: { elevador: 2, alineadora: 1 },
+export const AUTOS: Categoria = {
+  id: "autos",
+  nombre: "Autos",
   servicios: [
     {
       id: "service",
@@ -85,18 +69,6 @@ export const TALLER: Rubro = {
     "Reparaciones: embrague, distribución, suspensión, chapa y pintura, y cualquier trabajo después de un diagnóstico.",
   conocimiento: [
     {
-      tema: "Horarios",
-      claves: ["horario", "abren", "cierran", "sábado", "domingo"],
-      texto:
-        "Lunes a viernes de 8 a 18 y sábados de 8 a 12. Recibimos autos hasta una hora antes del cierre.",
-    },
-    {
-      tema: "Ubicación",
-      claves: ["dónde", "donde", "dirección", "llegar", "dejar"],
-      texto:
-        "Av. Italia 2890, en La Blanqueada. Podés dejar el auto en el portón de Comercio.",
-    },
-    {
       tema: "Cómo funciona",
       claves: [
         "dejar",
@@ -116,24 +88,11 @@ export const TALLER: Rubro = {
         "Los trabajos tienen 3 meses o 5.000 km de garantía, lo primero que llegue.",
     },
     {
-      tema: "Pagos",
-      claves: ["pago", "pagar", "tarjeta", "cuotas", "factura", "rut"],
-      texto:
-        "Débito, crédito hasta 6 cuotas sin recargo y transferencia. Hacemos factura con RUT.",
-    },
-    {
       tema: "Grúa",
       claves: ["grúa", "grua", "no arranca", "quedé", "auxilio"],
       texto:
-        "No tenemos grúa. Si el auto no arranca, llamá a tu seguro y que lo traigan al taller.",
+        "No tenemos grúa. Si el auto no arranca, llamá a tu seguro y que lo traigan.",
     },
-  ],
-  limites: [
-    "No diagnostiques una falla por lo que cuenta el cliente: ofrecé el diagnóstico con escáner o la revisión que corresponda.",
-    "No des precios de reparaciones: se cotizan.",
-  ],
-  derivar: [
-    "El cliente pregunta cómo va el arreglo de su auto: eso lo sabe el equipo.",
   ],
   ejemplos: [
     {
@@ -219,7 +178,7 @@ export const TALLER: Rubro = {
         },
         {
           agente: (d) =>
-            `Listo: service el ${reserva(d).dia} a las ${reserva(d).hora}, código ${reserva(d).codigo}. Dejá el auto en el portón de Comercio y te avisamos por acá cuando esté.`,
+            `Listo: service el ${reserva(d).dia} a las ${reserva(d).hora}, código ${reserva(d).codigo}. Te avisamos por acá cuando esté listo.`,
         },
       ],
     },
@@ -304,7 +263,7 @@ export const TALLER: Rubro = {
         },
         {
           agente: (d) =>
-            `Registré el pedido ${solicitud(d).codigo} por ${solicitud(d).total}, con colocación. Pasá cuando quieras en el horario del taller.`,
+            `Registré el pedido ${solicitud(d).codigo} por ${solicitud(d).total}, con colocación. Pasá cuando quieras en el horario de atención.`,
         },
       ],
     },

@@ -1,59 +1,44 @@
-import type { Rubro } from "../config"
+import type { Categoria } from "../config"
 import { libre, reserva, solicitud } from "../guion"
 
-export const ODONTOLOGIA: Rubro = {
-  id: "odontologia",
-  etiqueta: "Consultorio",
-  nombre: "Consultorio Dental Prado",
-  descripcion:
-    "Consultorio odontológico en el Prado: controles, limpiezas, urgencias y tratamientos.",
-  direccion: "Av. Agraciada 3610, Prado",
-  telefono: "2336 8150",
-  palabra: { una: "turno", varias: "turnos" },
-  horario: {
-    1: [["09:00", "19:00"]],
-    2: [["09:00", "19:00"]],
-    3: [["09:00", "19:00"]],
-    4: [["09:00", "19:00"]],
-    5: [["09:00", "17:00"]],
-  },
-  paso: 30,
-  recursos: { sillon: 2 },
+export const SALUD: Categoria = {
+  id: "salud",
+  nombre: "Salud dental",
   servicios: [
     {
       id: "consulta",
-      nombre: "Consulta y control",
+      nombre: "Consulta odontológica",
       descripcion:
         "Revisión completa con el odontólogo. Es el primer paso para cualquier tratamiento.",
       minutos: 30,
       precio: 1500,
-      recurso: "sillon",
+      recurso: "consultorio",
     },
     {
       id: "limpieza",
-      nombre: "Limpieza",
+      nombre: "Limpieza dental",
       descripcion:
         "Limpieza y pulido, sin anestesia. Se recomienda cada 6 meses.",
       minutos: 60,
       precio: 2200,
-      recurso: "sillon",
+      recurso: "consultorio",
     },
     {
       id: "urgencia",
-      nombre: "Urgencia",
+      nombre: "Urgencia dental",
       descripcion:
         "Para dolor, un diente roto o una pieza que se salió. Se atiende en el día.",
       minutos: 30,
       precio: 1900,
-      recurso: "sillon",
+      recurso: "consultorio",
     },
     {
       id: "blanqueamiento",
-      nombre: "Blanqueamiento",
+      nombre: "Blanqueamiento dental",
       descripcion: "En consultorio, una sesión. Requiere una consulta previa.",
       minutos: 90,
       precio: 9500,
-      recurso: "sillon",
+      recurso: "consultorio",
     },
   ],
   productos: [],
@@ -61,33 +46,10 @@ export const ODONTOLOGIA: Rubro = {
     "Tratamientos: ortodoncia, implantes, coronas y endodoncia. Se cotizan después de una consulta.",
   conocimiento: [
     {
-      tema: "Horarios",
-      claves: ["horario", "abren", "cierran", "sábado", "viernes"],
-      texto:
-        "Lunes a jueves de 9 a 19 y viernes de 9 a 17. Fines de semana, cerrado.",
-    },
-    {
-      tema: "Ubicación",
-      claves: ["dónde", "donde", "dirección", "llegar", "accesible"],
-      texto: "Av. Agraciada 3610, en el Prado, planta baja y con rampa.",
-    },
-    {
       tema: "Mutualistas y seguros",
       claves: ["mutualista", "seguro", "cobertura", "convenio", "reintegro"],
       texto:
         "Somos particulares. Te damos la factura para que pidas el reintegro a tu seguro si lo cubre.",
-    },
-    {
-      tema: "Pagos",
-      claves: ["pago", "pagar", "tarjeta", "cuotas", "financiación"],
-      texto:
-        "Débito, crédito y transferencia. Los tratamientos largos se pagan en hasta 10 cuotas sin recargo.",
-    },
-    {
-      tema: "Cancelar o cambiar",
-      claves: ["cancelar", "cambiar", "reprogramar", "no puedo"],
-      texto:
-        "Avisá con 24 horas de anticipación para cancelar o cambiar el turno.",
     },
     {
       tema: "Niños",
@@ -95,12 +57,6 @@ export const ODONTOLOGIA: Rubro = {
       texto: "Atendemos niños desde los 4 años, con la consulta y control.",
     },
   ],
-  limites: [
-    "No diagnostiques ni recomiendes medicación: eso lo hace el odontólogo en la consulta.",
-    "No des precios de tratamientos: se cotizan después de una consulta.",
-    "Si hay hinchazón en la cara, fiebre, sangrado que no para o un golpe fuerte, ofrecé el primer turno de urgencia del día. Si cuesta respirar o tragar, decí que vaya ya a una emergencia médica.",
-  ],
-  derivar: [],
   ejemplos: [
     {
       icono: "agenda",

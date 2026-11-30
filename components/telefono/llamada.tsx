@@ -41,8 +41,7 @@ export type Llamada = ReturnType<typeof useLlamada>
 
 export function useLlamada({ onTerminar }: { onTerminar: () => void }) {
   const { modeloVoz, voz } = useDemo()
-  const capacidades =
-    useDelNegocio((e) => `${e.rubro}:${e.capacidades.join(",")}`) ?? ""
+  const capacidades = useDelNegocio((e) => e.capacidades.join(",")) ?? ""
   const [fase, setFase] = useState<Fase>("conectando")
   const [silenciado, setSilenciado] = useState(false)
   const [inicio, setInicio] = useState<number>()
@@ -62,7 +61,6 @@ export function useLlamada({ onTerminar }: { onTerminar: () => void }) {
   const sessionConfig = useMemo(
     () => ({
       instructions: instrucciones({
-        rubro: negocio.leer().rubro,
         ahora: new Date(),
         capacidades: negocio.leer().capacidades,
         canal: "voz",

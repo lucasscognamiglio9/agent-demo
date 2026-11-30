@@ -1,24 +1,9 @@
-import type { Rubro } from "../config"
+import type { Categoria } from "../config"
 import { libre, pila, reserva, solicitud } from "../guion"
 
-export const BARBERIA: Rubro = {
-  id: "barberia",
-  etiqueta: "Barbería",
-  nombre: "Barbería Lisboa",
-  descripcion:
-    "Barbería de barrio en Pocitos, Montevideo: corte, barba y color, con turno o sin turno.",
-  direccion: "Benito Blanco 1020, Pocitos",
-  telefono: "099 412 300",
-  palabra: { una: "turno", varias: "turnos" },
-  horario: {
-    2: [["10:00", "20:00"]],
-    3: [["10:00", "20:00"]],
-    4: [["10:00", "20:00"]],
-    5: [["10:00", "20:00"]],
-    6: [["09:00", "18:00"]],
-  },
-  paso: 30,
-  recursos: { sillon: 3 },
+export const BELLEZA: Categoria = {
+  id: "belleza",
+  nombre: "Belleza",
   servicios: [
     {
       id: "corte",
@@ -87,39 +72,16 @@ export const BARBERIA: Rubro = {
     "Servicio a domicilio para novios, despedidas y eventos (desde 3 personas).",
   conocimiento: [
     {
-      tema: "Horarios",
-      claves: ["horario", "abren", "cierran", "lunes", "domingo", "sábado"],
-      texto:
-        "De martes a viernes de 10 a 20 y los sábados de 9 a 18. Domingos y lunes, cerrado.",
-    },
-    {
       tema: "Sin turno",
       claves: ["sin turno", "sin reserva", "paso", "directo", "espera"],
       texto:
         "Atendemos sin turno si hay un sillón libre, pero los turnos tienen prioridad. Entre semana antes de las 13 casi nunca hay espera.",
     },
     {
-      tema: "Ubicación",
-      claves: ["dónde", "donde", "dirección", "llegar", "estacionamiento"],
-      texto:
-        "Benito Blanco 1020, en Pocitos. Hay estacionamiento en la calle y el 121 para en la esquina.",
-    },
-    {
-      tema: "Pagos",
-      claves: ["pago", "pagar", "tarjeta", "efectivo", "transferencia"],
-      texto: "Débito, crédito, transferencia y efectivo.",
-    },
-    {
-      tema: "Cancelar o cambiar",
-      claves: ["cancelar", "cambiar", "reprogramar", "llego tarde", "no puedo"],
-      texto:
-        "Podés cancelar o cambiar el turno hasta 2 horas antes. Si llegás más de 15 minutos tarde, puede que haya que pasarte a otro horario.",
-    },
-    {
       tema: "Productos",
       claves: ["producto", "pomada", "cera", "aceite", "envío", "retiro"],
       texto:
-        "Los productos se retiran en la barbería o te los llevamos en el día dentro de Pocitos y Punta Carretas, sin costo.",
+        "Los productos se retiran en el local o se envían en el día, sin costo desde $ 1.500.",
     },
     {
       tema: "Eventos",
@@ -134,10 +96,6 @@ export const BARBERIA: Rubro = {
       texto:
         "Vamos a domicilio para novios y eventos desde 3 personas. Se cotiza según la cantidad, el lugar y los servicios.",
     },
-  ],
-  limites: [],
-  derivar: [
-    "El cliente quiere un barbero en particular: la agenda no distingue barberos.",
   ],
   ejemplos: [
     {
@@ -265,7 +223,7 @@ export const BARBERIA: Rubro = {
         },
         {
           agente: (d) =>
-            `¡Buenísimo! Registré el pedido ${solicitud(d).codigo} por ${solicitud(d).total}. ¿Lo retirás en la barbería o te lo llevamos?`,
+            `¡Buenísimo! Registré el pedido ${solicitud(d).codigo} por ${solicitud(d).total}. ¿Lo retirás en el local o te lo enviamos?`,
         },
         { cliente: "Paso a buscarlo mañana" },
         { agente: "Perfecto, te lo dejamos separado a tu nombre." },

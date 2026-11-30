@@ -26,8 +26,8 @@ import {
   type Fecha,
 } from "@/lib/tiempo"
 import { servicioPorId } from "@/negocio/agenda"
-import { REGION, type Rubro } from "@/negocio/config"
-import { rubroDe } from "@/negocio/rubros"
+import { REGION, type Horario } from "@/negocio/config"
+import { NEGOCIO } from "@/negocio/negocio"
 import type { EstadoNegocio, Reserva } from "@/negocio/modelo"
 import { CANALES } from "./canal"
 import { Tarjeta } from "./tarjeta"
@@ -43,17 +43,15 @@ function tituloDelDia(fecha: Fecha) {
 }
 
 function Turno({
-  rubro,
   r,
   canal,
   onAbrir,
 }: {
-  rubro: Rubro
   r: Reserva
   canal?: keyof typeof CANALES
   onAbrir?: () => void
 }) {
-  const servicio = servicioPorId(rubro, r.servicio)
+  const servicio = servicioPorId(r.servicio)
   const Icono = canal && CANALES[canal].Icono
   const cancelada = r.estado === "cancelada"
   return (
@@ -103,7 +101,6 @@ export function Agenda({
   estado: EstadoNegocio
   onAbrir: (conversacion: string) => void
 }) {
-  const rubro = rubroDe(estado.rubro)
   const hoy = fechaEn(estado.ahora, REGION.zona)
   const porDia = new Map<string, Reserva[]>()
   for (const r of estado.reservas) {
@@ -118,7 +115,7 @@ export function Agenda({
   const delDia = (porDia.get(dia) ?? []).sort((a, b) =>
     a.hora.localeCompare(b.hora)
   )
-  const tramos = rubro.horario[diaDeSemana(dia) as keyof Rubro["horario"]]
+  const tramos = NEGOCIO.horario[diaDeSemana(dia) as keyof Horario]
   const activas = delDia.filter((r) => r.estado === "confirmada").length
   const canalDe = (id?: string) =>
     estado.conversaciones.find((c) => c.id === id)?.canal
@@ -174,9 +171,7 @@ export function Agenda({
                           )}
                         />
                         {cantidad > 0 && (
-                          <span className="sr-only">
-                            , {cantidad} {rubro.palabra.varias}
-                          </span>
+                          <span className="sr-only">, {cantidad} reservas</span>
                         )}
                       </span>
                     )
@@ -194,7 +189,7 @@ export function Agenda({
           tramos ? (
             <span className="tabular-nums">
               {tramos.map(([a, b]) => `${a}–${b}`).join(" · ")} · {activas}{" "}
-              {activas === 1 ? rubro.palabra.una : rubro.palabra.varias}
+              {activas === 1 ? "reserva" : "reservas"}
             </span>
           ) : (
             "Cerrado"
@@ -206,7 +201,6 @@ export function Agenda({
             {delDia.map((r) => (
               <Turno
                 key={r.codigo}
-                rubro={rubro}
                 r={r}
                 canal={canalDe(r.conversacion)}
                 onAbrir={
@@ -220,7 +214,7 @@ export function Agenda({
         ) : (
           <p className="px-4 py-12 text-center text-[13px] text-ink-2">
             {tramos
-              ? `Sin ${rubro.palabra.varias}. El agente ofrece estos horarios cuando alguien pide.`
+              ? `Sin $reservas. El agente ofrece estos horarios cuando alguien pide.`
               : "Ese día el negocio está cerrado."}
           </p>
         )}
