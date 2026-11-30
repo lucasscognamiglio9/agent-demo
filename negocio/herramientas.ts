@@ -48,6 +48,13 @@ export const esquemas = {
     fecha: fecha.optional().describe("Nueva fecha, solo para reprogramar"),
     hora: hora.optional().describe("Nueva hora, solo para reprogramar"),
   }),
+  search_catalog: z.object({
+    consulta: z
+      .string()
+      .describe(
+        "Lo que busca el cliente, en sus palabras. Vacío para ver todo lo que se ofrece"
+      ),
+  }),
   search_knowledge: z.object({
     consulta: z.string().describe("La pregunta del cliente, en pocas palabras"),
   }),
@@ -88,9 +95,14 @@ export const herramientas = {
       "Consulta, cancela o cambia una reserva por su código. Para cancelar o cambiar, confirmá con el cliente antes. Para cambiar, primero consultá horarios libres.",
     inputSchema: esquemas.manage_booking,
   }),
+  search_catalog: tool({
+    description:
+      "Busca en el catálogo del negocio los servicios y productos que coinciden con lo que pide el cliente. Devuelve id, descripción, duración, precio y si se reserva para grupos. Llamala antes de nombrar, ofrecer, reservar o cotizar cualquier cosa.",
+    inputSchema: esquemas.search_catalog,
+  }),
   search_knowledge: tool({
     description:
-      "Busca en la información del negocio: pagos, cancelaciones, envíos, garantía y otras políticas. Llamala para cualquier pregunta que no esté en los datos del negocio.",
+      "Busca en las políticas del negocio: horarios, pagos, cancelaciones, envíos, garantías y otras preguntas frecuentes.",
     inputSchema: esquemas.search_knowledge,
   }),
   create_request: tool({
@@ -116,19 +128,24 @@ export const CAPACIDADES = [
     id: "agenda",
     nombre: "Agendar turnos y reservas",
     detalle: "Consulta la agenda real y reserva sin superponer horarios",
-    herramientas: ["check_availability", "book_appointment", "manage_booking"],
+    herramientas: [
+      "search_catalog",
+      "check_availability",
+      "book_appointment",
+      "manage_booking",
+    ],
   },
   {
     id: "conocimiento",
     nombre: "Responder preguntas",
     detalle: "Con la información del negocio, sin inventar",
-    herramientas: ["search_knowledge"],
+    herramientas: ["search_catalog", "search_knowledge"],
   },
   {
     id: "pedidos",
     nombre: "Tomar pedidos y presupuestos",
     detalle: "Los deja registrados para que el equipo los siga",
-    herramientas: ["create_request"],
+    herramientas: ["search_catalog", "create_request"],
   },
   {
     id: "derivar",
@@ -167,6 +184,7 @@ export const ETIQUETAS: Record<NombreHerramienta, string> = {
   check_availability: "Consultó la agenda",
   book_appointment: "Confirmó una reserva",
   manage_booking: "Gestionó una reserva",
+  search_catalog: "Buscó en el catálogo",
   search_knowledge: "Buscó en la información",
   create_request: "Registró un pedido",
   handoff_to_human: "Derivó al equipo",

@@ -2,6 +2,7 @@
 
 import { useChat } from "@ai-sdk/react"
 import { ArrowUp, Robot, WarningCircle } from "@phosphor-icons/react"
+import { Button } from "@ui-sdk/react/button"
 import {
   Collapsible,
   CollapsiblePanel,
@@ -172,14 +173,12 @@ export function Hilo({
             className="size-4 shrink-0 text-amber"
           />
           <span className="min-w-0 flex-1 truncate">{c.atencion}</span>
-          <GlassButton
-            size="sm"
-            material="tinted"
+          <Button
+            data-variant="ghost"
             onClick={() => negocio.cambiar(c.id, { resuelta: true })}
-            className="bg-ink text-bg"
           >
             Marcar resuelta
-          </GlassButton>
+          </Button>
         </div>
       )}
 

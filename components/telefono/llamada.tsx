@@ -348,11 +348,14 @@ export function PantallaLlamada({
             <Control texto="Silenciar">
               <GlassButton
                 size="xl"
-                material={silenciado ? "tinted" : "clear"}
+                material="tinted"
                 aria-label="Silenciar"
                 aria-pressed={silenciado}
                 onClick={() => silenciar(!silenciado)}
-                className={cn("w-16 !px-0", silenciado && "bg-ink text-bg")}
+                className={cn(
+                  "w-16 !px-0",
+                  silenciado ? "bg-ink text-bg" : "bg-subtle text-ink"
+                )}
               >
                 <MicrophoneSlash weight="fill" className="!size-7" />
               </GlassButton>
@@ -360,9 +363,10 @@ export function PantallaLlamada({
             <Control texto="Chat">
               <GlassButton
                 size="xl"
+                material="tinted"
                 aria-label="Ver el chat"
                 onClick={onChat}
-                className="w-16 !px-0"
+                className="w-16 bg-subtle !px-0 text-ink"
               >
                 <ChatCircle weight="fill" className="!size-7" />
               </GlassButton>
@@ -384,9 +388,10 @@ export function PantallaLlamada({
             <Control texto="Chat">
               <GlassButton
                 size="xl"
+                material="tinted"
                 aria-label="Volver al chat"
                 onClick={onChat}
-                className="w-16 !px-0"
+                className="w-16 bg-subtle !px-0 text-ink"
               >
                 <ChatCircle weight="fill" className="!size-7" />
               </GlassButton>

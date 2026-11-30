@@ -119,6 +119,29 @@
 }
 
 @layer components {
+  /*
+   * Liquid Glass UI draws these controls itself and only takes behaviour from UI SDK.
+   * UI SDK's default look (web.css) must not paint them: it put a dark track
+   * behind the switches and a border around the segmented controls.
+   */
+  :is(
+    [data-slot="button"][data-glass-host],
+    [data-slot="segmented-control"][data-glass-host],
+    [data-glass-host] > [data-slot="segmented-control-item"],
+    [data-slot="switch"]:has(> canvas)
+  ) {
+    /* web.css sits in the nested ui-sdk layer, so this wins; Liquid Glass's utilities win over this. */
+    width: auto;
+    height: auto;
+    gap: normal;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+  }
+
   :is(
     [data-slot="button"],
     [data-slot="toggle"],

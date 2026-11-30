@@ -161,16 +161,28 @@ describe("agente general", () => {
     expect(fallas.map((a) => a.salida)).toEqual([])
   })
 
-  it("las instrucciones no nombran ningún rubro y traen todo el catálogo", () => {
+  it("las instrucciones no traen el catálogo ni nombran rubros", () => {
     const texto = instrucciones({
       ahora: new Date(AHORA),
       capacidades: ["agenda", "conocimiento", "pedidos", "derivar"],
       canal: "chat",
-    })
-    const reglas = texto.slice(0, texto.indexOf("## Catálogo"))
+    }).toLowerCase()
+    for (const s of servicios(NEGOCIO))
+      expect(texto).not.toContain(s.nombre.toLowerCase())
     for (const palabra of ["barber", "restaurant", "taller", "odontol"])
-      expect(reglas.toLowerCase()).not.toContain(palabra)
-    for (const s of servicios(NEGOCIO)) expect(texto).toContain(`id: ${s.id}`)
+      expect(texto).not.toContain(palabra)
+  })
+
+  it.each([
+    ["me chillan los frenos", "frenos"],
+    ["mesa para 4", "mesa-salon"],
+    ["un corte de pelo", "corte"],
+    ["pomada", "pomada"],
+  ])("el catálogo encuentra %s", (consulta, id) => {
+    const r = ejecutar(vacio(), "c1", "search_catalog", { consulta }, "a")
+    expect(
+      (r.salida as { resultados: { id: string }[] }).resultados.map((x) => x.id)
+    ).toContain(id)
   })
 
   it("las instrucciones solo nombran las herramientas activas", () => {

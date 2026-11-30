@@ -5,6 +5,7 @@ import {
   CalendarDots,
   CircleNotch,
   Headset,
+  MagnifyingGlass,
   Receipt,
   WarningCircle,
 } from "@phosphor-icons/react/ssr"
@@ -18,6 +19,7 @@ export const ICONOS: Record<NombreHerramienta, Icon> = {
   check_availability: CalendarDots,
   book_appointment: CalendarCheck,
   manage_booking: ArrowsClockwise,
+  search_catalog: MagnifyingGlass,
   search_knowledge: BookOpenText,
   create_request: Receipt,
   handoff_to_human: Headset,

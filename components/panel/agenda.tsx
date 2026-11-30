@@ -16,7 +16,6 @@ import {
 import { cn } from "cn"
 import { useState } from "react"
 
-import { GlassButton } from "@/components/liquid-glass"
 import {
   aMinutos,
   deMinutos,
@@ -136,17 +135,13 @@ export function Agenda({
           className="w-full border-0 p-0"
         >
           <div className="flex w-full items-center justify-between gap-2 p-1 pb-3">
-            <GlassButton asChild size="sm" className="w-8 !px-0">
-              <CalendarPrevious aria-label="Mes anterior">
-                <CaretLeft aria-hidden="true" />
-              </CalendarPrevious>
-            </GlassButton>
+            <CalendarPrevious data-variant="ghost" aria-label="Mes anterior">
+              <CaretLeft aria-hidden="true" className="size-4" />
+            </CalendarPrevious>
             <CalendarHeading className="flex-1 text-center text-sm font-medium first-letter:uppercase" />
-            <GlassButton asChild size="sm" className="w-8 !px-0">
-              <CalendarNext aria-label="Mes siguiente">
-                <CaretRight aria-hidden="true" />
-              </CalendarNext>
-            </GlassButton>
+            <CalendarNext data-variant="ghost" aria-label="Mes siguiente">
+              <CaretRight aria-hidden="true" className="size-4" />
+            </CalendarNext>
           </div>
           <CalendarGrid className="w-full">
             <CalendarWeekdays>

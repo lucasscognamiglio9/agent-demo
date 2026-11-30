@@ -65,6 +65,20 @@ export function resumir(
         tono: s?.cancelada ? "alerta" : "exito",
       }
     }
+    case "search_catalog": {
+      const resultados = Array.isArray(s?.resultados)
+        ? (s.resultados as { nombre: string }[])
+        : []
+      return {
+        titulo: resultados.length
+          ? "Encontró en el catálogo"
+          : "No está en el catálogo",
+        detalle: resultados.length
+          ? [resultados.map((r) => r.nombre).join(" · ")]
+          : ["Nada parecido a lo que pidió"],
+        tono: resultados.length ? "info" : "alerta",
+      }
+    }
     case "search_knowledge": {
       const resultados = Array.isArray(s?.resultados)
         ? (s.resultados as { tema: string }[])

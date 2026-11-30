@@ -7,7 +7,7 @@ import {
   type NombreHerramienta,
 } from "./herramientas"
 import type { Accion, EstadoNegocio, Reserva, Resultado } from "./modelo"
-import { NEGOCIO, productos } from "./negocio"
+import { NEGOCIO, productos, servicios } from "./negocio"
 import { fechaCorta, type Fecha } from "@/lib/tiempo"
 
 type Ejecutor<N extends NombreHerramienta> = (
@@ -15,6 +15,19 @@ type Ejecutor<N extends NombreHerramienta> = (
   entrada: EntradaDe<N>,
   conversacion: string
 ) => Resultado
+
+const sinTildes = (texto: string) =>
+  texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+
+/** Palabras que no dicen qué busca el cliente. */
+const VACIAS = new Set(
+  "para con que una uno los las del por como cuanto sale salen quiero queria tienen tenes hay hacen me mi mis necesito puedo algo".split(
+    " "
+  )
+)
 
 const falla = (estado: EstadoNegocio, error: string): Resultado => ({
   estado,
@@ -149,6 +162,71 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
       },
       ok: true,
       salida: { reprogramada: true, ...describir(movida) },
+    }
+  },
+
+  search_catalog(estado, { consulta }) {
+    const items = [
+      ...servicios(NEGOCIO).map((s) => ({
+        tipo: "servicio" as const,
+        id: s.id,
+        nombre: s.nombre,
+        descripcion: s.descripcion,
+        minutos: s.minutos,
+        precio: precioDe(s),
+        grupo: s.personas ? `hasta ${s.personas.maximo} personas` : undefined,
+        horarioPropio: s.horario ? true : undefined,
+      })),
+      ...productos(NEGOCIO).map((p) => ({
+        tipo: "producto" as const,
+        id: p.id,
+        nombre: p.nombre,
+        descripcion: p.descripcion,
+        precio: precio(p.precio),
+      })),
+    ]
+    const cotizables = NEGOCIO.categorias.map((c) => c.presupuestos)
+    const palabras = sinTildes(consulta)
+      .split(/\W+/u)
+      .filter((p) => p.length > 2 && !VACIAS.has(p))
+    if (!palabras.length)
+      return {
+        estado,
+        ok: true,
+        salida: {
+          resultados: items.map(({ tipo, id, nombre }) => ({
+            tipo,
+            id,
+            nombre,
+          })),
+          seCotiza: cotizables,
+        },
+      }
+    const puntuados = items
+      .map((item) => {
+        const texto = sinTildes(`${item.nombre} ${item.descripcion}`)
+        return {
+          item,
+          puntos: palabras.filter((p) => texto.includes(p.slice(0, 5))).length,
+        }
+      })
+      .filter((x) => x.puntos > 0)
+      .sort((a, b) => b.puntos - a.puntos)
+      .slice(0, 5)
+    const cotiza = cotizables.filter((c) =>
+      palabras.some((p) => sinTildes(c).includes(p.slice(0, 5)))
+    )
+    return {
+      estado,
+      ok: true,
+      salida: {
+        resultados: puntuados.map((x) => x.item),
+        seCotiza: cotiza.length ? cotiza : undefined,
+        mensaje:
+          puntuados.length || cotiza.length
+            ? undefined
+            : "No hay nada parecido en el catálogo. Decilo y ofrecé lo que sí hay o pasarlo al equipo.",
+      },
     }
   },
 

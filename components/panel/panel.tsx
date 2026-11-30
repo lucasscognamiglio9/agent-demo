@@ -4,11 +4,13 @@ import { Moon, Sun, X } from "@phosphor-icons/react"
 import {
   Drawer,
   DrawerBackdrop,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerTitle,
 } from "@ui-sdk/react/drawer"
 import { usePreference } from "@ui-sdk/react/preferences"
+import { Toggle } from "@ui-sdk/react/toggle"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs"
 import {
   Toast,
@@ -24,7 +26,7 @@ import {
   LLAMADA_EN_VIVO,
   useDemo,
 } from "@/components/demo/contexto"
-import { GlassButton, GlassCard, GlassLens } from "@/components/liquid-glass"
+import { GlassCard, GlassLens } from "@/components/liquid-glass"
 import { Desplazable } from "@/components/desplazable"
 import { Marca } from "@/components/marca"
 import { esquema } from "@/lib/esquema"
@@ -100,19 +102,19 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
             />
             {m.enVivo ? `${m.enVivo} en vivo` : "Atendiendo"}
           </span>
-          <GlassButton
-            size="md"
+          <Toggle
+            pressed={resolved === "dark"}
+            onPressedChange={(oscuro) => esquema.set(oscuro ? "dark" : "light")}
             aria-label="Tema oscuro"
-            aria-pressed={resolved === "dark"}
-            onClick={() => esquema.set(resolved === "dark" ? "light" : "dark")}
-            className="ml-auto w-10 !px-0"
+            data-variant="ghost"
+            className="ml-auto"
           >
             {resolved === "dark" ? (
-              <Sun aria-hidden="true" />
+              <Sun aria-hidden="true" className="size-4" />
             ) : (
-              <Moon aria-hidden="true" />
+              <Moon aria-hidden="true" className="size-4" />
             )}
-          </GlassButton>
+          </Toggle>
         </div>
 
         {/* Liquid Glass's lens on UI SDK's tabs, set up as its docs say for your own markup. */}
@@ -222,14 +224,9 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
                     {CANALES[enHoja.canal].nombre} · {enHoja.cliente.contacto}
                   </DrawerDescription>
                 </div>
-                <GlassButton
-                  size="sm"
-                  aria-label="Cerrar"
-                  onClick={() => setHojaAbierta(false)}
-                  className="w-8 !px-0"
-                >
-                  <X aria-hidden="true" />
-                </GlassButton>
+                <DrawerClose data-variant="ghost" aria-label="Cerrar">
+                  <X aria-hidden="true" className="size-4" />
+                </DrawerClose>
               </header>
               <Hilo
                 key={enHoja.id}
