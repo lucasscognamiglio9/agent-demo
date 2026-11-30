@@ -13,18 +13,6 @@ export function haceCuanto(at: number, ahora: number) {
   return relativo.format(Math.round(horas / 24), "day")
 }
 
-export function duracionCorta(ms: number | undefined) {
-  if (ms === undefined) return "—"
-  if (ms < 1000) return `${Math.round(ms)} ms`
-  return `${new Intl.NumberFormat("es-UY", { maximumFractionDigits: 1 }).format(ms / 1000)} s`
-}
-
-export const porcentaje = (valor: number) =>
-  new Intl.NumberFormat("es-UY", {
-    style: "percent",
-    maximumFractionDigits: 0,
-  }).format(valor)
-
 export const horaCorta = (at: number) =>
   new Intl.DateTimeFormat("es-UY", {
     hour: "2-digit",

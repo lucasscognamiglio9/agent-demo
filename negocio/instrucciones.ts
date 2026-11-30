@@ -14,7 +14,7 @@ const DIAS = [
 ]
 
 /** "lunes a viernes 09:00 a 20:00; sábado 09:00 a 14:00": los días con el mismo horario, juntos. */
-export function horarioEnTexto(horario: Horario) {
+function horarioEnTexto(horario: Horario) {
   const texto = (i: number) =>
     horario[i as keyof Horario]?.map(([a, b]) => `${a} a ${b}`).join(" y ")
   const grupos: { desde: number; hasta: number; texto: string }[] = []

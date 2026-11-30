@@ -26,7 +26,7 @@ export const tramosDe = (fecha: Fecha, servicio?: Servicio): Tramo[] =>
 export type MotivoCerrado =
   "fecha-invalida" | "pasada" | "muy-lejos" | "cerrado" | "servicio-desconocido"
 
-export function diaReservable(
+function diaReservable(
   fecha: string,
   ahora: number,
   servicio?: Servicio

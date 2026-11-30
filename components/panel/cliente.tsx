@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback } from "@ui-sdk/react/avatar"
-import { cn } from "cn"
+import { cn } from "@/lib/cn"
 
 import { iniciales } from "@/lib/formato"
 import type { Conversacion } from "@/negocio/modelo"
@@ -48,7 +48,7 @@ export function EstadoConversacion({ c }: { c: Conversacion }) {
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full px-2 text-[11px] font-medium",
+        "inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full px-2 text-micro font-medium",
         clase
       )}
     >

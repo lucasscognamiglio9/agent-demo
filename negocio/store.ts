@@ -17,9 +17,11 @@ function emitir(siguiente: EstadoNegocio) {
   for (const o of oyentes) o()
 }
 
-/** Un día de trabajo, con sus conversaciones de ejemplo. */
+let sembrado = false
+
+/** El estado del negocio. El celular no necesita el historial, así que no lo espera. */
 function actual(): EstadoNegocio {
-  estado ??= sembrar({
+  estado ??= {
     ahora: Date.now(),
     reservas: [],
     solicitudes: [],
@@ -27,8 +29,17 @@ function actual(): EstadoNegocio {
     conversaciones: [],
     capacidades: [...TODAS_LAS_CAPACIDADES],
     secuencia: 4820,
-  })
+  }
   return estado
+}
+
+/** El estado con los días de trabajo de ejemplo, que siembra la primera vez que el panel lo pide. */
+function conHistorial(): EstadoNegocio {
+  if (!sembrado) {
+    sembrado = true
+    estado = sembrar(actual())
+  }
+  return actual()
 }
 
 const suscribir = (o: Oyente) => {
@@ -37,7 +48,7 @@ const suscribir = (o: Oyente) => {
 }
 
 export function useNegocio(): EstadoNegocio | null {
-  return useSyncExternalStore(suscribir, actual, () => null)
+  return useSyncExternalStore(suscribir, conHistorial, () => null)
 }
 
 export function useDelNegocio<T>(

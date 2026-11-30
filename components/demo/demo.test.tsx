@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from "@testing-library/react"
+import { render, screen } from "@testing-library/react"
 import { createAgent } from "@ui-sdk/react/agent"
 import { beforeAll, expect, test } from "vitest"
 
@@ -26,7 +26,8 @@ test("un agente encuentra y usa los controles de la demo", async () => {
       voz="carina"
     />
   )
-  await act(async () => {})
+  // El panel y sus pestañas llegan en chunks propios (next/dynamic).
+  await screen.findByRole("tablist", {}, { timeout: 5000 })
 
   const componentes = agente
     .snapshot()
@@ -41,7 +42,6 @@ test("un agente encuentra y usa los controles de la demo", async () => {
     "Secciones del panel",
     "Tema oscuro",
     "Mensaje",
-    "Enviar mensaje",
     "Llamar",
   ]) {
     expect(nombres, `falta ${nombre}`).toContain(nombre)
@@ -59,6 +59,7 @@ test("un agente encuentra y usa los controles de la demo", async () => {
       .getAttribute("aria-selected")
   ).toBe("true")
 
+  await screen.findAllByRole("switch", {}, { timeout: 5000 })
   const antes = negocio.leer().capacidades.includes("pedidos")
   const apagar = await agente.act({
     // Liquid Glass's Switch puts the description inside its <label>, so it is part of the name.

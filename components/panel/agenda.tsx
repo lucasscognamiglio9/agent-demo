@@ -13,7 +13,7 @@ import {
   CalendarWeekdays,
   CalendarWeeks,
 } from "@ui-sdk/react/calendar"
-import { cn } from "cn"
+import { cn } from "@/lib/cn"
 import { useState } from "react"
 
 import {
@@ -83,7 +83,7 @@ function Turno({
             {r.codigo}
           </span>
         </span>
-        <span className="text-[13px] text-ink-2">
+        <span className="text-ui text-ink-2">
           {servicio?.nombre} · {deMinutos(aMinutos(r.hora) + r.minutos)} fin
           {r.personas ? ` · ${r.personas} personas` : ""}
           {cancelada ? " · Cancelada" : ""}
@@ -212,7 +212,7 @@ export function Agenda({
               ))}
             </ol>
           ) : (
-            <p className="m-auto px-4 text-center text-[13px] text-ink-2">
+            <p className="m-auto px-4 text-center text-ui text-ink-2">
               {tramos
                 ? "Sin reservas. El agente ofrece estos horarios cuando alguien pide."
                 : "Ese día el negocio está cerrado."}

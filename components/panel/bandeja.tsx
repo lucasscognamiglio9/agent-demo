@@ -2,7 +2,7 @@
 
 import { Input, InputClear, InputGroup } from "@ui-sdk/react/input"
 import { Listbox, ListboxItem } from "@ui-sdk/react/listbox"
-import { cn } from "cn"
+import { cn } from "@/lib/cn"
 import { useState } from "react"
 
 import { Desplazable } from "@/components/desplazable"
@@ -23,8 +23,7 @@ const PUNTOS = {
   equipo: "bg-blue",
 } as const
 
-export const ultimaActividad = (c: Conversacion) =>
-  c.mensajes.at(-1)?.at ?? c.inicio
+const ultimaActividad = (c: Conversacion) => c.mensajes.at(-1)?.at ?? c.inicio
 
 export function Bandeja({
   estado,
@@ -80,7 +79,7 @@ export function Bandeja({
               <ListboxItem
                 key={c.id}
                 value={c.id}
-                className="h-auto items-start gap-3 rounded-lg px-2.5 py-2.5"
+                className="h-auto items-start gap-3 rounded-lg px-2.5 py-2.5 fila-diferida"
               >
                 <AvatarCliente c={c} className="mt-0.5 size-9" />
                 <span className="min-w-0 flex-1">
@@ -101,7 +100,7 @@ export function Bandeja({
                       {haceCuanto(ultimaActividad(c), estado.ahora)}
                     </span>
                   </span>
-                  <span className="line-clamp-2 text-[13px] leading-snug text-ink-2">
+                  <span className="line-clamp-2 text-ui leading-snug text-ink-2">
                     {ultimo?.autor === "agente" && "Agente: "}
                     {ultimo?.autor === "equipo" && "Equipo: "}
                     {ultimo?.texto}
@@ -112,9 +111,7 @@ export function Bandeja({
           })}
         </Listbox>
         {!lista.length && (
-          <p className="p-6 text-center text-[13px] text-ink-2">
-            Nada por acá.
-          </p>
+          <p className="p-6 text-center text-ui text-ink-2">Nada por acá.</p>
         )}
       </Desplazable>
     </div>

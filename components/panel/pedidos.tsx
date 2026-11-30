@@ -32,7 +32,7 @@ export function Pedidos({
     >
       <ul className="divide-y">
         {lista.map((s) => (
-          <li key={s.codigo}>
+          <li key={s.codigo} className="fila-diferida">
             <Button
               disabled={!s.conversacion}
               onClick={() => s.conversacion && onAbrir(s.conversacion)}
@@ -43,11 +43,11 @@ export function Pedidos({
               <span className="min-w-0">
                 <span className="flex items-center gap-2">
                   <span className="font-medium">{s.nombre}</span>
-                  <span className="rounded-full bg-subtle px-2 py-0.5 text-[11px] text-ink-2">
+                  <span className="rounded-full bg-subtle px-2 py-0.5 text-micro text-ink-2">
                     {TIPOS[s.tipo]}
                   </span>
                 </span>
-                <span className="block truncate text-[13px] text-ink-2">
+                <span className="block truncate text-ui text-ink-2">
                   {s.detalle}
                 </span>
               </span>
@@ -63,7 +63,7 @@ export function Pedidos({
           </li>
         ))}
         {!lista.length && (
-          <li className="px-4 py-12 text-center text-[13px] text-ink-2">
+          <li className="px-4 py-12 text-center text-ui text-ink-2">
             Cuando alguien pida algo por chat o por voz, aparece acá.
           </li>
         )}

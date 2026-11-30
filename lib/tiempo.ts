@@ -30,11 +30,6 @@ export function horaEn(instante: Date | number, zona: string): string {
   return `${p.hour}:${p.minute}`
 }
 
-export function diaDeSemanaEn(instante: Date | number, zona: string): number {
-  const dias = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-  return dias.indexOf(partes(instante, zona).weekday)
-}
-
 // En UTC para no cruzar un cambio de hora.
 export function sumarDias(fecha: Fecha, dias: number): Fecha {
   const d = new Date(`${fecha}T12:00:00Z`)

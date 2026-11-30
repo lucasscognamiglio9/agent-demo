@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@ui-sdk/react/button"
-import { cn } from "cn"
+import { cn } from "@/lib/cn"
 import { useEffect, useState } from "react"
 
 import { ICONOS } from "@/components/accion"
@@ -28,8 +28,8 @@ function Metrica({
 }) {
   return (
     <div className="flex flex-col rounded-xl border bg-bg p-4">
-      <dt className="text-[13px] text-ink-2">{titulo}</dt>
-      <dd className="mt-1.5 text-[28px] leading-none font-semibold tracking-tight tabular-nums">
+      <dt className="text-ui text-ink-2">{titulo}</dt>
+      <dd className="mt-1.5 text-cifra leading-none font-semibold tracking-tight tabular-nums">
         {valor}
       </dd>
       <dd className="mt-2 text-xs text-ink-2">{detalle}</dd>
@@ -86,7 +86,7 @@ function EnVivo({
             <span
               key={m.id}
               className={cn(
-                "line-clamp-2 text-[13px] leading-snug",
+                "line-clamp-2 text-ui leading-snug",
                 m.autor === "cliente" ? "text-ink-2" : "text-ink"
               )}
             >
@@ -94,7 +94,7 @@ function EnVivo({
             </span>
           ))}
           {!ultimos.length && (
-            <span className="text-[13px] text-ink-2">Empezando…</span>
+            <span className="text-ui text-ink-2">Empezando…</span>
           )}
         </span>
         {r && IconoAccion && (
@@ -126,7 +126,7 @@ function Hoy({ estado }: { estado: EstadoNegocio }) {
   const pico = horas.reduce((a, b) => (b.cantidad > a.cantidad ? b : a))
   return (
     <div className="flex flex-col rounded-xl border bg-bg p-4">
-      <dt className="flex justify-between gap-2 text-[13px] text-ink-2">
+      <dt className="flex justify-between gap-2 text-ui text-ink-2">
         Hoy por hora
         {pico.cantidad > 0 && (
           <span className="tabular-nums">
@@ -134,33 +134,35 @@ function Hoy({ estado }: { estado: EstadoNegocio }) {
           </span>
         )}
       </dt>
-      <dd
-        role="img"
-        aria-label={`Conversaciones por hora hoy. Pico a las ${pico.hora} horas, con ${pico.cantidad}.`}
-        className="mt-3 flex flex-1 items-end gap-[2px]"
-      >
-        {horas.map((h) => (
-          <span
-            key={h.hora}
-            title={`${h.hora} h · ${h.cantidad}`}
-            className={cn(
-              "flex-1 origin-bottom rounded-[2px] motion-safe:animate-[crecer_600ms_cubic-bezier(.2,.8,.2,1)_both]",
-              h.futura
-                ? "bg-subtle"
-                : h === pico && h.cantidad
-                  ? "bg-blue"
-                  : h.cantidad
-                    ? "bg-blue/35"
-                    : "bg-line"
-            )}
-            style={{
-              height: `${h.cantidad ? Math.max(10, (h.cantidad / maximo) * 100) : 4}%`,
-              animationDelay: `${h.hora * 15}ms`,
-            }}
-          />
-        ))}
+      <dd className="mt-3 flex flex-1">
+        <div
+          role="img"
+          aria-label={`Conversaciones por hora hoy. Pico a las ${pico.hora} horas, con ${pico.cantidad}.`}
+          className="flex flex-1 items-end gap-[2px]"
+        >
+          {horas.map((h) => (
+            <span
+              key={h.hora}
+              title={`${h.hora} h · ${h.cantidad}`}
+              className={cn(
+                "flex-1 origin-bottom rounded-xs motion-safe:animate-[crecer_600ms_cubic-bezier(.2,.8,.2,1)_both]",
+                h.futura
+                  ? "bg-subtle"
+                  : h === pico && h.cantidad
+                    ? "bg-blue"
+                    : h.cantidad
+                      ? "bg-blue/35"
+                      : "bg-line"
+              )}
+              style={{
+                height: `${h.cantidad ? Math.max(10, (h.cantidad / maximo) * 100) : 4}%`,
+                animationDelay: `${h.hora * 15}ms`,
+              }}
+            />
+          ))}
+        </div>
       </dd>
-      <dd className="mt-1.5 flex justify-between font-mono text-[10px] text-ink-2 tabular-nums">
+      <dd className="mt-1.5 flex justify-between font-mono text-micro text-ink-2 tabular-nums">
         <span>00</span>
         <span>12</span>
         <span>23</span>

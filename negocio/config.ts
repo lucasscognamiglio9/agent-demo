@@ -37,7 +37,7 @@ export type Producto = {
   precio: number
 }
 
-export type Respuesta = { tema: string; claves: string[]; texto: string }
+type Respuesta = { tema: string; claves: string[]; texto: string }
 
 export type Ejemplo = {
   icono: "agenda" | "pedido" | "presupuesto" | "consulta" | "persona"

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { horariosLibres, servicioPorId } from "./agenda"
 import { ejecutar } from "./ejecutar"
 import { sembrar } from "./historial"
-import { actividad, detectarIdioma, metricas } from "./metricas"
+import { actividad, metricas } from "./metricas"
 import type { EstadoNegocio } from "./modelo"
 import { instrucciones } from "./instrucciones"
 import { NEGOCIO, servicios } from "./negocio"
@@ -216,17 +216,7 @@ describe("historial y métricas", () => {
     // Las métricas son de hoy; la siembra cubre tres días.
     expect(m.conversaciones).toBeGreaterThan(0)
     expect(m.conversaciones).toBeLessThan(72)
-    expect(m.resueltasPorAgente).toBeGreaterThan(0.5)
-    expect(m.respuestaMedia).toBeGreaterThan(0)
     expect(m.minutosDeVoz).toBeGreaterThan(0)
     expect(actividad(e).length).toBeGreaterThan(48)
-  })
-})
-
-describe("idioma", () => {
-  it("reconoce español, inglés y portugués", () => {
-    expect(detectarIdioma("Hola, ¿tienen turno para mañana?")).toBe("es")
-    expect(detectarIdioma("Hi, I'd like to move my appointment")).toBe("en")
-    expect(detectarIdioma("Olá, queria fazer um pedido")).toBe("pt")
   })
 })

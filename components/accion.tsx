@@ -10,7 +10,7 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react/ssr"
 import type { Icon } from "@phosphor-icons/react"
-import { cn } from "cn"
+import { cn } from "@/lib/cn"
 
 import type { NombreHerramienta } from "@/negocio/herramientas"
 import { resumir } from "@/negocio/resumen"
@@ -47,7 +47,7 @@ export function TarjetaAccion({
     return (
       <div
         className={cn(
-          "flex items-center gap-2 bg-subtle px-3.5 py-2.5 text-[13px] text-ink-2",
+          "flex items-center gap-2 bg-subtle px-3.5 py-2.5 text-ui text-ink-2",
           className
         )}
       >
@@ -59,7 +59,7 @@ export function TarjetaAccion({
   const r = resumir(herramienta, salida)
   const Icono = r.tono === "error" ? WarningCircle : ICONOS[herramienta]
   return (
-    <div className={cn("bg-subtle px-3.5 py-3 text-[13px]", className)}>
+    <div className={cn("bg-subtle px-3.5 py-3 text-ui", className)}>
       <div className="flex items-center gap-2">
         <Icono weight="fill" className={cn("size-4 shrink-0", TONOS[r.tono])} />
         <span className="font-medium">{r.titulo}</span>

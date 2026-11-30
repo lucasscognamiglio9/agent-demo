@@ -8,11 +8,12 @@ import {
   Phone,
   PhoneDisconnect,
 } from "@phosphor-icons/react"
-import { cn } from "cn"
+import { cn } from "@/lib/cn"
+import dynamic from "next/dynamic"
 import { useEffect, useMemo, useRef, useState } from "react"
 
 import { TarjetaAccion } from "@/components/accion"
-import { Persona, type PersonaState } from "@/components/ai-elements/persona"
+import type { PersonaState } from "@/components/ai-elements/persona"
 import { avisar } from "@/components/demo/avisos"
 import { GlassButton, GlassCard } from "@/components/liquid-glass"
 import {
@@ -217,6 +218,15 @@ function Duracion({ inicio }: { inicio: number }) {
   )
 }
 
+// El orb (Rive, ~400 KB) baja recién cuando se abre la llamada.
+const Persona = dynamic(
+  () => import("@/components/ai-elements/persona").then((m) => m.Persona),
+  {
+    ssr: false,
+    loading: () => <span className="size-56 rounded-full bg-subtle" />,
+  }
+)
+
 const PERSONA: Record<Fase, PersonaState> = {
   conectando: "thinking",
   escuchando: "listening",
@@ -244,11 +254,9 @@ function Control({
 
 export function PantallaLlamada({
   llamada,
-  visible,
   onChat,
 }: {
   llamada: Llamada
-  visible: boolean
   onChat: () => void
 }) {
   const { voz } = useDemo()
@@ -300,9 +308,7 @@ export function PantallaLlamada({
       </header>
 
       <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6">
-        {visible && (
-          <Persona state={estado} variant="obsidian" className="size-56" />
-        )}
+        <Persona state={estado} variant="obsidian" className="size-56" />
         <div className="flex min-h-28 flex-col items-center gap-2 text-center">
           <p role="status" className="text-sm font-medium text-ink-2">
             {falla ?? (enLlamada ? ETIQUETAS[momento] : "")}
@@ -310,7 +316,7 @@ export function PantallaLlamada({
           <p
             aria-live="polite"
             key={ultimo?.id ?? desde}
-            className="line-clamp-3 max-w-72 text-[17px] leading-snug text-pretty motion-safe:animate-[aparecer_300ms_ease-out]"
+            className="line-clamp-3 max-w-72 text-destacado leading-snug text-pretty motion-safe:animate-[aparecer_300ms_ease-out]"
           >
             {ultimo
               ? textoDe(ultimo)
@@ -377,7 +383,7 @@ export function PantallaLlamada({
                 material="tinted"
                 aria-label="Cortar"
                 onClick={() => cortar()}
-                className="w-16 bg-[#ff3b30] !px-0 text-white"
+                className="w-16 bg-colgar !px-0 text-white"
               >
                 <PhoneDisconnect weight="fill" className="!size-8" />
               </GlassButton>
@@ -402,7 +408,7 @@ export function PantallaLlamada({
                 material="tinted"
                 aria-label="Llamar de nuevo"
                 onClick={() => void iniciar()}
-                className="w-16 bg-[#34c759] !px-0 text-white"
+                className="w-16 bg-llamar !px-0 text-white"
               >
                 <Phone weight="fill" className="!size-7" />
               </GlassButton>

@@ -13,7 +13,7 @@ import {
 } from "@phosphor-icons/react"
 import { Button } from "@ui-sdk/react/button"
 import { Input } from "@ui-sdk/react/input"
-import { cn } from "cn"
+import { cn } from "@/lib/cn"
 import { useState } from "react"
 
 import { TarjetaAccion } from "@/components/accion"
@@ -93,7 +93,7 @@ function Escribiendo() {
   return (
     <li
       aria-label="Escribiendo"
-      className="flex w-fit gap-1 rounded-[20px] rounded-bl-md bg-subtle px-4 py-3"
+      className="flex w-fit gap-1 rounded-burbuja rounded-bl-md bg-subtle px-4 py-3"
     >
       {[0, 150, 300].map((retraso) => (
         <span
@@ -127,12 +127,12 @@ function Burbuja({ mensaje }: { mensaje: MensajeUI }) {
         />
       ))}
       {texto && autor === "equipo" && (
-        <span className="px-3 text-[11px] text-ink-2">Equipo</span>
+        <span className="px-3 text-micro text-ink-2">Equipo</span>
       )}
       {texto && (
         <p
           className={cn(
-            "max-w-[80%] rounded-[20px] px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap",
+            "max-w-[80%] rounded-burbuja px-3.5 py-2 text-cuerpo leading-snug whitespace-pre-wrap",
             propio ? "rounded-br-md bg-ink text-bg" : "rounded-bl-md bg-subtle",
             autor === "equipo" && "ring-1 ring-ink"
           )}
@@ -287,19 +287,21 @@ export function ChatDelCelular({
                 : "pointer-events-none w-0 overflow-hidden opacity-0"
             )}
           >
-            <GlassButton
-              type="submit"
-              material="tinted"
-              size="lg"
-              aria-label="Enviar mensaje"
-              disabled={!borrador.trim()}
-              tabIndex={escribiendoAca || borrador ? 0 : -1}
-              // Tocar el botón no saca el foco del campo antes del click.
-              onPointerDown={(e) => e.preventDefault()}
-              className="pointer-events-auto w-12 bg-ink !px-0 text-bg"
-            >
-              <ArrowUp weight="bold" />
-            </GlassButton>
+            {/* Se monta al escribir: el vidrio no se dibuja mientras no se ve. */}
+            {(escribiendoAca || borrador) && (
+              <GlassButton
+                type="submit"
+                material="tinted"
+                size="lg"
+                aria-label="Enviar mensaje"
+                disabled={!borrador.trim()}
+                // Tocar el botón no saca el foco del campo antes del click.
+                onPointerDown={(e) => e.preventDefault()}
+                className="pointer-events-auto w-12 bg-ink !px-0 text-bg"
+              >
+                <ArrowUp weight="bold" />
+              </GlassButton>
+            )}
           </div>
         </form>
       </div>

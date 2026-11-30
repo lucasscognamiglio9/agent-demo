@@ -70,7 +70,7 @@ export function Capacidades({ estado }: { estado: EstadoNegocio }) {
             {c.servicios.map((s) => (
               <li
                 key={s.id}
-                className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-4 py-3 text-[13px]"
+                className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-4 py-3 text-ui"
               >
                 <span className="font-medium">{s.nombre}</span>
                 <span className="text-right tabular-nums">{precioDe(s)}</span>
@@ -83,7 +83,7 @@ export function Capacidades({ estado }: { estado: EstadoNegocio }) {
             {c.productos.map((p) => (
               <li
                 key={p.id}
-                className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-4 py-3 text-[13px]"
+                className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-4 py-3 text-ui"
               >
                 <span className="font-medium">{p.nombre}</span>
                 <span className="text-right tabular-nums">
@@ -92,7 +92,7 @@ export function Capacidades({ estado }: { estado: EstadoNegocio }) {
                 <span className="col-span-2 text-ink-2">{p.descripcion}</span>
               </li>
             ))}
-            <li className="px-4 py-3 text-[13px]">
+            <li className="px-4 py-3 text-ui">
               <span className="font-medium">Se cotiza</span>
               <p className="text-ink-2">{c.presupuestos}</p>
             </li>
@@ -103,7 +103,7 @@ export function Capacidades({ estado }: { estado: EstadoNegocio }) {
             {modelos.map(([titulo, valor]) => (
               <div
                 key={titulo}
-                className="flex justify-between gap-4 px-4 py-3 text-[13px]"
+                className="flex justify-between gap-4 px-4 py-3 text-ui"
               >
                 <dt className="text-ink-2">{titulo}</dt>
                 <dd className="font-mono text-xs">{valor}</dd>

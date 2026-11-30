@@ -18,7 +18,8 @@ import {
   ToastRegion,
   ToastTitle,
 } from "@ui-sdk/react/toast"
-import { useRef, useState } from "react"
+import dynamic from "next/dynamic"
+import { useId, useRef, useState } from "react"
 
 import {
   CHAT_EN_VIVO,
@@ -26,18 +27,32 @@ import {
   useDemo,
 } from "@/components/demo/contexto"
 import { GlassCard, GlassLens } from "@/components/liquid-glass"
-import { Desplazable } from "@/components/desplazable"
 import { esquema } from "@/lib/esquema"
 import { metricas } from "@/negocio/metricas"
 import type { EstadoNegocio } from "@/negocio/modelo"
-import { Agenda } from "./agenda"
 import { Bandeja } from "./bandeja"
-import { Capacidades } from "./capacidades"
 import { CANALES } from "./canal"
 import { AvatarCliente, EstadoConversacion } from "./cliente"
 import { Hilo } from "./hilo"
-import { Pedidos } from "./pedidos"
+import { EsqueletoAgenda, EsqueletoCapacidades } from "./esqueletos"
 import { Resumen } from "./resumen"
+
+// Las pestañas que no se ven al abrir llegan en su propio chunk, cuando se eligen.
+const cargarAgenda = () => import("./agenda-y-pedidos")
+const cargarCapacidades = () => import("./capacidades")
+const AgendaYPedidos = dynamic(
+  () => cargarAgenda().then((m) => m.AgendaYPedidos),
+  { loading: EsqueletoAgenda }
+)
+const Capacidades = dynamic(
+  () => cargarCapacidades().then((m) => m.Capacidades),
+  { loading: EsqueletoCapacidades }
+)
+/** Al pasar por la pestaña, su código ya empieza a bajar. */
+const PRECARGA: Partial<Record<string, () => Promise<unknown>>> = {
+  "Agenda y pedidos": cargarAgenda,
+  Capacidades: cargarCapacidades,
+}
 
 const PESTANAS = ["Resumen", "Agenda y pedidos", "Capacidades"] as const
 type Pestana = (typeof PESTANAS)[number]
@@ -59,6 +74,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
   const [hoja, setHoja] = useState<string>()
   const [hojaAbierta, setHojaAbierta] = useState(false)
   const conversaciones = useRef<HTMLElement>(null)
+  const idDescripcion = useId()
   const m = metricas(estado)
   const conversacion =
     estado.conversaciones.find(
@@ -90,11 +106,14 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
             <TabsTab
               key={p}
               value={p}
-              aria-label={
+              // El número se lee con la pestaña; qué significa, como descripción.
+              aria-describedby={
                 p === "Resumen" && m.requierenAtencion > 0
-                  ? `${p}, ${m.requierenAtencion} esperan al equipo`
+                  ? idDescripcion
                   : undefined
               }
+              onPointerEnter={() => void PRECARGA[p]?.()}
+              onFocus={() => void PRECARGA[p]?.()}
               className="gap-1.5 [[data-glass-traveling]_&[data-selected]]:text-ink-2"
             >
               {p === pestana && (
@@ -106,16 +125,17 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
               )}
               <span className="relative z-20">{p}</span>
               {p === "Resumen" && m.requierenAtencion > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="relative z-20 grid h-4 min-w-4 place-items-center rounded-full bg-amber px-1 text-[10px] font-semibold text-white tabular-nums"
-                >
+                <span className="relative z-20 grid h-4 min-w-4 place-items-center rounded-full bg-amber px-1 text-micro font-semibold text-white tabular-nums">
                   {m.requierenAtencion}
                 </span>
               )}
             </TabsTab>
           ))}
         </TabsList>
+        {/* Fuera de la lista: el lente de vidrio no lo pinta. */}
+        <span id={idDescripcion} hidden>
+          esperan al equipo
+        </span>
         <Toggle
           pressed={resolved === "dark"}
           onPressedChange={(oscuro) => esquema.set(oscuro ? "dark" : "light")}
@@ -167,17 +187,14 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
           </section>
         </Resumen>
       </TabsPanel>
-      {/* Lo que el agente dejó agendado y lo que dejó registrado, en una sola vista. */}
+      {/* Solo se monta la pestaña elegida: las otras no cargan su código ni su vidrio. */}
       <TabsPanel value="Agenda y pedidos">
-        <Desplazable nombre="Agenda y pedidos">
-          <div className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
-            <Agenda estado={estado} onAbrir={abrir} />
-            <Pedidos estado={estado} onAbrir={abrir} />
-          </div>
-        </Desplazable>
+        {pestana === "Agenda y pedidos" && (
+          <AgendaYPedidos estado={estado} onAbrir={abrir} />
+        )}
       </TabsPanel>
       <TabsPanel value="Capacidades">
-        <Capacidades estado={estado} />
+        {pestana === "Capacidades" && <Capacidades estado={estado} />}
       </TabsPanel>
 
       <Drawer

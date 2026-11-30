@@ -117,7 +117,7 @@ export const herramientas = {
   }),
 }
 
-export type Herramientas = typeof herramientas
+type Herramientas = typeof herramientas
 export type NombreHerramienta = keyof Herramientas
 export type EntradaDe<N extends NombreHerramienta> = z.infer<
   (typeof esquemas)[N]
@@ -178,16 +178,6 @@ export function herramientasDe(activas: ReadonlyArray<Capacidad>) {
       nombres.has(n as NombreHerramienta)
     )
   ) as Partial<Herramientas>
-}
-
-export const ETIQUETAS: Record<NombreHerramienta, string> = {
-  check_availability: "Consultó la agenda",
-  book_appointment: "Confirmó una reserva",
-  manage_booking: "Gestionó una reserva",
-  search_catalog: "Buscó en el catálogo",
-  search_knowledge: "Buscó en la información",
-  create_request: "Registró un pedido",
-  handoff_to_human: "Derivó al equipo",
 }
 
 export const esHerramienta = (nombre: string): nombre is NombreHerramienta =>

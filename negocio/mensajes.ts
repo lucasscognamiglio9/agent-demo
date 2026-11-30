@@ -3,7 +3,7 @@ import { isToolUIPart, getToolName, type UIMessage } from "ai"
 import { esHerramienta, type NombreHerramienta } from "./herramientas"
 import type { Autor, Mensaje } from "./modelo"
 
-export type Metadatos = { autor?: Autor }
+type Metadatos = { autor?: Autor }
 
 export type MensajeUI = UIMessage<Metadatos>
 

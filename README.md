@@ -10,16 +10,16 @@ Un agente que atiende a los clientes de un negocio por chat y por voz, y el pane
 
 ```bash
 pnpm install
-cp .env.example .env.local   # poné AI_GATEWAY_API_KEY
+cp .env.example .env.local   # GOOGLE_GENERATIVE_AI_API_KEY y AI_GATEWAY_API_KEY
 pnpm dev
 ```
 
 Para que tu agente de código use ui-sdk como corresponde, instalale su skill: `npx skills@latest add vercel-labs/ui --skill ui-sdk`.
 
-La única credencial es la de [Vercel AI Gateway](https://vercel.com/docs/ai-gateway), que da créditos gratis cada 30 días. En un deploy de Vercel no hace falta: el Gateway toma la identidad del proyecto (OIDC).
+Hacen falta dos claves: la de la API de Gemini para el chat ([gratis en AI Studio](https://aistudio.google.com/apikey)) y la de [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) para la voz, que pide secretos de un solo uso.
 
 - `/`: la demo.
-- `/persona`: los cinco estados del orb lado a lado.
+- `/llms.txt`: qué es el sitio y qué puede hacer el agente, para otros agentes ([llmstxt.org](https://llmstxt.org)). También hay `robots.txt`, `sitemap.xml` y `manifest.webmanifest`, generados con las convenciones de metadatos de Next.
 
 ## Cómo está hecho
 
@@ -38,6 +38,15 @@ Las instrucciones (`negocio/instrucciones.ts`) siguen la [guía de prompts de Gr
 ## Grabar el video
 
 Ventana de 1440 × 900, tema claro, y permiso de micrófono para la llamada. Un recorrido que muestra todo en un minuto: pedir un turno por chat, llamar y pedir otro por voz, tomar el control de la conversación desde el panel y responder como negocio.
+
+## Rendimiento
+
+- El panel solo existe en escritorio: llega en su propio chunk (`next/dynamic`) y en un celular no se descarga. En escritorio empieza a bajar apenas carga la página.
+- Las pestañas Agenda y pedidos y Capacidades se montan al elegirlas, con un esqueleto mientras llega su código (`components/panel/esqueletos.tsx`); pasar el puntero por la pestaña ya lo precarga.
+- El orb (Rive) y la pantalla de llamada se cargan al abrir la llamada.
+- Las conversaciones de ejemplo se siembran recién cuando el panel las pide.
+- Las listas largas usan `content-visibility` (`fila-diferida` en `app/globals.css`).
+- El vidrio dibuja con WebGL2. En una máquina sin GPU (como el Chrome sin GPU que usa Lighthouse en un servidor) cada vidrio cuesta decenas de milisegundos al cargar; con GPU es casi gratis.
 
 ## Verificar
 

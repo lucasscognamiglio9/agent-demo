@@ -23,6 +23,26 @@
   --color-green: var(--verde);
   --color-amber: var(--ambar);
   --color-red: var(--ui-destructive);
+  /* Los colores de los botones de llamada del iPhone. */
+  --color-llamar: #34c759;
+  --color-colgar: #ff3b30;
+
+  /* Escala de texto: Tailwind (xs 12, sm 14, lg 18) más estos pasos. */
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.25rem;
+  --text-cuerpo: 0.9375rem;
+  --text-cuerpo--line-height: 1.375rem;
+  --text-destacado: 1.0625rem;
+  --text-destacado--line-height: 1.5rem;
+  --text-cifra: 1.75rem;
+  --text-cifra--line-height: 1;
+
+  /* Radios propios: burbujas de mensajes y el marco del celular. */
+  --radius-burbuja: 1.25rem;
+  --radius-telefono: 3.5rem;
+  --radius-pantalla: 2.8125rem;
 }
 
 :root {
@@ -42,8 +62,9 @@
   --ui-ring-border: light-dark(oklch(0.55 0.22 256), oklch(0.65 0.19 256));
   --pagina: light-dark(oklch(0.985 0 0), oklch(0 0 0));
   --azul: light-dark(oklch(0.55 0.22 256), oklch(0.65 0.19 256));
-  --verde: light-dark(oklch(0.55 0.15 150), oklch(0.72 0.17 150));
-  --ambar: light-dark(oklch(0.6 0.14 70), oklch(0.8 0.14 80));
+  /* En claro, lo bastante oscuros para texto sobre su propio tinte (4,5:1, WCAG AA). */
+  --verde: light-dark(oklch(0.5 0.13 150), oklch(0.72 0.17 150));
+  --ambar: light-dark(oklch(0.52 0.12 65), oklch(0.8 0.14 80));
 }
 
 :root,
@@ -68,6 +89,12 @@
   --ui-radius: 999px;
   --ui-spacing: 0.3125rem;
   --ui-font-size: 0.9375rem;
+}
+
+/* Filas de listas largas: el navegador no las dibuja hasta que se acercan a la vista. */
+@utility fila-diferida {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 4.75rem;
 }
 
 @keyframes aparecer {

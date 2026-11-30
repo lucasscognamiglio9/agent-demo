@@ -7,7 +7,7 @@ export type Datos = Record<string, unknown>
 /** Con qué arranca cada guion: el cliente, una fecha abierta y lo que guardaron los pasos anteriores. */
 export type Contexto = { nombre: string; fecha: Fecha; datos: Datos }
 
-export type Paso =
+type Paso =
   | { cliente: string | ((d: Datos) => string) }
   | { agente: string | ((d: Datos) => string) }
   | {

@@ -1,14 +1,29 @@
 "use client"
 
-import { Panel } from "@/components/panel/panel"
+import dynamic from "next/dynamic"
+
+import { EsqueletoPanel } from "@/components/panel/esqueletos"
 import { Telefono } from "@/components/telefono/telefono"
-import { useEsEscritorio } from "@/lib/pantalla"
+import { PANTALLA_DE_ESCRITORIO, useEsEscritorio } from "@/lib/pantalla"
 import { useNegocio } from "@/negocio/store"
 import { ProveedorDemo } from "./contexto"
 
+// El panel solo existe en escritorio: en un celular su código ni se descarga. En escritorio
+// empieza a bajar apenas carga este módulo, en paralelo con el resto.
+const cargarPanel = () => import("@/components/panel/panel")
+if (
+  typeof window !== "undefined" &&
+  window.matchMedia(PANTALLA_DE_ESCRITORIO).matches
+)
+  void cargarPanel()
+const Panel = dynamic(() => cargarPanel().then((m) => m.Panel), {
+  loading: EsqueletoPanel,
+})
+
 function PanelDelNegocio() {
   const estado = useNegocio()
-  return estado ? <Panel estado={estado} /> : null
+  // El estado se arma en el navegador: hasta entonces, el esqueleto del panel.
+  return estado ? <Panel estado={estado} /> : <EsqueletoPanel />
 }
 
 export function Demo(props: {

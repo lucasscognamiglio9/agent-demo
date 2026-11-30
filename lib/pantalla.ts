@@ -2,10 +2,11 @@
 
 import { useSyncExternalStore } from "react"
 
-const ESCRITORIO = "(min-width: 1024px)"
+/** La misma que `lg` de Tailwind: desde acá se ve el panel junto al celular. */
+export const PANTALLA_DE_ESCRITORIO = "(min-width: 1024px)"
 
 function suscribir(avisar: () => void) {
-  const consulta = window.matchMedia(ESCRITORIO)
+  const consulta = window.matchMedia(PANTALLA_DE_ESCRITORIO)
   consulta.addEventListener("change", avisar)
   return () => consulta.removeEventListener("change", avisar)
 }
@@ -13,7 +14,7 @@ function suscribir(avisar: () => void) {
 export function useEsEscritorio() {
   return useSyncExternalStore(
     suscribir,
-    () => window.matchMedia(ESCRITORIO).matches,
+    () => window.matchMedia(PANTALLA_DE_ESCRITORIO).matches,
     () => true
   )
 }

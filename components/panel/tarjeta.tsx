@@ -1,4 +1,4 @@
-import { cn } from "cn"
+import { cn } from "@/lib/cn"
 
 export function Tarjeta({
   titulo,
@@ -19,7 +19,7 @@ export function Tarjeta({
         <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b px-4">
           <h2 className="text-sm font-medium">{titulo}</h2>
           {extra && (
-            <div className="flex items-center gap-2 text-[13px] text-ink-2">
+            <div className="flex items-center gap-2 text-ui text-ink-2">
               {extra}
             </div>
           )}
