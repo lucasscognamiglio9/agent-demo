@@ -18,7 +18,6 @@ import {
   ToastRegion,
   ToastTitle,
 } from "@ui-sdk/react/toast"
-import { cn } from "cn"
 import { useState } from "react"
 
 import {
@@ -28,11 +27,9 @@ import {
 } from "@/components/demo/contexto"
 import { GlassCard, GlassLens } from "@/components/liquid-glass"
 import { Desplazable } from "@/components/desplazable"
-import { Marca } from "@/components/marca"
 import { esquema } from "@/lib/esquema"
 import { metricas } from "@/negocio/metricas"
 import type { EstadoNegocio } from "@/negocio/modelo"
-import { NEGOCIO } from "@/negocio/negocio"
 import { Agenda } from "./agenda"
 import { Bandeja } from "./bandeja"
 import { Capacidades } from "./capacidades"
@@ -84,39 +81,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
       onValueChange={(v) => v && setPestana(v as Pestana)}
       className="flex h-full min-h-0 flex-col bg-page"
     >
-      <header className="shrink-0 border-b bg-bg px-6 pb-3">
-        <div className="flex h-14 min-w-0 items-center gap-3">
-          <Marca className="size-6 rounded-full text-xs" />
-          <span className="truncate text-sm font-medium">{NEGOCIO.nombre}</span>
-          <span aria-hidden="true" className="text-line-strong">
-            /
-          </span>
-          <span className="text-sm font-medium">Agente</span>
-          <span className="flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-xs whitespace-nowrap text-ink-2">
-            <span
-              aria-hidden="true"
-              className={cn(
-                "size-1.5 rounded-full bg-green",
-                m.enVivo && "motion-safe:animate-pulse"
-              )}
-            />
-            {m.enVivo ? `${m.enVivo} en vivo` : "Atendiendo"}
-          </span>
-          <Toggle
-            pressed={resolved === "dark"}
-            onPressedChange={(oscuro) => esquema.set(oscuro ? "dark" : "light")}
-            aria-label="Tema oscuro"
-            data-variant="ghost"
-            className="ml-auto"
-          >
-            {resolved === "dark" ? (
-              <Sun aria-hidden="true" className="size-4" />
-            ) : (
-              <Moon aria-hidden="true" className="size-4" />
-            )}
-          </Toggle>
-        </div>
-
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-bg px-6">
         {/* Liquid Glass's lens on UI SDK's tabs, set up as its docs say for your own markup. */}
         <TabsList
           aria-label="Secciones del panel"
@@ -129,6 +94,11 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
             <TabsTab
               key={p}
               value={p}
+              aria-label={
+                p === "Conversaciones" && m.requierenAtencion > 0
+                  ? `${p}, ${m.requierenAtencion} esperan al equipo`
+                  : undefined
+              }
               className="gap-1.5 [[data-glass-traveling]_&[data-selected]]:text-ink-2"
             >
               {p === pestana && (
@@ -140,21 +110,29 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
               )}
               <span className="relative z-20">{p}</span>
               {p === "Conversaciones" && m.requierenAtencion > 0 && (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className="relative z-20 grid h-4 min-w-4 place-items-center rounded-full bg-amber px-1 text-[10px] font-semibold text-white tabular-nums"
-                  >
-                    {m.requierenAtencion}
-                  </span>
-                  <span className="sr-only">
-                    , {m.requierenAtencion} esperan al equipo
-                  </span>
-                </>
+                <span
+                  aria-hidden="true"
+                  className="relative z-20 grid h-4 min-w-4 place-items-center rounded-full bg-amber px-1 text-[10px] font-semibold text-white tabular-nums"
+                >
+                  {m.requierenAtencion}
+                </span>
               )}
             </TabsTab>
           ))}
         </TabsList>
+        <Toggle
+          pressed={resolved === "dark"}
+          onPressedChange={(oscuro) => esquema.set(oscuro ? "dark" : "light")}
+          aria-label="Tema oscuro"
+          data-variant="ghost"
+          className="ml-auto"
+        >
+          {resolved === "dark" ? (
+            <Sun aria-hidden="true" className="size-4" />
+          ) : (
+            <Moon aria-hidden="true" className="size-4" />
+          )}
+        </Toggle>
       </header>
 
       <TabsPanel value="Resumen">

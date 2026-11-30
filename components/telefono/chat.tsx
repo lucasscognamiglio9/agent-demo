@@ -149,9 +149,6 @@ function Bienvenida() {
     <div className="flex min-h-full flex-col items-center justify-center gap-2 px-8 pt-32 pb-40 text-center">
       <Marca className="size-16 rounded-full text-2xl" />
       <h2 className="mt-2 text-lg font-semibold">{NEGOCIO.nombre}</h2>
-      <p className="text-sm text-pretty text-ink-2">
-        Respondo al instante: reservas, pedidos, presupuestos y dudas.
-      </p>
     </div>
   )
 }
@@ -229,19 +226,8 @@ export function ChatDelCelular({
         )}
       </Desplazable>
 
-      {/* iOS 26: the bar is gone; the contact and the call float as glass over the conversation. */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] lg:pt-12">
-        <GlassCard className="pointer-events-auto flex min-w-0 items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5">
-          <Marca className="size-8 rounded-full text-sm" />
-          <div className="min-w-0 leading-tight">
-            <p className="truncate text-[15px] font-semibold">
-              {NEGOCIO.nombre}
-            </p>
-            <p className="truncate text-xs opacity-60">
-              {atiendeEquipo ? "Te atiende el equipo" : "Asistente · en línea"}
-            </p>
-          </div>
-        </GlassCard>
+      {/* Sin barra: solo la llamada, en vidrio sobre la conversación. */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-end gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] lg:pt-12">
         {enLlamada ? (
           <GlassButton
             material="tinted"
