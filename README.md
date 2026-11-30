@@ -24,7 +24,7 @@ La única credencial es la de [Vercel AI Gateway](https://vercel.com/docs/ai-gat
 ## Cómo está hecho
 
 - Next.js 16, React 19, Tailwind 4, Geist. Mismo stack que `barberias-ia`.
-- Chat: AI SDK 7 (`useChat`) contra `spacexai/grok-4.7` por AI Gateway.
+- Chat: AI SDK 7 (`useChat`) contra `gemini-3.5-flash`, directo a la API de Gemini con `GOOGLE_GENERATIVE_AI_API_KEY` (gratis). Sin esa clave usa `gemini-2.5-flash` por AI Gateway.
 - Voz: `experimental_useRealtime` con `spacexai/grok-voice-3.0`. El servidor solo cambia la clave del Gateway por un secreto de un solo uso (`/api/voz/token`); el audio va directo del navegador al Gateway.
 - Las herramientas se definen una vez (`negocio/herramientas.ts`) y las usan el chat y la llamada. Corren en el navegador contra el estado del negocio, así el celular y el panel ven la misma reserva en el mismo instante.
 - El orb es [Persona](https://elements.ai-sdk.dev/components/persona) de AI Elements, variante `obsidian` (Rive, monocromo, sigue el tema claro u oscuro). Está en `components/ai-elements/persona.tsx` tal como lo instala `npx ai-elements@latest add persona`. Sigue los estados reales de la llamada: escuchando, pensando, hablando y en pausa cuando se silencia.

@@ -242,8 +242,8 @@
   /* Los campos de texto no llevan anillo de foco: el cursor ya muestra dónde se escribe. */
   :is([data-slot="input"], [data-slot="textarea"]):focus-visible,
   :is([data-slot="input-group"], [data-slot="password-input"]):has(
-      :focus-visible
-    ) {
+    :focus-visible
+  ) {
     border-color: var(--ui-input);
     outline: none;
   }

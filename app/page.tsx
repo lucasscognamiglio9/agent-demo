@@ -1,10 +1,10 @@
 import { Demo } from "@/components/demo/demo"
-import { MODELOS } from "@/lib/modelos"
+import { MODELOS, textoEnUso } from "@/lib/modelos"
 
 export default function Page() {
   return (
     <Demo
-      modeloTexto={MODELOS.texto}
+      modeloTexto={textoEnUso()}
       modeloVoz={MODELOS.voz}
       voz={MODELOS.vozNombre}
     />

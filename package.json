@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@ai-sdk/gateway": "4.0.157",
+    "@ai-sdk/google": "4.0.129",
     "@ai-sdk/react": "4.0.189",
     "@phosphor-icons/react": "2.1.10",
     "@rive-app/react-webgl2": "4.41.0",

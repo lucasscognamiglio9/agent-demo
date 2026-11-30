@@ -1,7 +1,6 @@
-import { gateway } from "@ai-sdk/gateway"
 import { convertToModelMessages, streamText, type UIMessage } from "ai"
 
-import { MODELOS } from "@/lib/modelos"
+import { modeloDeTexto } from "@/lib/modelos"
 import { esCapacidad, herramientasDe } from "@/negocio/herramientas"
 import { instrucciones } from "@/negocio/instrucciones"
 
@@ -25,7 +24,7 @@ export async function POST(request: Request) {
   const capacidades = (cuerpo?.capacidades ?? []).filter(esCapacidad)
 
   const resultado = streamText({
-    model: gateway(MODELOS.texto),
+    model: modeloDeTexto(),
     instructions: instrucciones({
       ahora: new Date(),
       capacidades,
