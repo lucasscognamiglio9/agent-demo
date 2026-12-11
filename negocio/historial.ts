@@ -125,7 +125,9 @@ export function sembrar(
       fecha: abiertoNumero(hoy, 1 + Math.floor(r() * 4)),
       datos: {
         nombre,
-        hoy,
+        // El "hoy" de quien escribe es el día de su conversación.
+        hoy: fechaEn(inicio, REGION.zona),
+        inicio,
         jueves: proximo(hoy, 4),
         viernes: proximo(hoy, 5),
         sabado: proximo(hoy, 6),

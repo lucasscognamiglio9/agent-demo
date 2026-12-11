@@ -1,6 +1,7 @@
-import type { Categoria } from "../config"
+import { REGION, type Categoria } from "../config"
 import { libre, reserva, solicitud, type Datos } from "../guion"
 import { hora12 } from "@/lib/formato"
+import { horaEn, sumarDias, type Fecha } from "@/lib/tiempo"
 
 /** El horario libre número `i`, como se dice: "9:30 AM". */
 const a = (d: Datos, i: number) => hora12(libre(d, i))
@@ -19,6 +20,12 @@ const diaEs = (d: Datos) => {
       }).format(new Date(`${fecha}T12:00:00Z`))
     : "jueves"
 }
+/** Una emergencia sale el mismo día, salvo que pidan tan tarde que ya no quede hora. */
+const urgente = (d: Datos) =>
+  horaEn(d.inicio as number, REGION.zona) < "21:45"
+    ? (d.hoy as Fecha)
+    : sumarDias(d.hoy as Fecha, 1)
+const cuando = (d: Datos) => (urgente(d) === d.hoy ? "hoy" : "mañana")
 
 export const PLOMERIA: Categoria = {
   id: "plomeria",
@@ -234,19 +241,19 @@ export const PLOMERIA: Categoria = {
         { cliente: "Sale poquita. Ya cerramos la llave." },
         {
           accion: "check_availability",
-          entrada: (c) => ({ servicio: "emergencia", fecha: c.datos.hoy }),
+          entrada: (c) => ({ servicio: "emergencia", fecha: urgente(c.datos) }),
           guardar: "agenda",
         },
         {
           agente: (d) =>
-            `Muy bien. Le puedo mandar un técnico de emergencia hoy a las ${a(d, 0)}. ¿Le parece?`,
+            `Muy bien. Le puedo mandar un técnico de emergencia ${cuando(d)} a las ${a(d, 0)}. ¿Le parece?`,
         },
         { cliente: "Sí, por favor. A nombre de {nombre}." },
         {
           accion: "book_appointment",
           entrada: (c) => ({
             servicio: "emergencia",
-            fecha: c.datos.hoy,
+            fecha: urgente(c.datos),
             hora: libre(c.datos, 0),
             nombre: c.nombre,
             nota: "Sewage coming up from a kitchen floor drain at a restaurant. Main water already shut off. Caller speaks Spanish.",
@@ -255,7 +262,7 @@ export const PLOMERIA: Categoria = {
         },
         {
           agente: (d) =>
-            `Listo, el técnico llega hoy a las ${hora(d)}. Su código es ${reserva(d).codigo}. Mientras tanto, no usen los fregaderos.`,
+            `Listo, el técnico llega ${cuando(d)} a las ${hora(d)}. Su código es ${reserva(d).codigo}. Mientras tanto, no usen los fregaderos.`,
         },
       ],
     },
