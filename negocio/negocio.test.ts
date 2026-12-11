@@ -162,6 +162,16 @@ describe("agente general", () => {
     expect(fallas.map((a) => a.salida)).toEqual([])
   })
 
+  it("los guiones funcionan cualquier día y a cualquier hora", () => {
+    for (let h = 0; h < 7 * 24; h += 3) {
+      const e = sembrar({ ...vacio(), ahora: AHORA + h * 3_600_000 })
+      const fallas = e.acciones.filter(
+        (a) => !a.ok && a.herramienta !== "manage_booking"
+      )
+      expect(fallas.map((a) => a.salida)).toEqual([])
+    }
+  }, 30_000)
+
   it("las instrucciones no traen el catálogo ni nombran rubros", () => {
     const texto = instrucciones({
       ahora: new Date(AHORA),

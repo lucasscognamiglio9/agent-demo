@@ -12,11 +12,11 @@ export function autorDe(m: MensajeUI): Autor {
   return m.metadata?.autor === "equipo" ? "equipo" : "agente"
 }
 
+// Cada paso del modelo trae su propio texto: separados, no pegados.
 export const textoDe = (m: UIMessage) =>
   m.parts
-    .map((p) => (p.type === "text" ? p.text : ""))
-    .join("")
-    .trim()
+    .flatMap((p) => (p.type === "text" && p.text.trim() ? [p.text.trim()] : []))
+    .join(" ")
 
 export type AccionEnCurso = {
   id: string

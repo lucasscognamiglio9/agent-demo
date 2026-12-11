@@ -66,6 +66,13 @@ function proximo(hoy: Fecha, dia: number) {
   return sumarDias(hoy, 1)
 }
 
+/** El día abierto número `n` contando desde mañana. */
+function abiertoNumero(hoy: Fecha, n: number) {
+  let f = hoy
+  for (let i = 0; i < n; i++) f = proximoAbierto(f)
+  return f
+}
+
 /** El próximo día en que se atiende todo el catálogo. */
 function proximoAbierto(hoy: Fecha) {
   for (let i = 1; i <= 7; i++) {
@@ -115,7 +122,7 @@ export function sembrar(
     const id = `h-${i}`
     const ctx: Contexto = {
       nombre,
-      fecha: proximoAbierto(sumarDias(hoy, Math.floor(r() * 4))),
+      fecha: abiertoNumero(hoy, 1 + Math.floor(r() * 4)),
       datos: {
         nombre,
         hoy,
