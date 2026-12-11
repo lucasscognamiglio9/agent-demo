@@ -14,7 +14,7 @@ export function AgendaYPedidos({
   onAbrir: (conversacion: string) => void
 }) {
   return (
-    <Desplazable nombre="Agenda y pedidos">
+    <Desplazable nombre="Schedule and work orders">
       <div className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
         <Agenda estado={estado} onAbrir={onAbrir} />
         <Pedidos estado={estado} onAbrir={onAbrir} />

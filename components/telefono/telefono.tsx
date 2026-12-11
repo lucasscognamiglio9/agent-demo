@@ -12,10 +12,9 @@ function BarraDeEstado() {
   useEffect(() => {
     const poner = () =>
       setHora(
-        new Intl.DateTimeFormat("es-UY", {
+        new Intl.DateTimeFormat("en-US", {
           hour: "numeric",
           minute: "2-digit",
-          hourCycle: "h23",
         }).format(new Date())
       )
     poner()

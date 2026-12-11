@@ -6,7 +6,7 @@ export const URL_DEL_SITIO = new URL(
 )
 
 export const SITIO = {
-  nombre: "Agente · Demo",
+  nombre: "AI Agent · Demo",
   descripcion:
-    "Un agente de IA que atiende a los clientes de cualquier negocio por chat y por voz, y el panel donde el negocio lo ve en vivo.",
+    "An AI agent that answers a business's customers over chat and phone, and the dashboard where the business watches it live.",
 } as const

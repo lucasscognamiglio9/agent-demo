@@ -17,28 +17,28 @@ function aleatorio(semilla: number) {
 }
 
 const NOMBRES = [
-  "Martina Silva",
-  "Joaquín Pereira",
-  "Valentina Rodríguez",
-  "Santiago Fernández",
-  "Lucía Gómez",
-  "Mateo Martínez",
-  "Sofía López",
-  "Tomás González",
-  "Camila Díaz",
-  "Facundo Sosa",
-  "Agustina Romero",
-  "Nicolás Álvarez",
-  "Florencia Torres",
-  "Bruno Castro",
-  "Julieta Méndez",
-  "Ignacio Núñez",
-  "Carolina Ramos",
-  "Diego Acosta",
-  "Paula Cabrera",
-  "Federico Suárez",
-  "Micaela Ruiz",
-  "Gonzalo Herrera",
+  "Maria Gonzalez",
+  "James Carter",
+  "Linda Nguyen",
+  "Robert Davis",
+  "Rosa Hernandez",
+  "Michael Brooks",
+  "Patricia Lopez",
+  "David Kim",
+  "Jennifer Walker",
+  "Carlos Ramirez",
+  "Sarah Mitchell",
+  "Juan Morales",
+  "Karen Thompson",
+  "Luis Garcia",
+  "Angela Price",
+  "Brian Foster",
+  "Veronica Castillo",
+  "Kevin Turner",
+  "Diana Reyes",
+  "Thomas Hughes",
+  "Gloria Ortiz",
+  "Mark Sullivan",
 ]
 
 const CANALES: Canal[] = [
@@ -54,8 +54,8 @@ function contactoPara(canal: Canal, nombre: string, r: () => number) {
   if (canal === "instagram")
     return `@${nombre.split(" ")[0]!.toLowerCase()}.${Math.floor(r() * 90 + 10)}`
   if (canal === "web")
-    return `${nombre.split(" ")[0]!.toLowerCase()}@correo.com`
-  return `+598 9${Math.floor(r() * 9 + 1)} ${Math.floor(r() * 900 + 100)} ${Math.floor(r() * 900 + 100)}`
+    return `${nombre.split(" ")[0]!.toLowerCase()}@example.com`
+  return `(${["214", "469", "972", "817"][Math.floor(r() * 4)]}) 555-01${Math.floor(r() * 90 + 10)}`
 }
 
 function proximo(hoy: Fecha, dia: number) {
@@ -77,7 +77,7 @@ function proximoAbierto(hoy: Fecha) {
 
 export function sembrar(
   estado: EstadoNegocio,
-  cantidad = 72,
+  cantidad = 48,
   semilla = 11
 ): EstadoNegocio {
   const r = aleatorio(semilla)

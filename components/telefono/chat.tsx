@@ -56,7 +56,7 @@ function Sugerencias({ onElegir }: { onElegir: (texto: string) => void }) {
       {tandas > 1 && (
         <Button
           data-variant="sugerencia-otra"
-          aria-label="Otras ideas"
+          aria-label="More suggestions"
           onClick={() => setTanda((t) => t + 1)}
         >
           <ArrowClockwise
@@ -92,7 +92,7 @@ function Sugerencias({ onElegir }: { onElegir: (texto: string) => void }) {
 function Escribiendo() {
   return (
     <li
-      aria-label="Escribiendo"
+      aria-label="Typing"
       className="flex w-fit gap-1 rounded-burbuja rounded-bl-md bg-subtle px-4 py-3"
     >
       {[0, 150, 300].map((retraso) => (
@@ -127,7 +127,7 @@ function Burbuja({ mensaje }: { mensaje: MensajeUI }) {
         />
       ))}
       {texto && autor === "equipo" && (
-        <span className="px-3 text-micro text-ink-2">Equipo</span>
+        <span className="px-3 text-micro text-ink-2">Team</span>
       )}
       {texto && (
         <p
@@ -202,7 +202,7 @@ export function ChatDelCelular({
 
   return (
     <div className="relative h-full">
-      <Desplazable nombre="Conversación del chat" alFinal className="h-full">
+      <Desplazable nombre="Chat conversation" alFinal className="h-full">
         {messages.length === 0 ? (
           <Bienvenida />
         ) : (
@@ -216,9 +216,9 @@ export function ChatDelCelular({
             {escribiendo && <Escribiendo />}
             {error && (
               <li className="flex items-center gap-2 px-1 text-xs text-red">
-                No se pudo conectar con el agente.
+                Couldn’t reach the agent.
                 <Button onClick={() => void regenerate()} data-variant="ghost">
-                  Reintentar
+                  Retry
                 </Button>
               </li>
             )}
@@ -237,13 +237,13 @@ export function ChatDelCelular({
             iconPosition="start"
             className="pointer-events-auto bg-green text-white"
           >
-            En llamada
+            On call
           </BotonDeVidrio>
         ) : (
           <BotonDeVidrio
             size="lg"
             onClick={onLlamar}
-            aria-label="Llamar"
+            aria-label="Call"
             className="pointer-events-auto w-12 !px-0"
           >
             <Phone weight="fill" />
@@ -270,8 +270,8 @@ export function ChatDelCelular({
               onValueChange={setBorrador}
               onFocus={() => setEscribiendoAca(true)}
               onBlur={() => setEscribiendoAca(false)}
-              placeholder="Mensaje"
-              aria-label="Mensaje"
+              placeholder="Message"
+              aria-label="Message"
               autoComplete="off"
               enterKeyHint="send"
               data-variant="en-vidrio"
@@ -293,7 +293,7 @@ export function ChatDelCelular({
                 type="submit"
                 material="tinted"
                 size="lg"
-                aria-label="Enviar mensaje"
+                aria-label="Send message"
                 disabled={!borrador.trim()}
                 // Tocar el botón no saca el foco del campo antes del click.
                 onPointerDown={(e) => e.preventDefault()}

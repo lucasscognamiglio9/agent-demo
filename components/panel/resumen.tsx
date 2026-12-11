@@ -6,7 +6,7 @@ import { useEffect, useState } from "react"
 
 import { ICONOS } from "@/components/accion"
 import { Desplazable } from "@/components/desplazable"
-import { dolares, entero, minutosYSegundos } from "@/lib/formato"
+import { dolares, entero, horaDelDia, minutosYSegundos } from "@/lib/formato"
 import { PRECIOS } from "@/lib/precios"
 import { actividad, metricas } from "@/negocio/metricas"
 import type { Accion, Conversacion, EstadoNegocio } from "@/negocio/modelo"
@@ -47,7 +47,10 @@ function Reloj({ desde }: { desde: number }) {
   return <>{minutosYSegundos(Math.max(0, ahora - desde))}</>
 }
 
-const AUTOR = { cliente: "Cliente", agente: "Agente", equipo: "Equipo" }
+const contar = (n: number, uno: string, varios: string) =>
+  `${entero(n)} ${n === 1 ? uno : varios}`
+
+const AUTOR = { cliente: "Customer", agente: "Agent", equipo: "Team" }
 
 function EnVivo({
   c,
@@ -94,7 +97,7 @@ function EnVivo({
             </span>
           ))}
           {!ultimos.length && (
-            <span className="text-ui text-ink-2">Empezando…</span>
+            <span className="text-ui text-ink-2">Starting…</span>
           )}
         </span>
         {r && IconoAccion && (
@@ -127,23 +130,23 @@ function Hoy({ estado }: { estado: EstadoNegocio }) {
   return (
     <div className="flex flex-col rounded-xl border bg-bg p-4">
       <dt className="flex justify-between gap-2 text-ui text-ink-2">
-        Hoy por hora
+        Today by hour
         {pico.cantidad > 0 && (
           <span className="tabular-nums">
-            Pico {pico.hora} h · {pico.cantidad}
+            Peak {horaDelDia(pico.hora)} · {pico.cantidad}
           </span>
         )}
       </dt>
       <dd className="mt-3 flex flex-1">
         <div
           role="img"
-          aria-label={`Conversaciones por hora hoy. Pico a las ${pico.hora} horas, con ${pico.cantidad}.`}
+          aria-label={`Conversations per hour today. Peak at ${horaDelDia(pico.hora)}, with ${pico.cantidad}.`}
           className="flex flex-1 items-end gap-[2px]"
         >
           {horas.map((h) => (
             <span
               key={h.hora}
-              title={`${h.hora} h · ${h.cantidad}`}
+              title={`${horaDelDia(h.hora)} · ${h.cantidad}`}
               className={cn(
                 "flex-1 origin-bottom rounded-xs motion-safe:animate-[crecer_600ms_cubic-bezier(.2,.8,.2,1)_both]",
                 h.futura
@@ -163,9 +166,9 @@ function Hoy({ estado }: { estado: EstadoNegocio }) {
         </div>
       </dd>
       <dd className="mt-1.5 flex justify-between font-mono text-micro text-ink-2 tabular-nums">
-        <span>00</span>
-        <span>12</span>
-        <span>23</span>
+        <span>12 AM</span>
+        <span>12 PM</span>
+        <span>11 PM</span>
       </dd>
     </div>
   )
@@ -192,27 +195,27 @@ export function Resumen({
     estado.acciones.findLast((a) => a.conversacion === id)
 
   return (
-    <Desplazable nombre="Resumen">
+    <Desplazable nombre="Overview">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
         <dl className="grid grid-cols-4 gap-4">
           <Metrica
-            titulo="Conversaciones hoy"
+            titulo="Conversations today"
             valor={entero(m.conversaciones)}
-            detalle={`${entero(m.conversaciones - m.llamadas)} por chat · ${entero(m.llamadas)} llamadas`}
+            detalle={`${contar(m.conversaciones - m.llamadas, "chat", "chats")} · ${contar(m.llamadas, "call", "calls")}`}
           />
           <Metrica
-            titulo="Minutos en llamada"
+            titulo="Call minutes"
             valor={entero(m.minutosDeVoz)}
             detalle={
               m.llamadaMedia
-                ? `${minutosYSegundos(m.llamadaMedia)} por llamada`
-                : "Sin llamadas todavía"
+                ? `${minutosYSegundos(m.llamadaMedia)} avg per call`
+                : "No calls yet"
             }
           />
           <Metrica
-            titulo="Costo de voz"
+            titulo="Voice cost"
             valor={dolares(m.costeDeVoz)}
-            detalle={`${Math.round(usoDeCreditos * 100)} % de los US$ ${PRECIOS.creditosGratisCada30Dias} gratis`}
+            detalle={`${Math.round(usoDeCreditos * 100)}% of ${dolares(PRECIOS.creditosGratisCada30Dias, 0)} free credit`}
           />
           <Hoy estado={estado} />
         </dl>
@@ -220,8 +223,8 @@ export function Resumen({
         {/* Aparece solo mientras hay una llamada en curso. */}
         {vivas.length > 0 && (
           <Tarjeta
-            titulo="En vivo"
-            extra={<span className="tabular-nums">{vivas.length} ahora</span>}
+            titulo="Live"
+            extra={<span className="tabular-nums">{vivas.length} now</span>}
             className="motion-safe:animate-[subir_300ms_cubic-bezier(.2,.8,.2,1)]"
           >
             <ul className="grid grid-cols-2 gap-3 p-3">

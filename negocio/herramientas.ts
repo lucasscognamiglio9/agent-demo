@@ -4,115 +4,122 @@ import { z } from "zod"
 const fecha = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .describe("Fecha en formato AAAA-MM-DD")
+  .describe("Date as YYYY-MM-DD")
 const hora = z
   .string()
   .regex(/^\d{2}:\d{2}$/)
-  .describe("Hora en formato HH:MM, 24 horas")
+  .describe("Time as HH:MM, 24-hour")
 
 export const esquemas = {
   check_availability: z.object({
-    servicio: z.string().describe("Id del servicio, de la lista de servicios"),
+    servicio: z.string().describe("Service id, from the service list"),
     fecha,
     personas: z
       .number()
       .int()
       .min(1)
       .optional()
-      .describe(
-        "Cuántas personas, en los servicios que se reservan para un grupo"
-      ),
+      .describe("How many people, for services booked for a group"),
   }),
   book_appointment: z.object({
-    servicio: z.string().describe("Id del servicio, de la lista de servicios"),
+    servicio: z.string().describe("Service id, from the service list"),
     fecha,
     hora,
-    nombre: z.string().min(2).describe("Nombre de quien reserva"),
-    contacto: z.string().optional().describe("Teléfono o email, si lo dio"),
+    nombre: z.string().min(2).describe("Name of the person booking"),
+    contacto: z
+      .string()
+      .optional()
+      .describe("Phone or email, if they gave one"),
     personas: z
       .number()
       .int()
       .min(1)
       .optional()
-      .describe("Cuántas personas, en los servicios para un grupo"),
+      .describe("How many people, for group services"),
     nota: z
       .string()
       .optional()
       .describe(
-        "Lo que el equipo tiene que saber: el modelo del auto, una alergia, un síntoma"
+        "What the team needs to know, in English: the problem, the site, access details"
       ),
   }),
   manage_booking: z.object({
-    codigo: z.string().describe("Código de la reserva, por ejemplo R-4821"),
+    codigo: z.string().describe("Booking code, for example R-4821"),
     accion: z.enum(["consultar", "cancelar", "reprogramar"]),
-    fecha: fecha.optional().describe("Nueva fecha, solo para reprogramar"),
-    hora: hora.optional().describe("Nueva hora, solo para reprogramar"),
+    fecha: fecha.optional().describe("New date, only to reschedule"),
+    hora: hora.optional().describe("New time, only to reschedule"),
   }),
   search_catalog: z.object({
     consulta: z
       .string()
       .describe(
-        "Lo que busca el cliente, en sus palabras. Vacío para ver todo lo que se ofrece"
+        "What the customer is looking for, in English. Empty to list everything offered"
       ),
   }),
   search_knowledge: z.object({
-    consulta: z.string().describe("La pregunta del cliente, en pocas palabras"),
+    consulta: z
+      .string()
+      .describe("The customer's question in a few English words"),
   }),
   create_request: z.object({
     tipo: z
       .enum(["pedido", "presupuesto"])
       .describe(
-        "pedido: productos del catálogo. presupuesto: algo que se cotiza"
+        "pedido: catalog products. presupuesto: something that is quoted"
       ),
     detalle: z
       .string()
-      .describe("Qué pide, con cantidades, fechas y los datos que dio"),
+      .describe(
+        "What they need, in English, with quantities, dates and the details they gave"
+      ),
     productos: z
       .array(z.object({ id: z.string(), cantidad: z.number().int().min(1) }))
       .optional()
-      .describe("Solo en pedidos: ids del catálogo y cantidades"),
+      .describe("Orders only: catalog ids and quantities"),
     nombre: z.string().min(2),
     contacto: z.string().optional(),
   }),
   handoff_to_human: z.object({
-    motivo: z.string().describe("Qué pasa, en una línea, para el equipo"),
+    motivo: z
+      .string()
+      .describe("What's going on, in one English line, for the team"),
   }),
 }
 
 export const herramientas = {
   check_availability: tool({
     description:
-      'Devuelve los horarios libres de un servicio en una fecha. Llamala antes de ofrecer cualquier horario. En una llamada, antes decí algo corto como "Dame un segundo que me fijo".',
+      'Returns the open times for a service on a date. Call it before offering any time. On a call, first say something short like "One second, let me check".',
     inputSchema: esquemas.check_availability,
   }),
   book_appointment: tool({
     description:
-      "Reserva un horario que check_availability devolvió libre. Llamala solo después de que el cliente confirmó el servicio, el día, la hora y su nombre.",
+      "Books a time that check_availability returned as open. Call it only after the customer confirmed the service, day, time and their name.",
     inputSchema: esquemas.book_appointment,
   }),
   manage_booking: tool({
     description:
-      "Consulta, cancela o cambia una reserva por su código. Para cancelar o cambiar, confirmá con el cliente antes. Para cambiar, primero consultá horarios libres.",
+      "Looks up, cancels or reschedules a booking by its code. Confirm with the customer before cancelling or changing. To change, check open times first.",
     inputSchema: esquemas.manage_booking,
   }),
   search_catalog: tool({
     description:
-      "Busca en el catálogo del negocio los servicios y productos que coinciden con lo que pide el cliente. Devuelve id, descripción, duración, precio y si se reserva para grupos. Llamala antes de nombrar, ofrecer, reservar o cotizar cualquier cosa.",
+      "Searches the business catalog for services and products that match what the customer wants. Returns id, description, duration, price and whether it is booked for groups. Call it before naming, offering, booking or quoting anything.",
     inputSchema: esquemas.search_catalog,
   }),
   search_knowledge: tool({
     description:
-      "Busca en las políticas del negocio: horarios, pagos, cancelaciones, envíos, garantías y otras preguntas frecuentes.",
+      "Searches the business policies: hours, location, service area, cancellations and other common questions.",
     inputSchema: esquemas.search_knowledge,
   }),
   create_request: tool({
     description:
-      "Registra un pedido de productos o un pedido de presupuesto para que el equipo lo siga. Antes, repetí lo que se va a registrar y esperá el sí del cliente.",
+      "Logs an order or a quote request for the team to follow up. First repeat what will be logged and wait for the customer's yes.",
     inputSchema: esquemas.create_request,
   }),
   handoff_to_human: tool({
     description:
-      "Avisa al equipo para que una persona siga la conversación. Llamala en cuanto se cumpla un motivo para derivar, sin insistir antes.",
+      "Alerts the team so a person takes over the conversation. Call it as soon as a reason to hand off comes up, without pushing back first.",
     inputSchema: esquemas.handoff_to_human,
   }),
 }
@@ -126,8 +133,8 @@ export type EntradaDe<N extends NombreHerramienta> = z.infer<
 export const CAPACIDADES = [
   {
     id: "agenda",
-    nombre: "Agendar turnos y reservas",
-    detalle: "Consulta la agenda real y reserva sin superponer horarios",
+    nombre: "Book service visits",
+    detalle: "Checks the real schedule and books without double-booking crews",
     herramientas: [
       "search_catalog",
       "check_availability",
@@ -137,20 +144,20 @@ export const CAPACIDADES = [
   },
   {
     id: "conocimiento",
-    nombre: "Responder preguntas",
-    detalle: "Con la información del negocio, sin inventar",
+    nombre: "Answer questions",
+    detalle: "From the business information, nothing made up",
     herramientas: ["search_catalog", "search_knowledge"],
   },
   {
     id: "pedidos",
-    nombre: "Tomar pedidos y presupuestos",
-    detalle: "Los deja registrados para que el equipo los siga",
+    nombre: "Take quote requests",
+    detalle: "Logs them so the team can follow up",
     herramientas: ["search_catalog", "create_request"],
   },
   {
     id: "derivar",
-    nombre: "Derivar a una persona",
-    detalle: "Cuando el cliente lo pide o algo se complica",
+    nombre: "Hand off to a person",
+    detalle: "When the customer asks, or it's urgent or complicated",
     herramientas: ["handoff_to_human"],
   },
 ] as const satisfies ReadonlyArray<{

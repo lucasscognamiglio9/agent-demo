@@ -49,7 +49,7 @@ export const aMinutos = (hora: string) => {
 export const deMinutos = (minutos: number) =>
   `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`
 
-export function fechaCorta(fecha: Fecha, idioma = "es-UY"): string {
+export function fechaCorta(fecha: Fecha, idioma = "en-US"): string {
   return new Intl.DateTimeFormat(idioma, {
     weekday: "short",
     day: "numeric",

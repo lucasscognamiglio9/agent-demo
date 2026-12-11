@@ -8,8 +8,8 @@ import type { EstadoNegocio, Solicitud } from "@/negocio/modelo"
 import { Tarjeta } from "./tarjeta"
 
 const TIPOS: Record<Solicitud["tipo"], string> = {
-  pedido: "Pedido",
-  presupuesto: "Presupuesto",
+  pedido: "Work order",
+  presupuesto: "Quote",
 }
 
 export function Pedidos({
@@ -23,7 +23,7 @@ export function Pedidos({
   const total = lista.reduce((s, p) => s + (p.total ?? 0), 0)
   return (
     <Tarjeta
-      titulo="Pedidos y presupuestos"
+      titulo="Work orders and quotes"
       extra={
         <span className="tabular-nums">
           {lista.length} · {precio(total)}
@@ -53,7 +53,7 @@ export function Pedidos({
               </span>
               <span className="text-right">
                 <span className="block tabular-nums">
-                  {s.total !== undefined ? precio(s.total) : "A cotizar"}
+                  {s.total !== undefined ? precio(s.total) : "To quote"}
                 </span>
                 <span className="text-xs text-ink-2">
                   {haceCuanto(s.creadaEn, estado.ahora)}
@@ -64,7 +64,7 @@ export function Pedidos({
         ))}
         {!lista.length && (
           <li className="px-4 py-12 text-center text-ui text-ink-2">
-            Cuando alguien pida algo por chat o por voz, aparece acá.
+            Work orders and quote requests from chat or phone show up here.
           </li>
         )}
       </ul>

@@ -58,17 +58,17 @@ export function Bandeja({
             type="search"
             value={busqueda}
             onValueChange={setBusqueda}
-            placeholder="Buscar por nombre o mensaje"
-            aria-label="Buscar conversaciones"
+            placeholder="Search by name or message"
+            aria-label="Search conversations"
           />
-          <InputClear aria-label="Borrar búsqueda" />
+          <InputClear aria-label="Clear search" />
         </InputGroup>
       </div>
-      <Desplazable nombre="Lista de conversaciones">
+      <Desplazable nombre="Conversation list">
         <Listbox
           value={seleccion ?? null}
           onValueChange={(v) => v && onSeleccionar(v)}
-          aria-label="Conversaciones"
+          aria-label="Conversations"
           data-variant="flush"
           className="px-2 pb-2"
         >
@@ -101,8 +101,8 @@ export function Bandeja({
                     </span>
                   </span>
                   <span className="line-clamp-2 text-ui leading-snug text-ink-2">
-                    {ultimo?.autor === "agente" && "Agente: "}
-                    {ultimo?.autor === "equipo" && "Equipo: "}
+                    {ultimo?.autor === "agente" && "Agent: "}
+                    {ultimo?.autor === "equipo" && "Team: "}
                     {ultimo?.texto}
                   </span>
                 </span>
@@ -111,7 +111,9 @@ export function Bandeja({
           })}
         </Listbox>
         {!lista.length && (
-          <p className="p-6 text-center text-ui text-ink-2">Nada por acá.</p>
+          <p className="p-6 text-center text-ui text-ink-2">
+            No conversations.
+          </p>
         )}
       </Desplazable>
     </div>

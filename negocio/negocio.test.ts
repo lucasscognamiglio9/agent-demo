@@ -10,7 +10,7 @@ import { NEGOCIO, servicios } from "./negocio"
 import { sumarDias, fechaEn } from "@/lib/tiempo"
 import { REGION } from "./config"
 
-// Miércoles 25 de noviembre de 2026, 15:00 en Montevideo (UTC-3).
+// Miércoles 25 de noviembre de 2026, 12:00 en Dallas (UTC-6).
 const AHORA = Date.parse("2026-11-25T18:00:00Z")
 const vacio = (): EstadoNegocio => ({
   ahora: AHORA,
@@ -23,38 +23,38 @@ const vacio = (): EstadoNegocio => ({
 })
 const MANANA = sumarDias(fechaEn(AHORA, REGION.zona), 1)
 
-const corte = servicioPorId("corte")!
+const backflow = servicioPorId("backflow")!
 
 describe("agenda", () => {
   it("ofrece horarios dentro del horario de atención", () => {
-    const r = horariosLibres([], corte, MANANA, AHORA)
-    expect(r.ok && r.libres[0]).toBe("09:00")
-    expect(r.ok && r.libres.at(-1)).toBe("19:30")
+    const r = horariosLibres([], backflow, MANANA, AHORA)
+    expect(r.ok && r.libres[0]).toBe("07:00")
+    expect(r.ok && r.libres.at(-1)).toBe("16:00")
   })
 
   it("hoy no ofrece horarios que ya pasaron", () => {
-    const r = horariosLibres([], corte, fechaEn(AHORA, REGION.zona), AHORA)
-    expect(r.ok && r.libres.every((h) => h >= "16:00")).toBe(true)
+    const r = horariosLibres([], backflow, fechaEn(AHORA, REGION.zona), AHORA)
+    expect(r.ok && r.libres.every((h) => h >= "13:00")).toBe(true)
   })
 
   it("el domingo no se atiende lo que sigue el horario del negocio", () => {
-    expect(horariosLibres([], corte, "2026-11-29", AHORA)).toEqual({
+    expect(horariosLibres([], backflow, "2026-11-29", AHORA)).toEqual({
       ok: false,
       motivo: "cerrado",
     })
   })
 
-  it("un servicio con horario propio ofrece almuerzo y cena, no la tarde", () => {
-    const mesa = servicioPorId("mesa-salon")!
-    const r = horariosLibres([], mesa, MANANA, AHORA)
-    expect(r.ok && r.libres).toContain("12:00")
-    expect(r.ok && r.libres).toContain("22:30")
-    expect(r.ok && r.libres).not.toContain("17:00")
+  it("un servicio con horario propio atiende fuera del horario del negocio", () => {
+    const emergencia = servicioPorId("emergencia")!
+    const r = horariosLibres([], emergencia, MANANA, AHORA)
+    expect(r.ok && r.libres).toContain("03:00")
+    expect(r.ok && r.libres).toContain("23:00")
+    expect(horariosLibres([], emergencia, "2026-11-29", AHORA).ok).toBe(true)
   })
 })
 
 describe("ejecutar", () => {
-  it("reserva y no deja pasar de los sillones que hay", () => {
+  it("reserva y no deja pasar de las cuadrillas que hay", () => {
     let e = vacio()
     const pedir = (id: string) =>
       ejecutar(
@@ -62,10 +62,10 @@ describe("ejecutar", () => {
         "c1",
         "book_appointment",
         {
-          servicio: "corte",
+          servicio: "backflow",
           fecha: MANANA,
           hora: "10:00",
-          nombre: "Ana Pérez",
+          nombre: "Maria Gonzalez",
         },
         id
       )
@@ -75,9 +75,10 @@ describe("ejecutar", () => {
     e = uno.estado
     e = pedir("a2").estado
     e = pedir("a3").estado
-    const cuatro = pedir("a4")
-    expect(cuatro.ok).toBe(false)
-    expect(cuatro.estado.acciones).toHaveLength(4)
+    e = pedir("a4").estado
+    const cinco = pedir("a5")
+    expect(cinco.ok).toBe(false)
+    expect(cinco.estado.acciones).toHaveLength(5)
   })
 
   it("valida la entrada con el mismo esquema que ve el modelo", () => {
@@ -85,7 +86,7 @@ describe("ejecutar", () => {
       vacio(),
       "c1",
       "book_appointment",
-      { servicio: "corte" },
+      { servicio: "backflow" },
       "x"
     )
     expect(r.ok).toBe(false)
@@ -97,7 +98,7 @@ describe("ejecutar", () => {
       vacio(),
       "c1",
       "book_appointment",
-      { servicio: "barba", fecha: MANANA, hora: "11:00", nombre: "Ana" },
+      { servicio: "fixtures", fecha: MANANA, hora: "11:00", nombre: "Ana" },
       "a"
     ).estado
     e = ejecutar(
@@ -118,20 +119,20 @@ describe("ejecutar", () => {
     expect(e.reservas[0]!.estado).toBe("cancelada")
   })
 
-  it("calcula el total del pedido desde el catálogo", () => {
+  it("registra un presupuesto sin total", () => {
     const r = ejecutar(
       vacio(),
       "c1",
       "create_request",
       {
-        tipo: "pedido",
-        detalle: "2 aceites",
-        productos: [{ id: "aceite", cantidad: 2 }],
+        tipo: "presupuesto",
+        detalle: "Plumbing bid for a new school",
         nombre: "Ana",
       },
       "a"
     )
-    expect(r.estado.solicitudes[0]!.total).toBe(1180)
+    expect(r.salida).toMatchObject({ registrado: true, codigo: "P-4821" })
+    expect(r.estado.solicitudes[0]!.total).toBeUndefined()
   })
 
   it("busca en la información del negocio y no inventa", () => {
@@ -140,7 +141,7 @@ describe("ejecutar", () => {
         vacio(),
         "c1",
         "search_knowledge",
-        { consulta: "¿Aceptan tarjeta?" },
+        { consulta: "What are your office hours?" },
         "a"
       ).salida
     ).toMatchObject({ encontrado: true })
@@ -169,15 +170,15 @@ describe("agente general", () => {
     }).toLowerCase()
     for (const s of servicios(NEGOCIO))
       expect(texto).not.toContain(s.nombre.toLowerCase())
-    for (const palabra of ["barber", "restaurant", "taller", "odontol"])
+    for (const palabra of ["plumb", "boiler", "grease", "sewer"])
       expect(texto).not.toContain(palabra)
   })
 
   it.each([
-    ["me chillan los frenos", "frenos"],
-    ["mesa para 4", "mesa-salon"],
-    ["un corte de pelo", "corte"],
-    ["pomada", "pomada"],
+    ["the boiler won't fire", "boiler"],
+    ["annual backflow test", "backflow"],
+    ["grease trap pump out", "grease-trap"],
+    ["toilets running nonstop", "fixtures"],
   ])("el catálogo encuentra %s", (consulta, id) => {
     const r = ejecutar(vacio(), "c1", "search_catalog", { consulta }, "a")
     expect(
@@ -201,7 +202,7 @@ describe("agente general", () => {
 describe("historial y métricas", () => {
   it("siembra conversaciones coherentes con la agenda", () => {
     const e = sembrar(vacio())
-    expect(e.conversaciones.length).toBe(72)
+    expect(e.conversaciones.length).toBe(48)
     expect(e.reservas.length).toBeGreaterThan(0)
     expect(
       e.acciones.every((a) =>
@@ -215,7 +216,7 @@ describe("historial y métricas", () => {
     const m = metricas(e)
     // Las métricas son de hoy; la siembra cubre tres días.
     expect(m.conversaciones).toBeGreaterThan(0)
-    expect(m.conversaciones).toBeLessThan(72)
+    expect(m.conversaciones).toBeLessThan(48)
     expect(m.minutosDeVoz).toBeGreaterThan(0)
     expect(actividad(e).length).toBeGreaterThan(48)
   })

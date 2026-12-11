@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     : []
   const largo = JSON.stringify(mensajes.at(-1) ?? "").length
   if (!mensajes.length || largo > MAX_CARACTERES * 4)
-    return Response.json({ error: "Mensaje inválido" }, { status: 400 })
+    return Response.json({ error: "Invalid message" }, { status: 400 })
 
   const capacidades = (cuerpo?.capacidades ?? []).filter(esCapacidad)
 

@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("No se pudo crear la sesión de voz", error)
     return Response.json(
-      { error: "No se pudo crear la sesión de voz" },
+      { error: "Couldn't start the voice session" },
       { status: 503 }
     )
   }

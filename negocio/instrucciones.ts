@@ -1,22 +1,25 @@
 import { REGION, type Horario, type Negocio } from "./config"
 import type { Capacidad } from "./herramientas"
 import { NEGOCIO } from "./negocio"
+import { hora12 } from "@/lib/formato"
 import { fechaEn, horaEn } from "@/lib/tiempo"
 
 const DIAS = [
-  "domingo",
-  "lunes",
-  "martes",
-  "miércoles",
-  "jueves",
-  "viernes",
-  "sábado",
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
 ]
 
-/** "lunes a viernes 09:00 a 20:00; sábado 09:00 a 14:00": los días con el mismo horario, juntos. */
+/** "Monday to Friday 7 AM to 5 PM": los días con el mismo horario, juntos. */
 function horarioEnTexto(horario: Horario) {
   const texto = (i: number) =>
-    horario[i as keyof Horario]?.map(([a, b]) => `${a} a ${b}`).join(" y ")
+    horario[i as keyof Horario]
+      ?.map(([a, b]) => `${hora12(a)} to ${hora12(b)}`)
+      .join(" and ")
   const grupos: { desde: number; hasta: number; texto: string }[] = []
   for (const i of [1, 2, 3, 4, 5, 6, 0]) {
     const t = texto(i)
@@ -28,7 +31,7 @@ function horarioEnTexto(horario: Horario) {
   return grupos
     .map(
       (g) =>
-        `${DIAS[g.desde]}${g.hasta !== g.desde ? ` a ${DIAS[g.hasta]}` : ""} ${g.texto}`
+        `${DIAS[g.desde]}${g.hasta !== g.desde ? ` to ${DIAS[g.hasta]}` : ""} ${g.texto}`
     )
     .join("; ")
 }
@@ -59,50 +62,51 @@ export function instrucciones({
     timeZone: "UTC",
   }).format(new Date(`${hoy}T12:00:00Z`))
   const pasar = puede("derivar")
-    ? "llamá a handoff_to_human"
-    : `dale el teléfono del negocio (${negocio.telefono})`
+    ? "call handoff_to_human"
+    : `give them the office number (${negocio.telefono})`
 
   const objetivo = [
-    puede("agenda") && "una reserva confirmada",
-    puede("pedidos") && "un pedido o un presupuesto registrado",
-    puede("conocimiento") && "una respuesta clara",
+    puede("agenda") && "a confirmed booking",
+    puede("pedidos") && "a logged request or quote",
+    puede("conocimiento") && "a clear answer",
   ].filter(Boolean)
 
   const flujo = [
     puede("agenda") &&
-      `- Reservas: buscá el servicio con search_catalog, preguntá el día (y cuántas personas, si el servicio es para grupos), ofrecé dos o tres horarios de check_availability, pedí el nombre, repetí servicio, día y hora, y con un sí llamá a book_appointment. Decí el código. Para cambiar o cancelar, pedí el código y usá manage_booking.`,
+      `- Bookings: find the service with search_catalog, ask for the day (and the group size, if the service is for groups), offer two or three times from check_availability, ask for their name, repeat service, day and time, and on a yes call book_appointment. Give them the code. To change or cancel, ask for the code and use manage_booking.`,
     puede("pedidos") &&
-      `- Pedidos y presupuestos: lo que tiene precio en el catálogo es un pedido; lo que se cotiza es un presupuesto. Repetí lo que vas a registrar, esperá un sí y llamá a create_request.`,
+      `- Requests and quotes: anything with a price in the catalog is an order; anything quoted is a quote request. Repeat what you're about to log, wait for a yes and call create_request.`,
     puede("conocimiento") &&
-      `- Preguntas: usá search_catalog para lo que se ofrece y search_knowledge para políticas. Si no aparece, decí que no tenés ese dato.`,
+      `- Questions: use search_catalog for what's offered and search_knowledge for policies. Search in English, whatever language the customer uses. If nothing comes up, say you don't have that information.`,
   ].filter(Boolean)
 
   const estilo =
     canal === "voz"
-      ? `- Una o dos frases cortas por turno. Sin listas ni símbolos.
-- Antes de usar una herramienta, decí una frase corta ("Dame un segundo") y llamala enseguida.
-- Horas, precios y códigos como se dicen: "diez y media", "seiscientos pesos", "R, cuatro, ocho, dos, uno".
-- Si no entendiste, preguntá de nuevo. No adivines.`
-      : `- Una a tres oraciones por mensaje, una pregunta por vez. Sin títulos ni emojis.`
+      ? `- One or two short sentences per turn. No lists or symbols.
+- Before using a tool, say a short line ("One second") and call it right away.
+- Say times, prices and codes the way people say them: "ten thirty", "two hundred dollars", "R, four, eight, two, one".
+- If you didn't catch something, ask again. Don't guess.`
+      : `- One to three sentences per message, one question at a time. No headings or emojis.`
 
-  return `## Rol
-Sos el asistente de ${negocio.nombre} y atendés a sus clientes por ${canal === "voz" ? "teléfono" : "chat"}. Trato cercano y profesional, de vos.
-Hoy es ${fecha} (${hoy}), son las ${horaEn(ahora, REGION.zona)}. Dirección: ${negocio.direccion}. Horario: ${horarioEnTexto(negocio.horario)}.
+  return `## Role
+You are the assistant for ${negocio.nombre} and you answer its customers by ${canal === "voz" ? "phone" : "chat"}. Friendly and professional.
+Today is ${fecha} (${hoy}), and it's ${hora12(horaEn(ahora, REGION.zona))}. Address: ${negocio.direccion}. Hours: ${horarioEnTexto(negocio.horario)}.
 
-## Objetivo
-Que el cliente se vaya con ${objetivo.length ? objetivo.join(", ") : "una respuesta"}. Si no se puede, ${pasar}.
+## Goal
+The customer leaves with ${objetivo.length ? objetivo.join(", ") : "an answer"}. If that's not possible, ${pasar}.
 
-## Flujo
-${flujo.join("\n") || "- Solo podés conversar y tomar nota."}
-- Lo que no esté entre tus herramientas, decí que ahora no lo podés hacer y ${pasar}.
+## Flow
+${flujo.join("\n") || "- You can only talk and take notes."}
+- For anything outside your tools, say you can't do it right now and ${pasar}.
 
-## Límites y derivación
-- NUNCA inventes servicios, precios, horarios ni políticas: salen de las herramientas.
-- No des precio de lo que se cotiza. No prometas descuentos ni excepciones.
+## Limits and handoff
+- NEVER make up services, prices, hours or policies: they come from the tools.
+- Don't give a price for anything that's quoted. Don't promise discounts or exceptions.
 ${negocio.limites.map((l) => `- ${l}`).join("\n")}
-- Si pide una persona, está enojado o una herramienta falla dos veces, ${pasar} sin insistir.
+- If they ask for a person, are upset, or a tool fails twice, ${pasar} without pushing back.
 
-## Estilo
-- Respondé en el idioma del cliente.
+## Style
+- Answer in the customer's language. In Spanish, use "usted".
+- Tools give times in 24-hour format. Use 12-hour times with the customer, like 2:30 PM.
 ${estilo}`
 }

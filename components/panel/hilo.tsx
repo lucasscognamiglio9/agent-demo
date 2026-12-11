@@ -96,7 +96,7 @@ function Burbuja({ m, conHora }: { m: Mensaje; conHora: boolean }) {
         {m.texto}
       </p>
       {m.autor === "equipo" && (
-        <span className="px-1 text-micro text-ink-2">Equipo</span>
+        <span className="px-1 text-micro text-ink-2">Team</span>
       )}
     </li>
   )
@@ -177,12 +177,12 @@ export function Hilo({
             data-variant="ghost"
             onClick={() => negocio.cambiar(c.id, { resuelta: true })}
           >
-            Marcar resuelta
+            Mark resolved
           </Button>
         </div>
       )}
 
-      <Desplazable nombre={`Mensajes con ${c.cliente.nombre}`} alFinal>
+      <Desplazable nombre={`Messages with ${c.cliente.nombre}`} alFinal>
         <ol
           className={cn(
             "flex flex-col gap-2 px-5 pt-4",
@@ -205,8 +205,8 @@ export function Hilo({
         {!items.length && (
           <p className="py-16 text-center text-ink-2">
             {esLlamada
-              ? "La transcripción aparece mientras se habla."
-              : "Sin mensajes todavía."}
+              ? "The transcript appears as the call goes."
+              : "No messages yet."}
           </p>
         )}
       </Desplazable>
@@ -214,8 +214,8 @@ export function Hilo({
       {esLlamada ? (
         <p className="border-t px-5 py-3 text-center text-xs text-ink-2">
           {c.enVivo
-            ? "Llamada en curso: el agente atiende por voz."
-            : "Llamada terminada."}
+            ? "Call in progress. The agent is on the line."
+            : "Call ended."}
         </p>
       ) : (
         // Floats over the thread, so the messages bend through the glass as they scroll under it.
@@ -231,11 +231,9 @@ export function Hilo({
               value={borrador}
               onValueChange={setBorrador}
               placeholder={
-                alMando
-                  ? `Responder a ${c.cliente.nombre}`
-                  : "Escribí para tomar el control"
+                alMando ? `Reply to ${c.cliente.nombre}` : "Type to take over"
               }
-              aria-label={`Responder a ${c.cliente.nombre}`}
+              aria-label={`Reply to ${c.cliente.nombre}`}
               data-variant="en-vidrio"
               className="flex-1 text-sm"
             />
@@ -248,14 +246,14 @@ export function Hilo({
               iconPosition="start"
               className="pointer-events-auto"
             >
-              Devolver al agente
+              Hand back to agent
             </BotonDeVidrio>
           )}
           <BotonDeVidrio
             type="submit"
             material="tinted"
             size="lg"
-            aria-label="Enviar respuesta"
+            aria-label="Send reply"
             disabled={!borrador.trim()}
             className="pointer-events-auto w-12 bg-ink !px-0 text-bg"
           >

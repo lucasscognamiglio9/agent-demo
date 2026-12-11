@@ -50,11 +50,11 @@ const Capacidades = dynamic(
 )
 /** Al pasar por la pestaña, su código ya empieza a bajar. */
 const PRECARGA: Partial<Record<string, () => Promise<unknown>>> = {
-  "Agenda y pedidos": cargarAgenda,
-  Capacidades: cargarCapacidades,
+  "Schedule & work orders": cargarAgenda,
+  Capabilities: cargarCapacidades,
 }
 
-const PESTANAS = ["Resumen", "Agenda y pedidos", "Capacidades"] as const
+const PESTANAS = ["Overview", "Schedule & work orders", "Capabilities"] as const
 type Pestana = (typeof PESTANAS)[number]
 
 function porDefecto(estado: EstadoNegocio) {
@@ -70,7 +70,7 @@ function porDefecto(estado: EstadoNegocio) {
 export function Panel({ estado }: { estado: EstadoNegocio }) {
   const { seleccion, seleccionar } = useDemo()
   const { resolved } = usePreference(esquema)
-  const [pestana, setPestana] = useState<Pestana>("Resumen")
+  const [pestana, setPestana] = useState<Pestana>("Overview")
   const [hoja, setHoja] = useState<string>()
   const [hojaAbierta, setHojaAbierta] = useState(false)
   const conversaciones = useRef<HTMLElement>(null)
@@ -96,7 +96,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
       <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-bg px-6">
         {/* Liquid Glass's lens on UI SDK's tabs, set up as its docs say for your own markup. */}
         <TabsList
-          aria-label="Secciones del panel"
+          aria-label="Dashboard sections"
           data-variant="navegacion"
           data-glass-host=""
           className="relative isolate w-fit"
@@ -108,7 +108,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
               value={p}
               // El número se lee con la pestaña; qué significa, como descripción.
               aria-describedby={
-                p === "Resumen" && m.requierenAtencion > 0
+                p === "Overview" && m.requierenAtencion > 0
                   ? idDescripcion
                   : undefined
               }
@@ -124,7 +124,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
                 />
               )}
               <span className="relative z-20">{p}</span>
-              {p === "Resumen" && m.requierenAtencion > 0 && (
+              {p === "Overview" && m.requierenAtencion > 0 && (
                 <span className="relative z-20 grid h-4 min-w-4 place-items-center rounded-full bg-amber px-1 text-micro font-semibold text-white tabular-nums">
                   {m.requierenAtencion}
                 </span>
@@ -134,12 +134,12 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
         </TabsList>
         {/* Fuera de la lista: el lente de vidrio no lo pinta. */}
         <span id={idDescripcion} hidden>
-          esperan al equipo
+          waiting for the team
         </span>
         <Toggle
           pressed={resolved === "dark"}
           onPressedChange={(oscuro) => esquema.set(oscuro ? "dark" : "light")}
-          aria-label="Tema oscuro"
+          aria-label="Dark mode"
           data-variant="ghost"
           className="ml-auto"
         >
@@ -151,7 +151,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
         </Toggle>
       </header>
 
-      <TabsPanel value="Resumen">
+      <TabsPanel value="Overview">
         <Resumen
           estado={estado}
           onAbrir={(id) => {
@@ -165,7 +165,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
           {/* Las conversaciones, al pie del resumen: lista a la izquierda, hilo a la derecha. */}
           <section
             ref={conversaciones}
-            aria-label="Conversaciones"
+            aria-label="Conversations"
             className="flex h-[calc(100dvh-7rem)] min-h-[32rem] scroll-mt-6 overflow-hidden rounded-xl border bg-bg"
           >
             <Bandeja
@@ -182,19 +182,19 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
                 )}
               />
             ) : (
-              <p className="m-auto text-ink-2">Elegí una conversación.</p>
+              <p className="m-auto text-ink-2">Select a conversation.</p>
             )}
           </section>
         </Resumen>
       </TabsPanel>
       {/* Solo se monta la pestaña elegida: las otras no cargan su código ni su vidrio. */}
-      <TabsPanel value="Agenda y pedidos">
-        {pestana === "Agenda y pedidos" && (
+      <TabsPanel value="Schedule & work orders">
+        {pestana === "Schedule & work orders" && (
           <AgendaYPedidos estado={estado} onAbrir={abrir} />
         )}
       </TabsPanel>
-      <TabsPanel value="Capacidades">
-        {pestana === "Capacidades" && <Capacidades estado={estado} />}
+      <TabsPanel value="Capabilities">
+        {pestana === "Capabilities" && <Capacidades estado={estado} />}
       </TabsPanel>
 
       <Drawer
@@ -222,7 +222,7 @@ export function Panel({ estado }: { estado: EstadoNegocio }) {
                     {CANALES[enHoja.canal].nombre} · {enHoja.cliente.contacto}
                   </DrawerDescription>
                 </div>
-                <DrawerClose data-variant="ghost" aria-label="Cerrar">
+                <DrawerClose data-variant="ghost" aria-label="Close">
                   <X aria-hidden="true" className="size-4" />
                 </DrawerClose>
               </header>

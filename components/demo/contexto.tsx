@@ -17,8 +17,8 @@ export const CHAT_EN_VIVO = "vivo-chat"
 export const LLAMADA_EN_VIVO = "vivo-voz"
 
 export const CLIENTE_EN_VIVO = {
-  nombre: "Cliente en vivo",
-  contacto: "Este celular",
+  nombre: "Live customer",
+  contacto: "This phone",
 }
 
 type Demo = {

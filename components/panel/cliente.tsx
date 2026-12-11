@@ -36,9 +36,9 @@ export function estadoDe(c: Conversacion) {
 }
 
 const ESTADOS = {
-  vivo: { texto: "En vivo", clase: "bg-green/12 text-green" },
-  equipo: { texto: "Atiende el equipo", clase: "bg-subtle text-ink" },
-  atencion: { texto: "Espera al equipo", clase: "bg-amber/12 text-amber" },
+  vivo: { texto: "Live", clase: "bg-green/12 text-green" },
+  equipo: { texto: "Team handling", clase: "bg-subtle text-ink" },
+  atencion: { texto: "Waiting for team", clase: "bg-amber/12 text-amber" },
 } as const
 
 export function EstadoConversacion({ c }: { c: Conversacion }) {

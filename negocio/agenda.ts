@@ -94,11 +94,10 @@ export function horariosLibres(
 }
 
 export const MOTIVOS: Record<MotivoCerrado, string> = {
-  "fecha-invalida": "La fecha no es válida.",
-  pasada: "Esa fecha ya pasó.",
-  "muy-lejos": `La agenda está abierta para los próximos ${REGION.diasDeAgenda} días.`,
-  cerrado:
-    "Ese día no se atiende ese servicio. Ofrecé el siguiente día que abre.",
+  "fecha-invalida": "That date isn't valid.",
+  pasada: "That date has passed.",
+  "muy-lejos": `The schedule is open for the next ${REGION.diasDeAgenda} days.`,
+  cerrado: "That service isn't available that day. Offer the next day it is.",
   "servicio-desconocido":
-    "Ese servicio no existe. Usá el id de un servicio de la lista.",
+    "That service doesn't exist. Use a service id from the list.",
 }

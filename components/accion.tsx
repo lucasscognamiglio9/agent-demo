@@ -52,7 +52,7 @@ export function TarjetaAccion({
         )}
       >
         <CircleNotch className="size-4 motion-safe:animate-spin" />
-        Trabajando en eso…
+        Working on it…
       </div>
     )
 

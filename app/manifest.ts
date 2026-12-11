@@ -5,9 +5,9 @@ import { SITIO } from "@/lib/sitio"
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITIO.nombre,
-    short_name: "Agente",
+    short_name: "AI Agent",
     description: SITIO.descripcion,
-    lang: "es-UY",
+    lang: "en-US",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

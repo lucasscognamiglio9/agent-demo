@@ -24,7 +24,7 @@ const sinTildes = (texto: string) =>
 
 /** Palabras que no dicen qué busca el cliente. */
 const VACIAS = new Set(
-  "para con que una uno los las del por como cuanto sale salen quiero queria tienen tenes hay hacen me mi mis necesito puedo algo".split(
+  "the and for with our you your can need want how much does are there need have get some this that from".split(
     " "
   )
 )
@@ -63,7 +63,7 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
     if (s.personas && (personas ?? 0) > s.personas.maximo)
       return falla(
         estado,
-        `${s.nombre} es hasta ${s.personas.maximo} personas. Para más, ofrecé un presupuesto.`
+        `${s.nombre} is for up to ${s.personas.maximo} people. For more, offer a quote.`
       )
     const r = horariosLibres(estado.reservas, s, fecha, estado.ahora)
     if (!r.ok) return falla(estado, MOTIVOS[r.motivo])
@@ -73,10 +73,11 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
       salida: {
         servicio: s.nombre,
         dia: fechaCorta(fecha as Fecha),
+        fecha,
         libres: r.libres,
         mensaje: r.libres.length
           ? undefined
-          : "No quedan horarios ese día. Ofrecé el día siguiente que abre.",
+          : "No times left that day. Offer the next open day.",
       },
     }
   },
@@ -85,15 +86,15 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
     const s = servicioPorId(entrada.servicio)
     if (!s) return falla(estado, MOTIVOS["servicio-desconocido"])
     if (s.personas && !entrada.personas)
-      return falla(estado, "Falta saber cuántas personas son.")
+      return falla(estado, "Missing the number of people.")
     if (s.personas && entrada.personas! > s.personas.maximo)
-      return falla(estado, `El máximo es ${s.personas.maximo} personas.`)
+      return falla(estado, `The maximum is ${s.personas.maximo} people.`)
     const r = horariosLibres(estado.reservas, s, entrada.fecha, estado.ahora)
     if (!r.ok) return falla(estado, MOTIVOS[r.motivo])
     if (!r.libres.includes(entrada.hora))
       return falla(
         estado,
-        "Ese horario ya no está libre. Volvé a consultar la agenda."
+        "That time is no longer open. Check the schedule again."
       )
     const { secuencia, codigo } = siguienteCodigo(estado, "R")
     const reserva: Reserva = {
@@ -124,11 +125,11 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
   manage_booking(estado, { codigo, accion, fecha, hora }) {
     const reserva = buscarReserva(estado, codigo)
     if (!reserva)
-      return falla(estado, `No hay ninguna reserva con el código ${codigo}.`)
+      return falla(estado, `There is no booking with code ${codigo}.`)
     if (accion === "consultar")
       return { estado, ok: true, salida: describir(reserva) }
     if (reserva.estado === "cancelada")
-      return falla(estado, "Esa reserva ya estaba cancelada.")
+      return falla(estado, "That booking was already cancelled.")
     if (accion === "cancelar") {
       const cancelada = { ...reserva, estado: "cancelada" as const }
       return {
@@ -141,7 +142,7 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
       }
     }
     if (!fecha || !hora)
-      return falla(estado, "Para reprogramar hace falta la nueva fecha y hora.")
+      return falla(estado, "Rescheduling needs the new date and time.")
     const s = servicioPorId(reserva.servicio)
     if (!s) return falla(estado, MOTIVOS["servicio-desconocido"])
     const r = horariosLibres(
@@ -152,8 +153,7 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
       reserva.codigo
     )
     if (!r.ok) return falla(estado, MOTIVOS[r.motivo])
-    if (!r.libres.includes(hora))
-      return falla(estado, "Ese horario no está libre.")
+    if (!r.libres.includes(hora)) return falla(estado, "That time isn't open.")
     const movida = { ...reserva, fecha: fecha as Fecha, hora }
     return {
       estado: {
@@ -174,7 +174,7 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
         descripcion: s.descripcion,
         minutos: s.minutos,
         precio: precioDe(s),
-        grupo: s.personas ? `hasta ${s.personas.maximo} personas` : undefined,
+        grupo: s.personas ? `up to ${s.personas.maximo} people` : undefined,
         horarioPropio: s.horario ? true : undefined,
       })),
       ...productos(NEGOCIO).map((p) => ({
@@ -225,7 +225,7 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
         mensaje:
           puntuados.length || cotiza.length
             ? undefined
-            : "No hay nada parecido en el catálogo. Decilo y ofrecé lo que sí hay o pasarlo al equipo.",
+            : "Nothing like that in the catalog. Say so and offer what is available, or hand it to the team.",
       },
     }
   },
@@ -253,7 +253,7 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
         salida: {
           encontrado: false,
           mensaje:
-            "No hay información sobre eso. Decí que no tenés el dato y ofrecé pasarlo al equipo.",
+            "No information on that. Say you don't have it and offer to pass it to the team.",
         },
       }
     return {
@@ -275,7 +275,7 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
       return producto ? { ...producto, cantidad: p.cantidad } : undefined
     })
     if (lineas.some((l) => !l))
-      return falla(estado, "Hay un producto que no está en el catálogo.")
+      return falla(estado, "A product isn't in the catalog.")
     const total = lineas.reduce(
       (suma, l) => suma + (l ? l.precio * l.cantidad : 0),
       0
@@ -321,7 +321,7 @@ const EJECUTORES: { [N in NombreHerramienta]: Ejecutor<N> } = {
       salida: {
         derivado: true,
         mensaje:
-          "Avisaste al equipo. Decile al cliente que una persona le responde por acá en breve.",
+          "The team has been alerted. Tell the customer a person will reply here shortly.",
       },
     }
   },
@@ -335,7 +335,7 @@ export function ejecutar(
   id: string
 ): Resultado {
   if (!esHerramienta(nombre))
-    return falla(estado, `No existe la herramienta ${nombre}.`)
+    return falla(estado, `There is no tool named ${nombre}.`)
   const valida = esquemas[nombre].safeParse(entrada)
   const resultado = valida.success
     ? (EJECUTORES[nombre] as Ejecutor<typeof nombre>)(
@@ -345,7 +345,7 @@ export function ejecutar(
       )
     : falla(
         estado,
-        `Datos inválidos: ${valida.error.issues.map((i: { path: PropertyKey[]; message: string }) => i.path.join(".") || i.message).join(", ")}`
+        `Invalid input: ${valida.error.issues.map((i: { path: PropertyKey[]; message: string }) => i.path.join(".") || i.message).join(", ")}`
       )
   const accion: Accion = {
     id,

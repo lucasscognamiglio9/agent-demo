@@ -10,29 +10,29 @@ export function GET() {
 
 > ${SITIO.descripcion}
 
-Es una demo. A la izquierda, el celular de un cliente que escribe o llama al agente. A la derecha, el panel del negocio: conversaciones, agenda, pedidos y qué puede hacer el agente.
+This is a demo. On the left, a customer's phone that texts or calls the agent. On the right, the business dashboard: conversations, schedule, work orders, and what the agent can do.
 
-## Qué hace el agente
+## What the agent does
 
 ${CAPACIDADES.map((c) => `- ${c.nombre}: ${c.detalle}`).join("\n")}
 
-## Herramientas del agente
+## Agent tools
 
 ${Object.entries(herramientas)
   .map(([nombre, h]) => `- \`${nombre}\`: ${h.description}`)
   .join("\n")}
 
-## Catálogo de ejemplo
+## Services
 
 ${NEGOCIO.categorias.map((c) => `- ${c.nombre}: ${c.servicios.map((s) => s.nombre).join(", ")}`).join("\n")}
 
-## Para agentes en el navegador
+## For browser agents
 
-Los controles de la página están expuestos con WebMCP (\`navigator.modelContext\`): un agente puede leer el estado y usar los mismos controles que una persona.
+The page's controls are exposed through WebMCP (\`navigator.modelContext\`), so an agent can read the state and use the same controls a person does.
 
-## Enlaces
+## Links
 
-- [La demo](${URL_DEL_SITIO.href})
+- [The demo](${URL_DEL_SITIO.href})
 `
   return new Response(texto, {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },

@@ -29,10 +29,10 @@ import { negocio, useDelNegocio, vistoEn } from "@/negocio/store"
 type Fase = "conectando" | "escuchando" | "pensando" | "hablando"
 
 const ETIQUETAS: Record<Fase, string> = {
-  conectando: "Conectando…",
-  escuchando: "Escuchando",
-  pensando: "Pensando",
-  hablando: "Hablando",
+  conectando: "Connecting…",
+  escuchando: "Listening",
+  pensando: "Thinking",
+  hablando: "Speaking",
 }
 
 const MUESTRAS_POR_SEGUNDO = 24_000
@@ -105,8 +105,8 @@ export function useLlamada({ onTerminar }: { onTerminar: () => void }) {
       console.error(error)
       setFalla(
         rt.status === "connected"
-          ? "Se cortó la llamada."
-          : "No se pudo conectar con el agente."
+          ? "The call dropped."
+          : "Couldn’t reach the agent."
       )
     },
   })
@@ -158,8 +158,8 @@ export function useLlamada({ onTerminar }: { onTerminar: () => void }) {
       console.error(e)
       setFalla(
         e instanceof DOMException && e.name === "NotAllowedError"
-          ? "Para llamar hace falta permiso para usar el micrófono."
-          : "No se pudo conectar con el agente."
+          ? "Allow microphone access to make a call."
+          : "Couldn’t reach the agent."
       )
       cortar({ volver: false })
     }
@@ -296,14 +296,10 @@ export function PantallaLlamada({
               enLlamada ? "bg-green motion-safe:animate-pulse" : "bg-red"
             )}
           />
-          {enLlamada && inicio ? (
-            <Duracion inicio={inicio} />
-          ) : (
-            "Llamada terminada"
-          )}
+          {enLlamada && inicio ? <Duracion inicio={inicio} /> : "Call ended"}
         </Tarjeta>
         <Tarjeta className="flex h-8 items-center rounded-full px-3 text-xs capitalize">
-          <span className="opacity-60">Voz {voz}</span>
+          <span className="opacity-60">Voice: {voz}</span>
         </Tarjeta>
       </header>
 
@@ -321,7 +317,7 @@ export function PantallaLlamada({
             {ultimo
               ? textoDe(ultimo)
               : enLlamada
-                ? "Hablá cuando quieras."
+                ? "Go ahead, I’m listening."
                 : ""}
           </p>
         </div>
@@ -344,18 +340,16 @@ export function PantallaLlamada({
 
       <div
         role="group"
-        aria-label={
-          enLlamada ? "Controles de la llamada" : "Después de la llamada"
-        }
+        aria-label={enLlamada ? "Call controls" : "After the call"}
         className="flex justify-center gap-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:pb-8"
       >
         {enLlamada ? (
           <>
-            <Control texto="Silenciar">
+            <Control texto="Mute">
               <BotonDeVidrio
                 size="xl"
                 material="tinted"
-                aria-label="Silenciar"
+                aria-label="Mute"
                 aria-pressed={silenciado}
                 onClick={() => silenciar(!silenciado)}
                 className={cn(
@@ -370,18 +364,18 @@ export function PantallaLlamada({
               <BotonDeVidrio
                 size="xl"
                 material="tinted"
-                aria-label="Ver el chat"
+                aria-label="Show chat"
                 onClick={onChat}
                 className="w-16 bg-subtle !px-0 text-ink"
               >
                 <ChatCircle weight="fill" className="!size-7" />
               </BotonDeVidrio>
             </Control>
-            <Control texto="Finalizar">
+            <Control texto="End">
               <BotonDeVidrio
                 size="xl"
                 material="tinted"
-                aria-label="Cortar"
+                aria-label="End call"
                 onClick={() => cortar()}
                 className="w-16 bg-colgar !px-0 text-white"
               >
@@ -395,18 +389,18 @@ export function PantallaLlamada({
               <BotonDeVidrio
                 size="xl"
                 material="tinted"
-                aria-label="Volver al chat"
+                aria-label="Back to chat"
                 onClick={onChat}
                 className="w-16 bg-subtle !px-0 text-ink"
               >
                 <ChatCircle weight="fill" className="!size-7" />
               </BotonDeVidrio>
             </Control>
-            <Control texto="Llamar">
+            <Control texto="Call">
               <BotonDeVidrio
                 size="xl"
                 material="tinted"
-                aria-label="Llamar de nuevo"
+                aria-label="Call again"
                 onClick={() => void iniciar()}
                 className="w-16 bg-llamar !px-0 text-white"
               >

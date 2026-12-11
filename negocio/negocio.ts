@@ -1,82 +1,73 @@
 import type { Ejemplo, Negocio, Producto, Servicio } from "./config"
-import { AUTOS } from "./catalogo/autos"
-import { BELLEZA } from "./catalogo/belleza"
-import { GASTRONOMIA } from "./catalogo/gastronomia"
-import { SALUD } from "./catalogo/salud"
+import { PLOMERIA } from "./catalogo/plomeria"
 
 /**
- * El negocio de la demo. El agente no sabe de ningún rubro: lee este catálogo, que mezcla
- * servicios de varios para mostrar que el mismo agente agenda un corte, reserva una mesa o
- * toma el auto para un service. Para un negocio real, se cambia el catálogo.
+ * El negocio de la demo: Curtis Mechanical, plomería comercial de DeSoto, Texas. Nombre,
+ * dirección, teléfono y servicios salen de su sitio (curtismech.com). El horario y la política
+ * de cambios no están publicados: son supuestos de la demo.
  */
 export const NEGOCIO: Negocio = {
-  nombre: "Tu negocio",
-  direccion: "Av. Principal 1234",
-  telefono: "2900 1234",
+  nombre: "Curtis Mechanical",
+  direccion: "1610 Osprey Dr, DeSoto, TX 75115",
+  telefono: "(972) 224-1000",
   horario: {
-    1: [["09:00", "20:00"]],
-    2: [["09:00", "20:00"]],
-    3: [["09:00", "20:00"]],
-    4: [["09:00", "20:00"]],
-    5: [["09:00", "20:00"]],
-    6: [["09:00", "14:00"]],
+    1: [["07:00", "17:00"]],
+    2: [["07:00", "17:00"]],
+    3: [["07:00", "17:00"]],
+    4: [["07:00", "17:00"]],
+    5: [["07:00", "17:00"]],
   },
   paso: 30,
   recursos: {
-    sillon: 3,
-    salon: 10,
-    terraza: 4,
-    elevador: 2,
-    alineadora: 1,
-    consultorio: 2,
+    cuadrilla: 4,
+    guardia: 1,
   },
-  categorias: [BELLEZA, GASTRONOMIA, AUTOS, SALUD],
+  categorias: [PLOMERIA],
   conocimiento: [
     {
-      tema: "Horarios",
-      claves: ["horario", "abren", "cierran", "sábado", "domingo", "feriado"],
-      texto:
-        "Lunes a viernes de 9 a 20 y sábados de 9 a 14. La cocina abre de martes a domingo de 12 a 16, y de martes a sábado también de 20 a 24.",
-    },
-    {
-      tema: "Ubicación",
+      tema: "Hours",
       claves: [
-        "dónde",
-        "donde",
-        "dirección",
-        "direccion",
-        "llegar",
-        "estacionamiento",
+        "hours",
+        "open",
+        "close",
+        "weekend",
+        "saturday",
+        "sunday",
+        "holiday",
       ],
       texto:
-        "Av. Principal 1234, planta baja y con rampa. Hay estacionamiento en la puerta.",
+        "The office is open Monday to Friday, 7 AM to 5 PM. Emergency service is available 24/7.",
     },
     {
-      tema: "Pagos",
+      tema: "Location",
+      claves: ["where", "address", "located", "office", "directions"],
+      texto: "1610 Osprey Dr, DeSoto, TX 75115.",
+    },
+    {
+      tema: "Service area",
       claves: [
-        "pago",
-        "pagar",
-        "tarjeta",
-        "efectivo",
-        "transferencia",
-        "cuotas",
-        "factura",
-        "rut",
+        "area",
+        "serve",
+        "cover",
+        "travel",
+        "dallas",
+        "fort worth",
+        "dfw",
       ],
-      texto:
-        "Débito, crédito hasta 6 cuotas sin recargo, transferencia y efectivo. Hacemos factura con RUT.",
+      texto: "We work across Dallas–Fort Worth and North Texas.",
     },
     {
-      tema: "Cancelar o cambiar",
-      claves: ["cancelar", "cambiar", "reprogramar", "no puedo", "llego tarde"],
+      tema: "Cancel or reschedule",
+      claves: ["cancel", "reschedule", "move", "change", "late"],
       texto:
-        "Podés cancelar o cambiar una reserva sin costo hasta 12 horas antes. Si llegás más de 15 minutos tarde, puede que haya que pasarla a otro horario.",
+        "You can cancel or move a scheduled visit at no charge up to 24 hours before.",
     },
   ],
   limites: [
-    "No diagnostiques nada por lo que cuenta el cliente (una molestia, un ruido, una falla): ofrecé el servicio de revisión que corresponda.",
-    "Nunca confirmes que algo es apto para una alergia: decí qué opciones hay y que lo avise al llegar.",
-    "Si alguien describe una urgencia de salud grave (le cuesta respirar, sangra mucho, tuvo un golpe fuerte), decile que vaya ya a una emergencia médica.",
+    "Never diagnose a problem from what the customer describes. Book the service visit that fits.",
+    "If someone smells gas, tell them to get everyone out, call 911 and the gas company from outside and not to flip any switches. Then hand off right away.",
+    "For an active leak or sewage coming up, tell them to shut off the main water valve if it's safe, then book an emergency visit at the earliest time.",
+    'Write booking notes and request details in English, so the office team can read them, and add "Caller speaks Spanish" when they do.',
   ],
 }
 
@@ -86,7 +77,7 @@ export const servicios = (n: Negocio): Servicio[] =>
 export const productos = (n: Negocio): Producto[] =>
   n.categorias.flatMap((c) => c.productos)
 
-/** Las sugerencias del chat, alternando categorías para que se vea la variedad. */
+/** Las sugerencias del chat, alternando categorías si hay más de una. */
 export function ejemplos(n: Negocio): Ejemplo[] {
   const largo = Math.max(...n.categorias.map((c) => c.ejemplos.length))
   return Array.from({ length: largo }, (_, i) =>

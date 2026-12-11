@@ -2,9 +2,9 @@ import type { Guion } from "./guion"
 
 /** Lo que es igual para cualquier rubro: dónde está el negocio y cuánto se puede reservar a futuro. */
 export const REGION = {
-  zona: "America/Montevideo",
-  moneda: "UYU",
-  idioma: "es-UY",
+  zona: "America/Chicago",
+  moneda: "USD",
+  idioma: "en-US",
   diasDeAgenda: 14,
 } as const
 
@@ -81,7 +81,7 @@ export type Negocio = {
 
 export const precio = (monto: number) =>
   monto === 0
-    ? "sin costo"
+    ? "no charge"
     : new Intl.NumberFormat(REGION.idioma, {
         style: "currency",
         currency: REGION.moneda,
@@ -90,7 +90,7 @@ export const precio = (monto: number) =>
 
 export const precioDe = (s: Pick<Servicio, "precio" | "desde">) =>
   s.precio === null
-    ? "se cotiza"
+    ? "quoted"
     : s.desde
-      ? `desde ${precio(s.precio)}`
+      ? `from ${precio(s.precio)}`
       : precio(s.precio)

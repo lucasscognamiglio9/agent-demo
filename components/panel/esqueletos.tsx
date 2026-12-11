@@ -24,7 +24,7 @@ function Cargando({
 }) {
   return (
     <div role="status" aria-busy="true" className={className}>
-      <span className="sr-only">Cargando {nombre}</span>
+      <span className="sr-only">Loading {nombre}</span>
       <div aria-hidden="true" className="contents">
         {children}
       </div>
@@ -59,7 +59,7 @@ function Filas({ cantidad }: { cantidad: number }) {
 function EsqueletoResumen() {
   return (
     <Cargando
-      nombre="el resumen"
+      nombre="overview"
       className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6"
     >
       <div className="grid grid-cols-4 gap-4">
@@ -91,7 +91,7 @@ function EsqueletoResumen() {
 export function EsqueletoAgenda() {
   return (
     <Cargando
-      nombre="la agenda"
+      nombre="schedule"
       className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-6"
     >
       <div className="grid grid-cols-[320px_minmax(0,1fr)] gap-6">
@@ -120,7 +120,7 @@ export function EsqueletoAgenda() {
 export function EsqueletoCapacidades() {
   return (
     <Cargando
-      nombre="las capacidades"
+      nombre="capabilities"
       className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6"
     >
       <Tarjeta>

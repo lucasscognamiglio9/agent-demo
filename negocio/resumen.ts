@@ -1,4 +1,5 @@
 import type { NombreHerramienta } from "./herramientas"
+import { hora12 } from "@/lib/formato"
 
 export type Resumen = {
   titulo: string
@@ -11,6 +12,10 @@ export type Resumen = {
 type Salida = Record<string, unknown> | undefined
 
 const texto = (v: unknown) => (typeof v === "string" ? v : undefined)
+const hora12De = (v: unknown) => {
+  const h = texto(v)
+  return h ? hora12(h) : ""
+}
 
 export function resumir(
   herramienta: NombreHerramienta,
@@ -21,29 +26,29 @@ export function resumir(
   ) as Salida
   const error = texto(s?.error)
   if (error)
-    return { titulo: "No se pudo completar", detalle: [error], tono: "error" }
+    return { titulo: "Couldn't complete", detalle: [error], tono: "error" }
 
   switch (herramienta) {
     case "check_availability": {
       const libres = Array.isArray(s?.libres) ? (s.libres as string[]) : []
       return {
-        titulo: "Agenda consultada",
+        titulo: "Checked the schedule",
         detalle: [
           [texto(s?.servicio), texto(s?.dia)].filter(Boolean).join(" · "),
           libres.length
-            ? `${libres.length} horarios libres`
-            : "Sin lugar ese día",
+            ? `${libres.length} open times`
+            : "No openings that day",
         ],
-        opciones: libres.slice(0, 6),
+        opciones: libres.slice(0, 6).map(hora12),
         tono: "info",
       }
     }
     case "book_appointment":
       return {
-        titulo: "Reserva confirmada",
+        titulo: "Visit booked",
         detalle: [
           texto(s?.servicio) ?? "",
-          `${texto(s?.dia) ?? ""} · ${texto(s?.hora) ?? ""}${s?.personas ? ` · ${s.personas} personas` : ""}`,
+          `${texto(s?.dia) ?? ""} · ${hora12De(s?.hora)}${s?.personas ? ` · ${s.personas} people` : ""}`,
           texto(s?.nombre) ?? "",
         ].filter(Boolean),
         codigo: texto(s?.codigo),
@@ -51,15 +56,15 @@ export function resumir(
       }
     case "manage_booking": {
       const titulo = s?.cancelada
-        ? "Reserva cancelada"
+        ? "Visit cancelled"
         : s?.reprogramada
-          ? "Reserva reprogramada"
-          : "Reserva encontrada"
+          ? "Visit rescheduled"
+          : "Visit found"
       return {
         titulo,
         detalle: [
           texto(s?.servicio) ?? "",
-          `${texto(s?.dia) ?? ""} · ${texto(s?.hora) ?? ""}`,
+          `${texto(s?.dia) ?? ""} · ${hora12De(s?.hora)}`,
         ].filter((l) => l.trim() !== "·"),
         codigo: texto(s?.codigo),
         tono: s?.cancelada ? "alerta" : "exito",
@@ -71,11 +76,11 @@ export function resumir(
         : []
       return {
         titulo: resultados.length
-          ? "Encontró en el catálogo"
-          : "No está en el catálogo",
+          ? "Found in the catalog"
+          : "Not in the catalog",
         detalle: resultados.length
           ? [resultados.map((r) => r.nombre).join(" · ")]
-          : ["Nada parecido a lo que pidió"],
+          : ["Nothing like what they asked for"],
         tono: resultados.length ? "info" : "alerta",
       }
     }
@@ -84,29 +89,28 @@ export function resumir(
         ? (s.resultados as { tema: string }[])
         : []
       return {
-        titulo: resultados.length ? "Respuesta del negocio" : "Sin información",
+        titulo: resultados.length ? "Business info" : "No information",
         detalle: resultados.length
           ? [resultados.map((r) => r.tema).join(" · ")]
-          : ["No está en la información cargada"],
+          : ["Not in the business information"],
         tono: resultados.length ? "info" : "alerta",
       }
     }
     case "create_request":
       return {
-        titulo:
-          s?.tipo === "presupuesto"
-            ? "Presupuesto pedido"
-            : "Pedido registrado",
+        titulo: s?.tipo === "presupuesto" ? "Quote requested" : "Order logged",
         detalle: [
-          texto(s?.total) ? `Total ${texto(s?.total)}` : "El equipo lo sigue",
+          texto(s?.total)
+            ? `Total ${texto(s?.total)}`
+            : "The team will follow up",
         ],
         codigo: texto(s?.codigo),
         tono: "exito",
       }
     case "handoff_to_human":
       return {
-        titulo: "Derivado al equipo",
-        detalle: ["Una persona sigue la conversación"],
+        titulo: "Handed off to the team",
+        detalle: ["A person takes over the conversation"],
         tono: "alerta",
       }
   }

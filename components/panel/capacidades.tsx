@@ -25,14 +25,14 @@ export function Capacidades({ estado }: { estado: EstadoNegocio }) {
   const c = NEGOCIO.categorias.find((x) => x.id === categoria)!
   const modelos = [
     ["Chat", modeloTexto],
-    ["Voz", `${modeloVoz} · ${voz}`],
+    ["Voice", `${modeloVoz} · ${voz}`],
   ]
   return (
-    <Desplazable nombre="Capacidades del agente">
+    <Desplazable nombre="Agent capabilities">
       <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
         <Tarjeta
-          titulo="Qué puede hacer el agente"
-          extra="Aplica desde el próximo mensaje"
+          titulo="What the agent can do"
+          extra="Applies from the next message"
         >
           <ul className="divide-y">
             {CAPACIDADES.map((c) => (
@@ -48,13 +48,10 @@ export function Capacidades({ estado }: { estado: EstadoNegocio }) {
           </ul>
         </Tarjeta>
 
-        <Tarjeta
-          titulo="Catálogo"
-          extra="El agente lo lee, sin importar el rubro"
-        >
+        <Tarjeta titulo="Services" extra="The agent answers from this list">
           <div className="border-b p-3">
             <GlassTabs
-              aria-label="Categoría del catálogo"
+              aria-label="Service category"
               size="sm"
               value={categoria}
               onValueChange={setCategoria}
@@ -93,12 +90,12 @@ export function Capacidades({ estado }: { estado: EstadoNegocio }) {
               </li>
             ))}
             <li className="px-4 py-3 text-ui">
-              <span className="font-medium">Se cotiza</span>
+              <span className="font-medium">By quote</span>
               <p className="text-ink-2">{c.presupuestos}</p>
             </li>
           </ul>
         </Tarjeta>
-        <Tarjeta titulo="Modelos" extra="Vercel AI Gateway">
+        <Tarjeta titulo="Models" extra="Vercel AI Gateway">
           <dl className="divide-y">
             {modelos.map(([titulo, valor]) => (
               <div
@@ -114,7 +111,7 @@ export function Capacidades({ estado }: { estado: EstadoNegocio }) {
 
         <Collapsible className="rounded-xl border bg-bg">
           <CollapsibleTrigger className="h-12 w-full justify-between px-4">
-            Instrucciones del agente
+            Agent instructions
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <pre className="border-t px-4 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-ink-2">
